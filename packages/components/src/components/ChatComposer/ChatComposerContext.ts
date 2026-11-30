@@ -14,9 +14,6 @@ export interface ChatComposerContextValue {
 export const ChatComposerContext =
   createContext<ChatComposerContextValue | null>(null);
 
-// Node views render through portals and need input-level editability updates.
-export const ChatComposerInputEditableContext = createContext(false);
-
 export function useChatComposerContext() {
   const context = useContext(ChatComposerContext);
   if (!context) {

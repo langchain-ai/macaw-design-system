@@ -63,7 +63,7 @@ const meta = {
     docs: {
       description: {
         component: [
-          'Composable Markdown input with editable code blocks, attachments, model selection, and toolbar slots. Import from `@langchain/macaw-components/ChatComposer`.',
+          'Composable Markdown input with editable code blocks, attachments, model selection, and toolbar slots. Import from `@langchain/macaw-components/ChatComposer`. `ChatComposerInput` is a plain `RichTextEditor` wired to the composer.',
           'Control the draft with `value`/`onChange`; consumers handle sending, uploads, and streaming. Use `action="stop"` with `onStop` during generation.',
           'Use `drawer` for content attached above the editor, such as questions the reader answers before sending; the composer still owns submission. An input ref exposes `focus()` for external controls.',
           'Menu `accept`/`multiple` configure the picker only; validate all files in `onFilesSelected`.',

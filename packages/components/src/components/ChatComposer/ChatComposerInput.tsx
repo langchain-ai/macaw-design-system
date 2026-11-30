@@ -1,15 +1,11 @@
-import { lazy, Suspense, type Ref } from 'react';
+import { useImperativeHandle, useRef, type Ref } from 'react';
 
-import { cn } from '../../utils/cn';
-import { ErrorBoundary } from '../ErrorBoundary';
-import { Skeleton } from '../Skeleton';
-import { ChatComposerPlainInput } from './ChatComposerPlainInput';
-
-const RichInput = lazy(() =>
-  import('./ChatComposerRichInput').then((module) => ({
-    default: module.ChatComposerRichInput,
-  }))
-);
+import { RichTextEditor } from '../RichTextEditor/RichTextEditor';
+import type { RichTextEditorHandle } from '../RichTextEditor/types';
+import {
+  isComposerSubmitKey,
+  useChatComposerContext,
+} from './ChatComposerContext';
 
 export interface ChatComposerInputHandle {
   focus: () => void;
@@ -30,41 +26,50 @@ export interface ChatComposerInputProps {
   'aria-describedby'?: string;
 }
 
+/** The composer's message field: a plain `RichTextEditor` that sends on Enter. */
 export function ChatComposerInput({
+  ref,
+  placeholder = 'Write a message…',
+  disabled = false,
+  readOnly = false,
   minHeight = 40,
   maxHeight = 240,
+  'aria-label': ariaLabel = 'Message',
   ...props
 }: ChatComposerInputProps) {
+  const composer = useChatComposerContext();
+  const editorRef = useRef<RichTextEditorHandle>(null);
+
+  useImperativeHandle(ref, () => ({
+    focus: () => {
+      editorRef.current?.focus('end');
+    },
+  }));
+
+  useImperativeHandle(
+    composer.inputFocusRef,
+    () => () => editorRef.current?.focus('preserve') ?? false
+  );
+
   return (
-    // A failed editor load or render falls back to plain text so the message
-    // can still be written and sent. React caches a rejected lazy import, so a
-    // retry would not reload it; the fallback stays until the page reloads.
-    <ErrorBoundary
-      fallback={() => (
-        <ChatComposerPlainInput
-          {...props}
-          minHeight={minHeight}
-          maxHeight={maxHeight}
-        />
-      )}
-    >
-      <Suspense
-        fallback={
-          <div
-            className={cn(
-              'flex flex-col justify-center overflow-hidden px-space-1',
-              props.className
-            )}
-            style={{ minHeight, maxHeight }}
-            role="status"
-            aria-label="Loading message editor"
-          >
-            <Skeleton className="w-2/3" />
-          </div>
+    <RichTextEditor
+      {...props}
+      ref={editorRef}
+      variant="plain"
+      placeholder={placeholder}
+      disabled={composer.disabled || disabled}
+      readOnly={readOnly}
+      minHeight={minHeight}
+      maxHeight={maxHeight}
+      aria-label={ariaLabel}
+      onKeyDown={(event, { multiline }) => {
+        if (!composer.submit || !isComposerSubmitKey(event, multiline)) {
+          return false;
         }
-      >
-        <RichInput {...props} minHeight={minHeight} maxHeight={maxHeight} />
-      </Suspense>
-    </ErrorBoundary>
+        event.preventDefault();
+        composer.submit();
+        return true;
+      }}
+    />
   );
 }

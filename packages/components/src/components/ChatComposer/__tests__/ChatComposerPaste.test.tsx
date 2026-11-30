@@ -83,7 +83,7 @@ describe('ChatComposer paste and drop', () => {
 
   beforeAll(async () => {
     // Load the lazy rich editor before the first rich-input test waits for it.
-    await import('../ChatComposerRichInput');
+    await import('../../RichTextEditor/RichTextEditorContent');
     originalRangeRect = Object.getOwnPropertyDescriptor(
       Range.prototype,
       'getBoundingClientRect'
