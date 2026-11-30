@@ -170,6 +170,70 @@ describe('MacawTable', () => {
     ).not.toBeChecked();
   });
 
+  it('removes deselected range IDs from native TanStack selection state', async () => {
+    function SelectionStateHarness() {
+      const table = useMacawTable({
+        data,
+        columns,
+        getRowId: (row) => row.id,
+      });
+      return (
+        <>
+          <MacawTable table={table} label="Items" />
+          <output aria-label="Selection state">
+            {JSON.stringify(table.getState().rowSelection)}
+          </output>
+          <output aria-label="Some rows selected">
+            {String(table.getIsSomeRowsSelected())}
+          </output>
+        </>
+      );
+    }
+    const { user } = render(<SelectionStateHarness />);
+    await user.click(screen.getByRole('checkbox', { name: 'Select Alpha' }));
+    await user.keyboard('{Shift>}');
+    await user.click(screen.getByRole('checkbox', { name: 'Select Gamma' }));
+    expect(screen.getByRole('checkbox', { name: 'Select Beta' })).toBeChecked();
+    await user.click(screen.getByRole('checkbox', { name: 'Select Alpha' }));
+    await user.keyboard('{/Shift}');
+    expect(screen.getByLabelText('Selection state')).toHaveTextContent('{}');
+    expect(screen.getByLabelText('Some rows selected')).toHaveTextContent(
+      'false'
+    );
+  });
+
+  it('shows partial selection on collapsed parents and selects their remaining children', async () => {
+    const { user } = render(
+      <Harness
+        items={[{ ...data[0], children: [data[2], data[3]] }]}
+        tableOptions={{ initialState: { rowSelection: { c: true } } }}
+      />
+    );
+    const parent = screen.getByRole('checkbox', { name: 'Select Alpha' });
+    expect(parent).toBePartiallyChecked();
+    await user.click(parent);
+    expect(parent).toBeChecked();
+    expect(screen.getByText('3 selected')).toBeVisible();
+  });
+
+  it('keeps parent selection independent when subrow selection is disabled', async () => {
+    const { user } = render(
+      <Harness
+        items={[{ ...data[0], children: [data[2], data[3]] }]}
+        tableOptions={{
+          enableSubRowSelection: false,
+          initialState: { rowSelection: { c: true } },
+        }}
+      />
+    );
+    const parent = screen.getByRole('checkbox', { name: 'Select Alpha' });
+    expect(parent).not.toBeChecked();
+    expect(parent).not.toBePartiallyChecked();
+    await user.click(parent);
+    expect(parent).toBeChecked();
+    expect(screen.getByText('2 selected')).toBeVisible();
+  });
+
   it('respects single selection even when Shift is held', async () => {
     const { user } = render(
       <Harness tableOptions={{ enableMultiRowSelection: false }} />
@@ -386,6 +450,94 @@ describe('MacawTable', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Count' }));
     await user.keyboard('{Escape}');
     expect(headerNames()).toContain('count');
+  });
+
+  it('preserves required sorting while allowing its direction to change', async () => {
+    const { user } = render(
+      <Harness
+        enableColumnActions
+        tableOptions={{
+          initialState: { sorting: [{ id: 'count', desc: true }] },
+          enableSortingRemoval: false,
+        }}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: 'Actions for Count' }));
+    expect(screen.queryByRole('menuitem', { name: 'Clear sort' })).toBeNull();
+    await user.click(screen.getByRole('menuitem', { name: 'Sort ascending' }));
+    expect(screen.getByRole('columnheader', { name: /Count/ })).toHaveAttribute(
+      'aria-sort',
+      'ascending'
+    );
+  });
+
+  it('offers filtering only for columns that support it', async () => {
+    const onFilterColumn = vi.fn();
+    const { user } = render(
+      <Harness
+        enableColumnActions
+        onFilterColumn={onFilterColumn}
+        columnDefs={[
+          {
+            header: 'Details',
+            columns: [
+              {
+                accessorKey: 'name',
+                header: 'Name',
+                enableColumnFilter: false,
+              },
+              { accessorKey: 'count', header: 'Count' },
+            ],
+          },
+          columns[3],
+        ]}
+      />
+    );
+    expect(
+      screen.queryByRole('button', { name: 'Actions for Details' })
+    ).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Actions for Actions' })
+    ).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Actions for Name' }));
+    expect(screen.queryByRole('menuitem', { name: 'Filter Name' })).toBeNull();
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Actions for Count' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Filter Count' }));
+    expect(onFilterColumn).toHaveBeenCalledWith('count');
+  });
+
+  it('disables an already open menu when the table becomes disabled', async () => {
+    const onFilterColumn = vi.fn();
+    const tableOptions = {
+      initialState: { sorting: [{ id: 'count', desc: true }] },
+    };
+    const { user, rerender } = render(
+      <Harness
+        enableColumnActions
+        onFilterColumn={onFilterColumn}
+        tableOptions={tableOptions}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: 'Actions for Count' }));
+    rerender(
+      <Harness
+        enableColumnActions
+        disabled
+        onFilterColumn={onFilterColumn}
+        tableOptions={tableOptions}
+      />
+    );
+    for (const item of screen.getAllByRole('menuitem')) {
+      expect(item).toHaveAttribute('aria-disabled', 'true');
+      fireEvent.click(item);
+    }
+    expect(onFilterColumn).not.toHaveBeenCalled();
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('columnheader', { name: /Count/ })).toHaveAttribute(
+      'aria-sort',
+      'descending'
+    );
   });
 
   it('distinguishes empty data, hidden columns and errors, with a recoverable column picker', async () => {

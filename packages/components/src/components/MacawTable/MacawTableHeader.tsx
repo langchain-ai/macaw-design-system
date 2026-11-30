@@ -103,35 +103,44 @@ export function MacawTableHeader<TData>(
                 : sorted === 'desc'
                   ? ArrowDownIcon
                   : ArrowsDownUpIcon;
-            const sortInMenu =
-              !!props.enableColumnActions && column.getCanSort();
+            const canSort = !header.isPlaceholder && column.getCanSort();
+            const sortInMenu = !!props.enableColumnActions && canSort;
+            const canFilter =
+              props.enableColumnActions &&
+              !!props.onFilterColumn &&
+              !header.isPlaceholder &&
+              column.getCanFilter();
             const menuGroups = [
-              (sortInMenu ||
-                (props.enableColumnActions && props.onFilterColumn)) && (
+              (sortInMenu || canFilter) && (
                 <Fragment key="sort">
                   {sortInMenu && (
                     <>
                       <DropdownMenuItem
+                        disabled={props.disabled}
                         onSelect={() => column.toggleSorting(false)}
                       >
                         Sort ascending
                       </DropdownMenuItem>
                       <DropdownMenuItem
+                        disabled={props.disabled}
                         onSelect={() => column.toggleSorting(true)}
                       >
                         Sort descending
                       </DropdownMenuItem>
-                      {sorted && (
-                        <DropdownMenuItem
-                          onSelect={() => column.clearSorting()}
-                        >
-                          Clear sort
-                        </DropdownMenuItem>
-                      )}
+                      {sorted &&
+                        table.options.enableSortingRemoval !== false && (
+                          <DropdownMenuItem
+                            disabled={props.disabled}
+                            onSelect={() => column.clearSorting()}
+                          >
+                            Clear sort
+                          </DropdownMenuItem>
+                        )}
                     </>
                   )}
-                  {props.enableColumnActions && props.onFilterColumn && (
+                  {canFilter && (
                     <DropdownMenuItem
+                      disabled={props.disabled}
                       onSelect={() => props.onFilterColumn?.(column.id)}
                     >
                       Filter {label}
@@ -142,7 +151,7 @@ export function MacawTableHeader<TData>(
               canMove && (
                 <Fragment key="move">
                   <DropdownMenuItem
-                    disabled={moveIndex === 0}
+                    disabled={props.disabled || moveIndex === 0}
                     onSelect={() =>
                       move(column.id, visibleMovable[moveIndex - 1].id)
                     }
@@ -150,7 +159,9 @@ export function MacawTableHeader<TData>(
                     Move left
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    disabled={moveIndex === visibleMovable.length - 1}
+                    disabled={
+                      props.disabled || moveIndex === visibleMovable.length - 1
+                    }
                     onSelect={() =>
                       move(column.id, visibleMovable[moveIndex + 1].id)
                     }
@@ -162,6 +173,7 @@ export function MacawTableHeader<TData>(
               props.enableColumnActions && isLeaf && column.getCanHide() && (
                 <DropdownMenuItem
                   key="hide"
+                  disabled={props.disabled}
                   onSelect={() => column.toggleVisibility(false)}
                 >
                   Hide column
@@ -237,7 +249,8 @@ export function MacawTableHeader<TData>(
                   </Text>
                   {canMove && (
                     <IconButton
-                      draggable
+                      disabled={props.disabled}
+                      draggable={!props.disabled}
                       onDragStart={(event) => {
                         draggedId.current = column.id;
                         event.dataTransfer.effectAllowed = 'move';
@@ -273,30 +286,30 @@ export function MacawTableHeader<TData>(
                       }}
                     />
                   )}
-                  {!header.isPlaceholder &&
-                    column.getCanSort() &&
-                    !sortInMenu && (
-                      <IconButton
-                        icon={sortIcon}
-                        iconWeight="regular"
-                        label={
-                          column.getNextSortingOrder()
-                            ? `Sort ${label} ${column.getNextSortingOrder() === 'asc' ? 'ascending' : 'descending'}`
-                            : `Remove sort for ${label}`
-                        }
-                        size="xs"
-                        variant="plain"
-                        color="secondary"
-                        className={sorted ? undefined : REVEAL_ON_HEADER}
-                        onClick={column.getToggleSortingHandler()}
-                      />
-                    )}
+                  {canSort && !sortInMenu && (
+                    <IconButton
+                      disabled={props.disabled}
+                      icon={sortIcon}
+                      iconWeight="regular"
+                      label={
+                        column.getNextSortingOrder()
+                          ? `Sort ${label} ${column.getNextSortingOrder() === 'asc' ? 'ascending' : 'descending'}`
+                          : `Remove sort for ${label}`
+                      }
+                      size="xs"
+                      variant="plain"
+                      color="secondary"
+                      className={sorted ? undefined : REVEAL_ON_HEADER}
+                      onClick={column.getToggleSortingHandler()}
+                    />
+                  )}
                   {!header.isPlaceholder &&
                     options?.renderHeaderActions?.(column, table)}
                   {!header.isPlaceholder && menuGroups.length > 0 && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <IconButton
+                          disabled={props.disabled}
                           icon={sortInMenu && sorted ? sortIcon : DotsThreeIcon}
                           iconWeight="regular"
                           label={`Actions for ${label}`}

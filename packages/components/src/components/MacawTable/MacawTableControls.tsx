@@ -268,11 +268,18 @@ function SelectionCell<TData>({
   table: Table<TData>;
   getRowLabel?: (row: TData) => string;
 }) {
+  'use no memo';
   return row.getCanSelect() ? (
     <Checkbox
       size="sm"
       aria-label={`Select ${getRowLabel?.(row.original) ?? `row ${row.id}`}`}
-      checked={row.getIsSelected()}
+      checked={
+        row.getIsSelected()
+          ? true
+          : row.getCanSelectSubRows() && row.getIsSomeSelected()
+            ? 'indeterminate'
+            : false
+      }
       onClick={(event) => {
         event.stopPropagation();
         if (event.shiftKey && row.getCanMultiSelect()) {
@@ -289,9 +296,11 @@ function SelectionCell<TData>({
               for (const item of rows.slice(
                 Math.min(from, to),
                 Math.max(from, to) + 1
-              ))
-                if (item.getCanSelect() && item.getCanMultiSelect())
-                  next[item.id] = selected;
+              )) {
+                if (!item.getCanSelect() || !item.getCanMultiSelect()) continue;
+                if (selected) next[item.id] = true;
+                else delete next[item.id];
+              }
               return next;
             });
           }

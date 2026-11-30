@@ -77,8 +77,12 @@ const virtualComponents: TableComponents<number, VirtualContext> = {
       aria-rowcount={context?.rowCount}
       aria-colcount={context?.columnCount}
       className={TABLE_CLASS}
-      // Virtuoso zeroes border-spacing inline; keep the row gap from TABLE_CLASS.
-      style={{ ...style, borderSpacing: undefined, width: context?.width }}
+      // Keep the rendered gap identical to itemSize and FillerRow, even when rem changes.
+      style={{
+        ...style,
+        borderSpacing: `0 ${ROW_GAP_PX}px`,
+        width: context?.width,
+      }}
     >
       {context?.colGroup}
       {props.children}

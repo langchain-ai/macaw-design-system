@@ -394,6 +394,45 @@ export const Virtualized: Story = {
     await waitFor(() =>
       expect(canvas.getByText('Production Assistant 1')).toBeVisible()
     );
+    const root = canvasElement.ownerDocument.documentElement;
+    const fontSize = root.style.fontSize;
+    const scrollHeight = scroller.scrollHeight;
+    try {
+      root.style.fontSize = '20px';
+      await waitFor(() =>
+        expect(scroller.scrollHeight).toBeGreaterThan(scrollHeight)
+      );
+      await waitFor(() =>
+        expect(
+          canvasElement
+            .getAnimations({ subtree: true })
+            .filter((animation) => animation.playState === 'running')
+        ).toHaveLength(0)
+      );
+      const renderedRows = () => [
+        ...scroller.querySelectorAll<HTMLElement>('tr[data-row-id]'),
+      ];
+      scroller.scrollTo({ top: 500 });
+      await waitFor(() =>
+        expect(renderedRows()[0].dataset.rowId).not.toBe('row-0')
+      );
+      const visibleRows = renderedRows();
+      const firstId = visibleRows[0].dataset.rowId;
+      const trackedRow = visibleRows[Math.floor(visibleRows.length / 2)];
+      const position =
+        trackedRow.getBoundingClientRect().top + scroller.scrollTop;
+      scroller.scrollBy({ top: 100 });
+      await waitFor(() =>
+        expect(renderedRows()[0].dataset.rowId).not.toBe(firstId)
+      );
+      await expect(trackedRow.isConnected).toBe(true);
+      await expect(
+        trackedRow.getBoundingClientRect().top + scroller.scrollTop
+      ).toBeCloseTo(position, 0);
+    } finally {
+      root.style.fontSize = fontSize;
+      scroller.scrollTo({ top: 0 });
+    }
   },
 };
 

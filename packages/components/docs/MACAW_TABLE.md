@@ -78,6 +78,10 @@ provide `rowCount` or `pageCount`, and control the matching state/callbacks. Res
 `pageIndex` when server search, filters, or sorting change. Applications own fetching,
 URL/localStorage persistence, saved views, permissions, and destructive actions.
 
+Column menus respect `enableSortingRemoval` and per-column filtering capabilities.
+When using `onFilterColumn`, set `enableColumnFilter: false` on columns your
+application cannot filter.
+
 Use real links in primary cells for routing, modifier keys, copying URLs, and
 open-in-new-tab. `onRowClick(record, event)` also supports Enter on a focused row;
 `onRowAuxClick` exposes native auxiliary clicks. `isRowClickable` excludes rows.
