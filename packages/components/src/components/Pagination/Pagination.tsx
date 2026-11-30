@@ -188,6 +188,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
         disabled: isDisabled,
         className: cn(
           'shadow-none tabular-nums focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus motion-reduce:transition-none',
+          isDisabled && 'cursor-default',
           isDisabled && !isCurrent && 'bg-transparent dark:bg-transparent'
         ),
         onClick: getPageHref
