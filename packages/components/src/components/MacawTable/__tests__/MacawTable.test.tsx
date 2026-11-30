@@ -16,6 +16,7 @@ import {
   createMacawTableSelectionColumn,
   useMacawTable,
   type MacawTableProps,
+  type MacawTablePaginationProps,
 } from '..';
 import { act, fireEvent, render, screen, within } from '../../../test-utils';
 import { Button } from '../../Button';
@@ -53,6 +54,7 @@ type HarnessProps = Omit<MacawTableProps<Item>, 'table' | 'label'> & {
   columnDefs?: ColumnDef<Item>[];
   pageSize?: number;
   manualPagination?: boolean;
+  paginationProps?: Omit<MacawTablePaginationProps<Item>, 'table'>;
   initialVisibility?: Record<string, boolean>;
   initialPinning?: { left: string[]; right: string[] };
   tableOptions?: Partial<TableOptions<Item>>;
@@ -62,6 +64,7 @@ function Harness({
   columnDefs = columns,
   pageSize = 10,
   manualPagination = false,
+  paginationProps,
   initialVisibility = {},
   initialPinning = { left: [], right: [] },
   tableOptions,
@@ -97,7 +100,11 @@ function Harness({
         bulkActions={(selected) => <Button>Export {selected.length}</Button>}
       />
       <MacawTable table={table} label="Items" {...props} />
-      <MacawTablePagination table={table} pageSizeOptions={[2, 4]} />
+      <MacawTablePagination
+        table={table}
+        pageSizeOptions={[2, 4]}
+        {...paginationProps}
+      />
     </>
   );
 }
@@ -140,16 +147,81 @@ describe('MacawTable', () => {
     expect(screen.getByText('Page 1 of 2')).toBeVisible();
     expect(
       screen.getByRole('button', { name: 'Previous page' })
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
     await user.click(screen.getByRole('button', { name: 'Next page' }));
     expect(screen.getByText('Page 2 of 2')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+    const next = screen.getByRole('button', { name: 'Next page' });
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(next).toHaveFocus();
+    await user.click(next);
+    expect(screen.getByText('Page 2 of 2')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Previous page' }));
+    expect(screen.getByText('Page 1 of 2')).toBeVisible();
     await user.tab();
-    screen.getByRole('combobox', { name: 'Rows per page' }).focus();
+    act(() => {
+      screen.getByRole('combobox', { name: 'Rows per page' }).focus();
+    });
     await user.keyboard('{Enter}');
     expect(screen.getByRole('option', { name: 'Show 3' })).toBeVisible();
     await user.click(screen.getByRole('option', { name: 'Show 4' }));
     expect(screen.getByText('Page 1 of 2')).toBeVisible();
+  });
+
+  it('adapts unknown totals and blocks navigation while disabled', async () => {
+    const props = {
+      manualPagination: true,
+      pageSize: 2,
+      tableOptions: { pageCount: -1 },
+    };
+    const { user, rerender } = render(<Harness {...props} />);
+    expect(screen.getByText('Page 1')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(screen.getByText('Page 2')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Previous page' }));
+    expect(screen.getByText('Page 1')).toBeVisible();
+    rerender(<Harness {...props} paginationProps={{ disabled: true }} />);
+    const next = screen.getByRole('button', { name: 'Next page' });
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    await user.click(next);
+    expect(screen.getByText('Page 1')).toBeVisible();
+    expect(
+      screen.getByRole('combobox', { name: 'Rows per page' })
+    ).toBeDisabled();
+  });
+
+  it('keeps page size selection without rendering an empty pager', () => {
+    render(<Harness items={[]} />);
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('combobox', { name: 'Rows per page' })
+    ).toBeVisible();
+  });
+
+  it('passes custom next actions to the shared pager and disables the slot', async () => {
+    const nextPageAction = <Button>Load more</Button>;
+    const { user, rerender } = render(
+      <Harness pageSize={2} paginationProps={{ nextPageAction }} />
+    );
+    expect(
+      screen.queryByRole('button', { name: 'Load more' })
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(screen.getByRole('button', { name: 'Load more' })).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'Next page' })
+    ).not.toBeInTheDocument();
+    rerender(
+      <Harness
+        pageSize={2}
+        paginationProps={{ nextPageAction, disabled: true }}
+      />
+    );
+    expect(
+      screen.getByRole('button', { name: 'Load more' }).parentElement
+    ).toHaveAttribute('inert');
+    expect(
+      screen.getByRole('button', { name: 'Previous page' })
+    ).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('selects a range, skips unselectable rows, and clears bulk selection', async () => {

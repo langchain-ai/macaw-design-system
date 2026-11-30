@@ -143,6 +143,8 @@ page-size selection, and row counts belong to the application; the
 `TableFooter` story places a page-size `Select` after the arrows.
 With `onPageChange`, controls retain focus when they become unavailable
 and stay out of the Tab order until available again.
+Use `nextPageAction` to replace an unavailable Next button with a cursor-loading
+or limit action; the slot becomes inert while `disabled`.
 
 ## Nested modals
 

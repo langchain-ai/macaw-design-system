@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 
 import { CaretDownIcon } from '@phosphor-icons/react/dist/ssr/CaretDown';
-import { CaretLeftIcon } from '@phosphor-icons/react/dist/ssr/CaretLeft';
 import { CaretRightIcon } from '@phosphor-icons/react/dist/ssr/CaretRight';
 import { ColumnsIcon } from '@phosphor-icons/react/dist/ssr/Columns';
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/ssr/MagnifyingGlass';
@@ -13,6 +12,7 @@ import { Button } from '../Button';
 import { Checkbox } from '../Checkbox';
 import { IconButton } from '../IconButton';
 import { Input } from '../Input';
+import { Pagination } from '../Pagination';
 import { Popover, PopoverContent, PopoverTrigger } from '../Popover';
 import { Select } from '../Select';
 import { Text } from '../Text';
@@ -186,61 +186,28 @@ export function MacawTablePagination<TData>({
   'use no memo';
   const { pageIndex, pageSize } = table.getState().pagination;
   const count = table.getPageCount();
-  const canNext = table.getCanNextPage();
   const options = [...new Set([...pageSizeOptions, pageSize])]
     .filter((size) => Number.isSafeInteger(size) && size > 0)
     .sort((a, b) => a - b)
     .map((size) => ({ value: String(size), label: `Show ${size}` }));
   return (
-    <nav
-      aria-label="Table pagination"
+    <div
       className={cn(
         'flex flex-wrap items-center justify-end gap-space-2',
         className
       )}
     >
-      <div className="flex items-center gap-space-2">
-        <Text
-          as="span"
-          variant="sm"
-          color="secondary"
-          aria-live="polite"
-          className="whitespace-nowrap"
-        >
-          {count === 0
-            ? 'No pages'
-            : `Page ${pageIndex + 1}${count > 0 ? ` of ${count}` : ''}`}
-        </Text>
-        <IconButton
-          icon={CaretLeftIcon}
-          iconWeight="regular"
-          label="Previous page"
-          size="sm"
-          variant="plain"
-          color="secondary"
-          disabled={disabled || !table.getCanPreviousPage()}
-          onClick={() => table.previousPage()}
-        />
-        {nextPageAction != null && !canNext ? (
-          <div
-            inert={disabled || undefined}
-            aria-disabled={disabled || undefined}
-          >
-            {nextPageAction}
-          </div>
-        ) : (
-          <IconButton
-            icon={CaretRightIcon}
-            iconWeight="regular"
-            label="Next page"
-            size="sm"
-            variant="plain"
-            color="secondary"
-            disabled={disabled || !canNext}
-            onClick={() => table.nextPage()}
-          />
-        )}
-      </div>
+      <Pagination
+        aria-label="Table pagination"
+        page={pageIndex + 1}
+        {...(count < 0
+          ? { hasNextPage: table.getCanNextPage() }
+          : { pageCount: count })}
+        onPageChange={(page) => table.setPageIndex(page - 1)}
+        nextPageAction={nextPageAction}
+        disabled={disabled}
+        className="w-auto"
+      />
       <Select
         value={String(pageSize)}
         options={options}
@@ -253,7 +220,7 @@ export function MacawTablePagination<TData>({
           if (!disabled && value) table.setPageSize(Number(value));
         }}
       />
-    </nav>
+    </div>
   );
 }
 
