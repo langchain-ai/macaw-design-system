@@ -11,19 +11,11 @@ import { Pagination, type PaginationProps } from './Pagination';
 const meta: Meta<typeof Pagination> = {
   title: 'Components/Navigation/Pagination',
   component: Pagination,
-  tags: [
-    'autodocs',
-    'a11y-test',
-    'pagination',
-    'navigation',
-    'table footer',
-    'responsive',
-  ],
+  tags: ['autodocs', 'a11y-test', 'pagination', 'navigation', 'table footer'],
   parameters: { layout: 'padded', a11y: { test: 'error' } },
   args: { page: 1, pageCount: 24 },
   argTypes: {
     size: { control: 'select', options: ['sm', 'md'] },
-    variant: { control: 'select', options: ['numbered', 'compact'] },
     onPageChange: { control: false },
     getPageHref: { control: false },
     labels: { control: false },
@@ -57,53 +49,44 @@ function Demo({
 }
 
 export const Default: Story = {
-  render: ({ page, pageCount, size, variant, disabled }) => (
+  args: { pageCount: 3 },
+  render: ({ page, pageCount, size, disabled }) => (
     <Demo
       page={page}
       pageCount={pageCount}
       size={size}
-      variant={variant}
       disabled={disabled}
       key={`${page}-${pageCount}`}
     />
   ),
-  play: async ({ args, canvas, canvasElement, userEvent }) => {
+  play: async ({ canvas, canvasElement, userEvent }) => {
     const previous = canvas.getByRole('button', { name: 'Previous page' });
     const next = canvas.getByRole('button', { name: 'Next page' });
     await expect(previous).toHaveAttribute('aria-disabled', 'true');
     next.focus();
     await userEvent.keyboard('{Enter}');
     await expect(next).toHaveFocus();
-    await expect(
-      canvas.getByRole('button', { name: 'Page 2' })
-    ).toHaveAttribute('aria-current', 'page');
+    await expect(canvas.getByText('Page 2 of 3')).toBeVisible();
     await userEvent.hover(next);
     const tooltip = await within(canvasElement.ownerDocument.body).findByRole(
       'tooltip'
     );
     await expect(tooltip).toHaveTextContent('Next page');
     await userEvent.unhover(next);
-    for (const [page, away, boundary] of [
-      [args.pageCount!, previous, next],
-      [1, next, previous],
+    for (const [boundary, presses] of [
+      [next, 1],
+      [previous, 2],
     ] as const) {
-      await userEvent.click(
-        canvas.getByRole('button', { name: `Page ${page}` })
-      );
-      away.focus();
-      await userEvent.keyboard('{Enter}');
       boundary.focus();
-      await userEvent.keyboard('{Enter}');
+      for (let press = 0; press < presses; press++) {
+        await userEvent.keyboard('{Enter}');
+      }
       await expect(boundary).toHaveFocus();
       await expect(boundary).toHaveAttribute('aria-disabled', 'true');
       await expect(boundary).not.toBeDisabled();
       await expect(boundary).toHaveAttribute('tabindex', '-1');
     }
   },
-};
-
-export const Compact: Story = {
-  render: () => <Demo page={3} variant="compact" />,
 };
 
 export const UnknownTotal: Story = {
@@ -128,7 +111,7 @@ export const Narrow: Story = {
   render: () => (
     <div className="flex flex-col gap-space-4">
       <div className="w-64 max-w-full">
-        <Demo page={12} aria-label="Narrow pagination" />
+        <Demo page={9} aria-label="Narrow pagination" />
       </div>
       <div className="w-md max-w-full">
         <Demo
@@ -139,17 +122,29 @@ export const Narrow: Story = {
       </div>
     </div>
   ),
-  play: async ({ canvas }) => {
+  play: async ({ canvas, userEvent }) => {
+    const navigation = canvas.getByRole('navigation', {
+      name: 'Narrow pagination',
+    });
+    const buttons = within(navigation).getAllByRole('button');
+    const bounds = buttons.map((button) =>
+      button.getBoundingClientRect().toJSON()
+    );
+    await userEvent.click(
+      within(navigation).getByRole('button', { name: 'Next page' })
+    );
+    await expect(canvas.getByText('Page 10 of 24')).toBeVisible();
+    for (const [index, button] of buttons.entries()) {
+      await expect(button.getBoundingClientRect().toJSON()).toEqual(
+        bounds[index]
+      );
+    }
     for (const navigation of canvas.getAllByRole('navigation')) {
       await expect(navigation.scrollWidth).toBeLessThanOrEqual(
         navigation.clientWidth
       );
     }
-    await expect(canvas.getByText('Page 12 of 24')).toBeVisible();
     await expect(canvas.getByText('Page 5000000 of 10000000')).toBeVisible();
-    await expect(
-      canvas.queryByRole('button', { name: 'Page 12' })
-    ).not.toBeInTheDocument();
   },
 };
 
@@ -207,32 +202,28 @@ function Footer() {
   const [pageSize, setPageSize] = useState('10');
   const size = Number(pageSize);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-space-3 border-t border-subtle py-space-3">
-      <Text variant="sm" color="secondary" role="status">
-        {(page - 1) * size + 1}–{Math.min(page * size, 47)} of 47 results
-      </Text>
-      <div className="flex items-center gap-space-2">
-        <Select
-          aria-label="Rows per page"
-          value={pageSize}
-          onChange={(value) => {
-            if (!value) return;
-            setPageSize(value);
-            setPage(1);
-          }}
-          options={[{ value: '10' }, { value: '20' }, { value: '50' }]}
-          size="sm"
-          triggerClassName="w-16"
-        />
-        <Pagination
-          page={page}
-          pageCount={Math.ceil(47 / size)}
-          onPageChange={setPage}
-          size="sm"
-          variant="compact"
-          aria-label="Results"
-        />
-      </div>
+    <div className="flex items-center justify-end gap-space-2 border-t border-subtle py-space-3">
+      <Pagination
+        page={page}
+        pageCount={Math.ceil(47 / size)}
+        onPageChange={setPage}
+        aria-label="Results"
+      />
+      <Select
+        aria-label="Rows per page"
+        value={pageSize}
+        onChange={(value) => {
+          if (!value) return;
+          setPageSize(value);
+          setPage(1);
+        }}
+        options={['10', '20', '50'].map((value) => ({
+          value,
+          label: `${value} / page`,
+        }))}
+        size="sm"
+        triggerClassName="w-24 shrink-0"
+      />
     </div>
   );
 }

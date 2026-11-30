@@ -121,20 +121,18 @@ that preserve opening a page in a new tab. The application owns the URL and
 current page in either mode.
 
 For an unknown total, omit `pageCount` and pass `hasNextPage` from the
-application's pagination state. This mode always uses the compact layout
-and shows "Page 3" instead of a total; customize it with `labels.page`.
+application's pagination state. The summary shows "Page 3" instead of a
+total; customize it with `labels.page`.
 The application owns fetching and any cursors. `labels.summary` applies
 only when `pageCount` is known.
 
-The numbered layout keeps the first, last, and nearby pages visible and
-collapses to a compact summary below 20rem of available container width;
-larger page numbers require more room before the numbered layout appears.
-Use `variant="compact"` to show the summary at every width. `size="md"` is
-the default 32px control; `sm` is 24px for dense tables. Previous and next
-are icon buttons with accessible names and tooltips; their provider is
-included. Give multiple pagers distinct `aria-label` values. Use `labels`
-to translate the arrow names/tooltips, page names, and summary. Inherited
-right-to-left direction reverses the controls and directional icons.
+The summary comes first, followed by adjacent outlined previous/next icon
+buttons. The group aligns to the end of its container, keeping the arrows
+stationary as the page number changes. `size="sm"` is the default 24px
+control; `md` is 32px. The arrows have accessible names and tooltips; their
+provider is included. Give multiple pagers distinct `aria-label` values.
+Use `labels` to translate the arrow names/tooltips and summary. Inherited
+right-to-left direction reverses the layout and directional icons.
 
 A zero `pageCount` renders nothing; a single page keeps both directions
 disabled. Pages outside the current range are clamped for display without
@@ -142,7 +140,7 @@ emitting a change. Keep the application's state valid when filters or page
 sizes change. Set `disabled` while navigation is unavailable and compose
 loading or error messages beside it. Data fetching, result announcements,
 page-size selection, and row counts belong to the application; the
-`TableFooter` story demonstrates composition with `Select` and `Text`.
+`TableFooter` story places a page-size `Select` after the arrows.
 With `onPageChange`, controls retain focus when they become unavailable
 and stay out of the Tab order until available again.
 

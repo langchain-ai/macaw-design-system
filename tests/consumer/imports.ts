@@ -195,13 +195,6 @@ const mixedPaginationCount: PaginationProps = {
   hasNextPage: true,
   onPageChange() {},
 };
-// @ts-expect-error Unknown totals only support compact pagination.
-const numberedUnknownPagination: PaginationProps = {
-  page: 1,
-  hasNextPage: true,
-  variant: 'numbered',
-  onPageChange() {},
-};
 
 void [
   RootPagination,
@@ -213,7 +206,6 @@ void [
     pageCount: 10,
     getPageHref: (page) => `/results?page=${page}`,
     size: 'sm',
-    variant: 'compact',
     labels: { summary: (page, count) => `${page} of ${count}` },
     'aria-label': 'Search result pages',
   } satisfies PaginationProps,
@@ -222,12 +214,10 @@ void [
   mixedPaginationNavigation,
   missingPaginationCount,
   mixedPaginationCount,
-  numberedUnknownPagination,
   { page: 3, hasNextPage: true, onPageChange() {} } satisfies PaginationProps,
   {
     page: 3,
     hasNextPage: false,
-    variant: 'compact',
     getPageHref: (page) => `/results?page=${page}`,
     labels: { page: (page) => `Page ${page}` },
   } satisfies PaginationProps,

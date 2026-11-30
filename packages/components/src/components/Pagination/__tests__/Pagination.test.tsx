@@ -11,7 +11,7 @@ function ControlledPagination() {
 }
 
 describe('Pagination', () => {
-  it('names the navigation and current page while keeping large totals compact', () => {
+  it('names the navigation and shows the current page and total', () => {
     const ref = createRef<HTMLElement>();
     render(
       <Pagination
@@ -25,66 +25,44 @@ describe('Pagination', () => {
     expect(ref.current).toBe(
       screen.getByRole('navigation', { name: 'Search result pages' })
     );
-    expect(screen.getByRole('list')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Page 500000' })).toHaveAttribute(
-      'aria-current',
-      'page'
-    );
-    expect(screen.getByRole('button', { name: 'Page 1' })).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Page 1000000' })
-    ).toBeInTheDocument();
-    expect(screen.getAllByRole('button')).toHaveLength(7);
-    for (const ellipsis of screen.getAllByText('…')) {
-      expect(ellipsis.closest('[aria-hidden="true"]')).not.toBeNull();
-      expect(ellipsis.closest('button, a')).toBeNull();
-    }
+    expect(screen.getByText('Page 500000 of 1000000')).toBeVisible();
+    expect(screen.getAllByRole('button')).toHaveLength(2);
   });
 
   it('supports keyboard paging and retains focus at both boundaries', async () => {
     render(<ControlledPagination />);
     const user = userEvent.setup();
     const previous = screen.getByRole('button', { name: 'Previous page' });
+    const next = screen.getByRole('button', { name: 'Next page' });
     expect(previous).toHaveAttribute('aria-disabled', 'true');
     await user.tab();
-    expect(screen.getByRole('button', { name: 'Page 1' })).toHaveFocus();
-    await user.tab();
-    const secondPage = screen.getByRole('button', { name: 'Page 2' });
+    expect(next).toHaveFocus();
     await user.keyboard('{Enter}');
-    expect(secondPage).toHaveAttribute('aria-current', 'page');
-    expect(secondPage).toHaveFocus();
-    const next = screen.getByRole('button', { name: 'Next page' });
-    await user.tab();
-    await user.tab();
+    expect(screen.getByText('Page 2 of 3')).toBeVisible();
     await user.keyboard(' ');
-    expect(screen.getByRole('button', { name: 'Page 3' })).toHaveAttribute(
-      'aria-current',
-      'page'
-    );
+    expect(screen.getByText('Page 3 of 3')).toBeVisible();
     expect(next).toHaveFocus();
     expect(next).toHaveAttribute('aria-disabled', 'true');
     expect(next).not.toBeDisabled();
     await user.keyboard('{Enter}');
-    await user.click(previous);
-    expect(secondPage).toHaveAttribute('aria-current', 'page');
+    await user.tab({ shift: true });
+    expect(previous).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByText('Page 2 of 3')).toBeVisible();
     await user.keyboard('{Enter}');
     expect(previous).toHaveFocus();
     expect(previous).toHaveAttribute('aria-disabled', 'true');
     expect(previous).not.toBeDisabled();
     await user.keyboard(' ');
-    expect(screen.getByRole('button', { name: 'Page 1' })).toHaveAttribute(
-      'aria-current',
-      'page'
-    );
+    expect(screen.getByText('Page 1 of 3')).toBeVisible();
   });
 
-  it('preserves focus while loading and blocks current or unavailable actions', async () => {
+  it('preserves focus while loading and blocks unavailable actions', async () => {
     const onPageChange = vi.fn();
     const user = userEvent.setup();
     const { rerender } = render(
       <Pagination page={2} pageCount={3} onPageChange={onPageChange} />
     );
-    await user.click(screen.getByRole('button', { name: 'Page 2' }));
     await user.tab();
     await user.tab();
     const next = screen.getByRole('button', { name: 'Next page' });
@@ -122,14 +100,10 @@ describe('Pagination', () => {
     ).toBeDisabled();
     const next = screen.getByRole('link', { name: 'Next page' });
     expect(next).toHaveAttribute('href', '#page-2');
-    const current = screen.getByRole('link', { name: 'Page 1' });
-    expect(current).toHaveAttribute('href', '#page-1');
-    for (const link of [next, current]) {
-      fireEvent.click(link);
-      fireEvent.click(link, { metaKey: true });
-      fireEvent.click(link, { ctrlKey: true });
-    }
-    expect(prevented).toEqual([false, false, false, false, false, false]);
+    fireEvent.click(next);
+    fireEvent.click(next, { metaKey: true });
+    fireEvent.click(next, { ctrlKey: true });
+    expect(prevented).toEqual([false, false, false]);
     rerender(
       <Pagination page={2} pageCount={3} getPageHref={getPageHref} disabled />
     );
@@ -157,9 +131,6 @@ describe('Pagination', () => {
     );
     expect(screen.getByText('Page 1')).toBeVisible();
     expect(screen.getAllByRole('button')).toHaveLength(2);
-    expect(
-      screen.queryByRole('button', { name: /^Page \d+$/ })
-    ).not.toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Previous page' })
     ).toHaveAttribute('aria-disabled', 'true');
@@ -193,7 +164,7 @@ describe('Pagination', () => {
     expect(onPageChange).toHaveBeenCalledTimes(2);
   });
 
-  it('handles empty and shrinking results with a localized compact summary', async () => {
+  it('handles empty and shrinking results with a localized summary', async () => {
     const onPageChange = vi.fn();
     const { rerender } = render(
       <Pagination page={1} pageCount={0} onPageChange={onPageChange} />
@@ -203,7 +174,6 @@ describe('Pagination', () => {
       <Pagination
         page={10}
         pageCount={3}
-        variant="compact"
         onPageChange={onPageChange}
         labels={{
           previous: 'Zurück',
