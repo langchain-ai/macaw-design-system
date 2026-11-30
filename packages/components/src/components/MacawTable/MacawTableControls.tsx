@@ -14,12 +14,7 @@ import { Checkbox } from '../Checkbox';
 import { IconButton } from '../IconButton';
 import { Input } from '../Input';
 import { Popover, PopoverContent, PopoverTrigger } from '../Popover';
-import {
-  SelectRoot,
-  SelectTrigger,
-  SelectContent,
-  SelectItem,
-} from '../Select';
+import { Select } from '../Select';
 import { Text } from '../Text';
 import { columnLabel } from './columnUtils';
 
@@ -69,7 +64,7 @@ export function MacawTableToolbar<TData>({
       role="group"
       aria-label={label}
       className={cn(
-        'flex min-h-8 flex-wrap items-center gap-space-2',
+        'flex min-h-8 min-w-0 flex-wrap items-center gap-space-2',
         className
       )}
       inert={disabled || undefined}
@@ -112,9 +107,7 @@ export function MacawTableToolbar<TData>({
               aria-label={searchLabel}
               leftIcon={MagnifyingGlassIcon}
               disabled={disabled}
-              // Sized by the toolbar, not the viewport, so narrow panes keep
-              // search and the column picker on one line.
-              className="min-w-40 max-w-64 flex-1"
+              className="min-w-0 max-w-64 flex-1"
             />
           )}
           {showColumnVisibility && (
@@ -165,6 +158,7 @@ export function MacawTableColumnVisibility<TData>({
             key={column.id}
             label={columnLabel(column)}
             checked={column.getIsVisible()}
+            disabled={disabled}
             onCheckedChange={(value) => column.toggleVisibility(value === true)}
           />
         ))}
@@ -192,12 +186,11 @@ export function MacawTablePagination<TData>({
   'use no memo';
   const { pageIndex, pageSize } = table.getState().pagination;
   const count = table.getPageCount();
-  const options = [
-    ...new Set([
-      ...pageSizeOptions.filter((size) => Number.isFinite(size) && size > 0),
-      pageSize,
-    ]),
-  ];
+  const canNext = table.getCanNextPage();
+  const options = [...new Set([...pageSizeOptions, pageSize])]
+    .filter((size) => Number.isSafeInteger(size) && size > 0)
+    .sort((a, b) => a - b)
+    .map((size) => ({ value: String(size), label: `Show ${size}` }));
   return (
     <nav
       aria-label="Table pagination"
@@ -206,59 +199,60 @@ export function MacawTablePagination<TData>({
         className
       )}
     >
-      <Text as="span" variant="sm" color="secondary" aria-live="polite">
-        {count === 0
-          ? 'No pages'
-          : `Page ${pageIndex + 1}${count > 0 ? ` of ${count}` : ''}`}
-      </Text>
-      <IconButton
-        icon={CaretLeftIcon}
-        iconWeight="regular"
-        label="Previous page"
-        size="sm"
-        variant="plain"
-        color="secondary"
-        disabled={disabled || !table.getCanPreviousPage()}
-        onClick={() => table.previousPage()}
-      />
-      {nextPageAction != null && !table.getCanNextPage() ? (
-        nextPageAction
-      ) : (
+      <div className="flex items-center gap-space-2">
+        <Text
+          as="span"
+          variant="sm"
+          color="secondary"
+          aria-live="polite"
+          className="whitespace-nowrap"
+        >
+          {count === 0
+            ? 'No pages'
+            : `Page ${pageIndex + 1}${count > 0 ? ` of ${count}` : ''}`}
+        </Text>
         <IconButton
-          icon={CaretRightIcon}
+          icon={CaretLeftIcon}
           iconWeight="regular"
-          label="Next page"
+          label="Previous page"
           size="sm"
           variant="plain"
           color="secondary"
-          disabled={disabled || !table.getCanNextPage()}
-          onClick={() => table.nextPage()}
+          disabled={disabled || !table.getCanPreviousPage()}
+          onClick={() => table.previousPage()}
         />
-      )}
-      <SelectRoot
-        value={String(pageSize)}
-        disabled={disabled}
-        onValueChange={(value) => table.setPageSize(Number(value))}
-      >
-        <SelectTrigger asChild>
-          <Button
+        {nextPageAction != null && !canNext ? (
+          <div
+            inert={disabled || undefined}
+            aria-disabled={disabled || undefined}
+          >
+            {nextPageAction}
+          </div>
+        ) : (
+          <IconButton
+            icon={CaretRightIcon}
+            iconWeight="regular"
+            label="Next page"
             size="sm"
             variant="plain"
             color="secondary"
-            rightDecorator={CaretDownIcon}
-            aria-label="Rows per page"
-          >
-            Show {pageSize}
-          </Button>
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((size) => (
-            <SelectItem key={size} value={String(size)}>
-              Show {size}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </SelectRoot>
+            disabled={disabled || !canNext}
+            onClick={() => table.nextPage()}
+          />
+        )}
+      </div>
+      <Select
+        value={String(pageSize)}
+        options={options}
+        size="sm"
+        aria-label="Rows per page"
+        triggerClassName="w-auto"
+        align="end"
+        disabled={disabled}
+        onChange={(value) => {
+          if (!disabled && value) table.setPageSize(Number(value));
+        }}
+      />
     </nav>
   );
 }
@@ -281,7 +275,7 @@ function SelectionCell<TData>({
       checked={row.getIsSelected()}
       onClick={(event) => {
         event.stopPropagation();
-        if (event.shiftKey) {
+        if (event.shiftKey && row.getCanMultiSelect()) {
           const rows = table.getRowModel().rows;
           const from = rows.findIndex(
             (item) => item.id === selectionAnchors.get(table)
@@ -296,7 +290,8 @@ function SelectionCell<TData>({
                 Math.min(from, to),
                 Math.max(from, to) + 1
               ))
-                if (item.getCanSelect()) next[item.id] = selected;
+                if (item.getCanSelect() && item.getCanMultiSelect())
+                  next[item.id] = selected;
               return next;
             });
           }
@@ -320,25 +315,30 @@ export function createMacawTableSelectionColumn<TData>(options?: {
     enableSorting: false,
     enableHiding: false,
     enableResizing: false,
-    header: ({ table }) => (
-      <Checkbox
-        size="sm"
-        aria-label="Select all rows on this page"
-        checked={
-          table.getIsAllPageRowsSelected()
-            ? true
-            : table.getIsSomePageRowsSelected()
-              ? 'indeterminate'
-              : false
-        }
-        disabled={
-          !table.getRowModel().flatRows.some((row) => row.getCanSelect())
-        }
-        onCheckedChange={(value) =>
-          table.toggleAllPageRowsSelected(value === true)
-        }
-      />
-    ),
+    header: ({ table }) => {
+      const rows = table
+        .getRowModel()
+        .flatRows.filter((row) => row.getCanSelect());
+      return (
+        <Checkbox
+          size="sm"
+          aria-label="Select all rows on this page"
+          checked={
+            table.getIsAllPageRowsSelected()
+              ? true
+              : table.getIsSomePageRowsSelected()
+                ? 'indeterminate'
+                : false
+          }
+          disabled={
+            !rows.length || rows.some((row) => !row.getCanMultiSelect())
+          }
+          onCheckedChange={(value) =>
+            table.toggleAllPageRowsSelected(value === true)
+          }
+        />
+      );
+    },
     cell: ({ row, table }) => (
       <SelectionCell
         row={row}

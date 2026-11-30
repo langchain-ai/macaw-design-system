@@ -21,12 +21,8 @@ import { Text } from '../Text';
 import { canReorder, columnLabel, moveColumn } from './columnUtils';
 import type { MacawTableProps } from './types';
 
-// Secondary header controls stay quiet until the header is hovered or holds
-// focus. Touch devices have no hover, so they always show them.
 const REVEAL_ON_HEADER =
   'opacity-0 group-hover/header:opacity-100 group-focus-within/header:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none';
-const EXPAND_ON_HEADER =
-  'w-0 shrink-0 overflow-hidden group-hover/header:w-5 group-focus-within/header:w-5 [@media(hover:none)]:w-5';
 
 export function MacawTableHeader<TData>(
   props: MacawTableProps<TData> & {
@@ -54,17 +50,22 @@ export function MacawTableHeader<TData>(
     ],
   }));
   const reorderable = props.enableColumnReordering && groups.length === 1;
-  const visibleMovable = table
-    .getVisibleLeafColumns()
-    .filter((c) => canReorder(c, columnOptions?.[c.id]));
+  const columns = [
+    ...table.getLeftVisibleLeafColumns(),
+    ...table.getCenterVisibleLeafColumns(),
+    ...table.getRightVisibleLeafColumns(),
+  ];
+  const visibleMovable = columns.filter((column) =>
+    canReorder(column, columnOptions?.[column.id])
+  );
 
   const move = (from: string, to: string) => {
-    const position =
-      table.getVisibleLeafColumns().findIndex((column) => column.id === to) + 1;
+    if (from === to) return;
+    const column = visibleMovable.find((column) => column.id === from);
+    if (!column || !visibleMovable.some((column) => column.id === to)) return;
+    const position = columns.findIndex((column) => column.id === to) + 1;
     moveColumn(table, from, to, columnOptions);
-    props.onAnnounce(
-      `Moved ${columnLabel(table.getColumn(from)!)} to column ${position}`
-    );
+    props.onAnnounce(`Moved ${columnLabel(column)} to column ${position}`);
   };
 
   return (
@@ -89,7 +90,10 @@ export function MacawTableHeader<TData>(
             const pinned = leaves[0]?.column.getIsPinned();
             const sorted = column.getIsSorted();
             const label = columnLabel(column);
-            const canMove = reorderable && canReorder(column, options);
+            const isLeaf =
+              !header.isPlaceholder && header.subHeaders.length === 0;
+            const canMove =
+              reorderable && isLeaf && canReorder(column, options);
             const moveIndex = visibleMovable.findIndex(
               (c) => c.id === column.id
             );
@@ -99,8 +103,6 @@ export function MacawTableHeader<TData>(
                 : sorted === 'desc'
                   ? ArrowDownIcon
                   : ArrowsDownUpIcon;
-            // With column actions, sorting lives in the menu and the header
-            // button only shows an active direction.
             const sortInMenu =
               !!props.enableColumnActions && column.getCanSort();
             const menuGroups = [
@@ -157,7 +159,7 @@ export function MacawTableHeader<TData>(
                   </DropdownMenuItem>
                 </Fragment>
               ),
-              props.enableColumnActions && column.getCanHide() && (
+              props.enableColumnActions && isLeaf && column.getCanHide() && (
                 <DropdownMenuItem
                   key="hide"
                   onSelect={() => column.toggleVisibility(false)}
@@ -171,6 +173,7 @@ export function MacawTableHeader<TData>(
                 key={header.id}
                 scope={header.colSpan > 1 ? 'colgroup' : 'col'}
                 colSpan={header.colSpan}
+                aria-colindex={columns.indexOf(leaves[0].column) + 1}
                 aria-sort={
                   sorted === 'asc'
                     ? 'ascending'
@@ -218,48 +221,6 @@ export function MacawTableHeader<TData>(
                 }}
               >
                 <div className="flex min-w-0 items-center gap-space-1">
-                  {canMove && (
-                    <span
-                      draggable
-                      className={EXPAND_ON_HEADER}
-                      onDragStart={(event) => {
-                        draggedId.current = column.id;
-                        event.dataTransfer.effectAllowed = 'move';
-                        event.dataTransfer.setData('text/plain', column.id);
-                      }}
-                      onDragEnd={() => {
-                        draggedId.current = null;
-                        setDropId(null);
-                      }}
-                    >
-                      <IconButton
-                        icon={DotsSixVerticalIcon}
-                        iconWeight="regular"
-                        label={`Move ${label}`}
-                        size="xs"
-                        variant="plain"
-                        color="secondary"
-                        tooltipProps={{
-                          title:
-                            'Drag to reorder, or use Left and Right arrow keys',
-                        }}
-                        className={cn('cursor-grab', REVEAL_ON_HEADER)}
-                        onKeyDown={(event) => {
-                          if (
-                            event.key !== 'ArrowLeft' &&
-                            event.key !== 'ArrowRight'
-                          )
-                            return;
-                          event.preventDefault();
-                          const target =
-                            visibleMovable[
-                              moveIndex + (event.key === 'ArrowLeft' ? -1 : 1)
-                            ];
-                          if (target) move(column.id, target.id);
-                        }}
-                      />
-                    </span>
-                  )}
                   <Text
                     as="span"
                     variant="sm"
@@ -274,9 +235,47 @@ export function MacawTableHeader<TData>(
                           header.getContext()
                         )}
                   </Text>
+                  {canMove && (
+                    <IconButton
+                      draggable
+                      onDragStart={(event) => {
+                        draggedId.current = column.id;
+                        event.dataTransfer.effectAllowed = 'move';
+                        event.dataTransfer.setData('text/plain', column.id);
+                      }}
+                      onDragEnd={() => {
+                        draggedId.current = null;
+                        setDropId(null);
+                      }}
+                      icon={DotsSixVerticalIcon}
+                      iconWeight="regular"
+                      label={`Move ${label}`}
+                      size="xs"
+                      variant="plain"
+                      color="secondary"
+                      tooltipProps={{
+                        title:
+                          'Drag to reorder, or use Left and Right arrow keys',
+                      }}
+                      className={cn('cursor-grab', REVEAL_ON_HEADER)}
+                      onKeyDown={(event) => {
+                        if (
+                          event.key !== 'ArrowLeft' &&
+                          event.key !== 'ArrowRight'
+                        )
+                          return;
+                        event.preventDefault();
+                        const target =
+                          visibleMovable[
+                            moveIndex + (event.key === 'ArrowLeft' ? -1 : 1)
+                          ];
+                        if (target) move(column.id, target.id);
+                      }}
+                    />
+                  )}
                   {!header.isPlaceholder &&
                     column.getCanSort() &&
-                    (!sortInMenu || sorted) && (
+                    !sortInMenu && (
                       <IconButton
                         icon={sortIcon}
                         iconWeight="regular"
@@ -288,8 +287,6 @@ export function MacawTableHeader<TData>(
                         size="xs"
                         variant="plain"
                         color="secondary"
-                        // The active direction stays visible; the unsorted
-                        // affordance keeps its space so sorting never shifts the label.
                         className={sorted ? undefined : REVEAL_ON_HEADER}
                         onClick={column.getToggleSortingHandler()}
                       />
@@ -297,37 +294,30 @@ export function MacawTableHeader<TData>(
                   {!header.isPlaceholder &&
                     options?.renderHeaderActions?.(column, table)}
                   {!header.isPlaceholder && menuGroups.length > 0 && (
-                    <span
-                      className={cn(
-                        EXPAND_ON_HEADER,
-                        'has-[[data-state=open]]:w-5'
-                      )}
-                    >
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <IconButton
-                            icon={DotsThreeIcon}
-                            iconWeight="regular"
-                            label={`Actions for ${label}`}
-                            size="xs"
-                            variant="plain"
-                            color="secondary"
-                            className={cn(
-                              REVEAL_ON_HEADER,
-                              'data-[state=open]:opacity-100'
-                            )}
-                          />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          {menuGroups.map((group, index) => (
-                            <Fragment key={index}>
-                              {index > 0 && <DropdownMenuSeparator />}
-                              {group}
-                            </Fragment>
-                          ))}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </span>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <IconButton
+                          icon={sortInMenu && sorted ? sortIcon : DotsThreeIcon}
+                          iconWeight="regular"
+                          label={`Actions for ${label}`}
+                          size="xs"
+                          variant="plain"
+                          color="secondary"
+                          className={cn(
+                            !sorted && REVEAL_ON_HEADER,
+                            'data-[state=open]:opacity-100'
+                          )}
+                        />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        {menuGroups.map((group, index) => (
+                          <Fragment key={index}>
+                            {index > 0 && <DropdownMenuSeparator />}
+                            {group}
+                          </Fragment>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   )}
                   {!header.isPlaceholder &&
                     column.getCanResize() &&
@@ -343,7 +333,10 @@ export function MacawTableHeader<TData>(
                         aria-valuenow={column.getSize()}
                         tabIndex={0}
                         className={cn(
-                          'absolute inset-y-0 right-0 flex w-2 cursor-col-resize touch-none items-center justify-center outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
+                          'absolute inset-y-0 flex w-2 cursor-col-resize touch-none items-center justify-center outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
+                          table.options.columnResizeDirection === 'rtl'
+                            ? 'left-0'
+                            : 'right-0',
                           column.getIsResizing() && 'bg-brand-muted'
                         )}
                         onMouseDown={header.getResizeHandler()}
@@ -366,7 +359,10 @@ export function MacawTableHeader<TData>(
                             Math.max(
                               column.columnDef.minSize ?? 20,
                               column.getSize() +
-                                (event.key === 'ArrowRight' ? 10 : -10)
+                                (event.key === 'ArrowRight' ? 10 : -10) *
+                                  (table.options.columnResizeDirection === 'rtl'
+                                    ? -1
+                                    : 1)
                             )
                           );
                           table.setColumnSizing((old) => ({

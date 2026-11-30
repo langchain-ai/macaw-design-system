@@ -2,7 +2,11 @@ import { useState } from 'react';
 
 import { createPortal } from 'react-dom';
 
-import type { ColumnDef, PaginationState } from '@tanstack/react-table';
+import type {
+  ColumnDef,
+  PaginationState,
+  TableOptions,
+} from '@tanstack/react-table';
 
 import {
   MacawTable,
@@ -51,6 +55,7 @@ type HarnessProps = Omit<MacawTableProps<Item>, 'table' | 'label'> & {
   manualPagination?: boolean;
   initialVisibility?: Record<string, boolean>;
   initialPinning?: { left: string[]; right: string[] };
+  tableOptions?: Partial<TableOptions<Item>>;
 };
 function Harness({
   items = data,
@@ -59,6 +64,7 @@ function Harness({
   manualPagination = false,
   initialVisibility = {},
   initialPinning = { left: [], right: [] },
+  tableOptions,
   ...props
 }: HarnessProps) {
   const [pagination, setPagination] = useState<PaginationState>({
@@ -80,6 +86,7 @@ function Harness({
       columnVisibility: initialVisibility,
       columnPinning: initialPinning,
     },
+    ...tableOptions,
   });
   return (
     <>
@@ -163,6 +170,26 @@ describe('MacawTable', () => {
     ).not.toBeChecked();
   });
 
+  it('respects single selection even when Shift is held', async () => {
+    const { user } = render(
+      <Harness tableOptions={{ enableMultiRowSelection: false }} />
+    );
+    expect(
+      screen.getByRole('checkbox', { name: 'Select all rows on this page' })
+    ).toBeDisabled();
+    await user.click(screen.getByRole('checkbox', { name: 'Select Alpha' }));
+    await user.keyboard('{Shift>}');
+    await user.click(screen.getByRole('checkbox', { name: 'Select Gamma' }));
+    await user.keyboard('{/Shift}');
+    expect(screen.getByText('1 selected')).toBeVisible();
+    expect(
+      screen.getByRole('checkbox', { name: 'Select Alpha' })
+    ).not.toBeChecked();
+    expect(
+      screen.getByRole('checkbox', { name: 'Select Gamma' })
+    ).toBeChecked();
+  });
+
   it('selects only eligible page rows and reports indeterminate selection', async () => {
     const { user } = render(<Harness />);
     await user.click(screen.getByRole('checkbox', { name: 'Select Alpha' }));
@@ -207,6 +234,42 @@ describe('MacawTable', () => {
     expect(onRowClick).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps native disclosure controls and input labels independent from row activation', async () => {
+    const onRowClick = vi.fn();
+    const { user } = render(
+      <Harness
+        onRowClick={onRowClick}
+        columnDefs={[
+          {
+            accessorKey: 'name',
+            header: 'Name',
+            cell: ({ row }) => (
+              <>
+                <label>
+                  <input type="checkbox" />
+                  Enable {row.original.name}
+                </label>
+                <details>
+                  <summary>Details for {row.original.name}</summary>More
+                  information
+                </details>
+              </>
+            ),
+          },
+        ]}
+      />
+    );
+    await user.click(screen.getByText('Enable Alpha'));
+    expect(
+      screen.getByRole('checkbox', { name: 'Enable Alpha' })
+    ).toBeChecked();
+    await user.click(screen.getByText('Details for Alpha'));
+    expect(screen.getByText('Details for Alpha').parentElement).toHaveAttribute(
+      'open'
+    );
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
   it('does not activate a row when a portaled menu surface is clicked', async () => {
     const onRowClick = vi.fn();
     const portalColumns: ColumnDef<Item>[] = [
@@ -231,6 +294,18 @@ describe('MacawTable', () => {
     await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
     expect(resize).toHaveAttribute('aria-valuenow', '200');
     await user.keyboard('{Home}');
+    expect(resize).toHaveAttribute('aria-valuenow', '180');
+  });
+
+  it('matches keyboard resizing to the configured RTL pointer direction', async () => {
+    const { user } = render(
+      <Harness tableOptions={{ columnResizeDirection: 'rtl' }} />
+    );
+    const resize = screen.getByRole('separator', { name: 'Resize Name' });
+    act(() => resize.focus());
+    await user.keyboard('{ArrowLeft}');
+    expect(resize).toHaveAttribute('aria-valuenow', '190');
+    await user.keyboard('{ArrowRight}');
     expect(resize).toHaveAttribute('aria-valuenow', '180');
   });
 
@@ -348,6 +423,31 @@ describe('MacawTable', () => {
     rerender(<Harness isValidating hideSkeletonsWhileValidating />);
     expect(screen.getByText('Updating results…')).toBeVisible();
     expect(screen.getByRole('cell', { name: 'Alpha' })).toBeVisible();
+  });
+
+  it('keeps loading cells pinned and excludes the decorative spacer from column indices', () => {
+    const getRowHeight = vi.fn();
+    const { container } = render(
+      <Harness
+        items={[]}
+        isLoading
+        loadingRowCount={1}
+        getRowHeight={getRowHeight}
+        initialPinning={{ left: ['name'], right: ['actions'] }}
+      />
+    );
+    const cells = container.querySelectorAll('tbody td[data-column-id]');
+    expect(
+      [...cells].map((cell) => cell.getAttribute('aria-colindex'))
+    ).toEqual(['1', '2', '3', '4']);
+    expect(cells[0]).toHaveStyle({ position: 'sticky', left: '0px' });
+    expect(cells[3]).toHaveStyle({ position: 'sticky', right: '0px' });
+    expect(getRowHeight).not.toHaveBeenCalled();
+    expect(
+      [...container.querySelectorAll('thead th[data-column-id]')].map((cell) =>
+        cell.getAttribute('aria-colindex')
+      )
+    ).toEqual(['1', '2', '3', '4']);
   });
 
   it('spans full-width rows across exactly the visible columns and supports custom heights', () => {

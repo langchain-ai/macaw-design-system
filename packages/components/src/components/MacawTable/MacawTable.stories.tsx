@@ -344,11 +344,19 @@ export const Overview: Story = {
     await userEvent.clear(
       canvas.getByRole('textbox', { name: 'Search workflows' })
     );
+    const statusHeader = canvas.getByRole('columnheader', { name: /^Status/ });
+    const statusLabel = within(statusHeader).getByText('Status', {
+      exact: true,
+    });
+    const beforeHover = statusLabel.getBoundingClientRect();
+    await userEvent.hover(statusHeader);
+    await expect(statusLabel.getBoundingClientRect().x).toBe(beforeHover.x);
+    await expect(statusLabel.getBoundingClientRect().width).toBe(
+      beforeHover.width
+    );
     const moveHandle = canvas.getByRole('button', { name: 'Move Name' });
     moveHandle.focus();
-    await waitFor(() =>
-      expect(moveHandle.parentElement!.getBoundingClientRect().width).toBe(20)
-    );
+    await expect(moveHandle.getBoundingClientRect().width).toBe(20);
   },
 };
 export const Loading: Story = {

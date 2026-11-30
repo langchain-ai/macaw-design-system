@@ -30,8 +30,10 @@ const TABLE_CLASS =
 // Virtuoso's offsets match the rendered rows and scrolling does not jump.
 const ROW_GAP_PX = SPACE_SCALE_PX[1];
 const ROW_HEIGHT = '2.5rem';
+const SCROLLER_CLASS =
+  'overflow-auto focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus';
 const INTERACTIVE =
-  'a,button,input,select,textarea,[role="button"],[role="checkbox"],[role="switch"],[role="radio"],[role="link"],[role="combobox"],[contenteditable="true"],[data-table-interactive]';
+  'a,button,input,select,textarea,label,summary,audio[controls],video[controls],[role="button"],[role="checkbox"],[role="switch"],[role="radio"],[role="link"],[role="combobox"],[contenteditable]:not([contenteditable="false"]),[data-table-interactive]';
 
 type VirtualContext = {
   label: string;
@@ -61,6 +63,7 @@ const virtualComponents: TableComponents<number, VirtualContext> = {
       tabIndex={0}
       role="region"
       aria-label={context?.scrollLabel}
+      className={cn(SCROLLER_CLASS, props.className)}
       onScroll={(event) => {
         onScroll?.(event);
         context?.syncScroll(event.currentTarget);
@@ -254,36 +257,12 @@ export function MacawTable<TData>(props: MacawTableProps<TData>) {
 
   const renderCells = (index: number) => {
     const row = rows[index];
-    if (!row)
-      return (
-        <>
-          {columnSlots.map((column) =>
-            column ? (
-              <td
-                key={column.id}
-                aria-hidden
-                className="px-space-2 py-space-3"
-                style={{ height: ROW_HEIGHT, width: column.getSize() }}
-              >
-                <Skeleton className="h-3 w-full" />
-              </td>
-            ) : (
-              <td
-                key="spacer"
-                aria-hidden
-                role="presentation"
-                className="p-0"
-              />
-            )
-          )}
-        </>
-      );
-    const fullWidth = props.renderFullWidthRow?.(row);
-    const height = props.getRowHeight?.(row.original) ?? ROW_HEIGHT;
-    const highlighted = props.highlightedRowIds?.includes(row.id);
-    const tone = props.getRowTone?.(row.original);
+    const fullWidth = row && props.renderFullWidthRow?.(row);
+    const height = (row && props.getRowHeight?.(row.original)) ?? ROW_HEIGHT;
+    const highlighted = row && props.highlightedRowIds?.includes(row.id);
+    const tone = row && props.getRowTone?.(row.original);
     const cellBackground =
-      highlighted || row.getIsSelected()
+      highlighted || row?.getIsSelected()
         ? 'bg-selected group-hover/row:bg-selected-hover'
         : tone === 'brand'
           ? 'bg-brand-muted group-hover/row:bg-brand-subtle'
@@ -300,15 +279,18 @@ export function MacawTable<TData>(props: MacawTableProps<TData>) {
           {fullWidth}
         </td>
       );
-    return (
-      <>
-        {[
+    const cells = row
+      ? [
           ...row.getLeftVisibleCells(),
           ...row.getCenterVisibleCells(),
           ...(hasSpacer ? [null] : []),
           ...row.getRightVisibleCells(),
-        ].map((cell) => {
-          if (!cell)
+        ]
+      : [];
+    return (
+      <>
+        {columnSlots.map((column, index) => {
+          if (!column)
             return (
               <td
                 key="spacer"
@@ -317,7 +299,7 @@ export function MacawTable<TData>(props: MacawTableProps<TData>) {
                 className={cn('p-0 last:rounded-e-md', cellBackground)}
               />
             );
-          const column = cell.column;
+          const cell = cells[index];
           const pinned = column.getIsPinned();
           const options = props.columnOptions?.[column.id];
           const custom =
@@ -327,8 +309,9 @@ export function MacawTable<TData>(props: MacawTableProps<TData>) {
             column.id === 'actions';
           return (
             <td
-              key={cell.id}
+              key={column.id}
               data-column-id={column.id}
+              aria-colindex={columns.indexOf(column) + 1}
               className={cn(
                 'relative px-space-2 py-space-2 align-middle first:rounded-s-md last:rounded-e-md',
                 cellBackground,
@@ -352,7 +335,9 @@ export function MacawTable<TData>(props: MacawTableProps<TData>) {
                   : {}),
               }}
             >
-              {custom ? (
+              {!cell ? (
+                <Skeleton className="h-3 w-full" />
+              ) : custom ? (
                 flexRender(column.columnDef.cell, cell.getContext())
               ) : (
                 <Text as="div" variant="sm" className="truncate">
@@ -583,7 +568,7 @@ export function MacawTable<TData>(props: MacawTableProps<TData>) {
             role="region"
             aria-label={scrollLabel}
             tabIndex={0}
-            className="overflow-auto focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
+            className={SCROLLER_CLASS}
             style={{ maxHeight: props.height }}
           >
             <table aria-label={label} className={TABLE_CLASS} style={{ width }}>
