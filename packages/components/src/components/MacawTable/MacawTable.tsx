@@ -162,7 +162,8 @@ export function MacawTable<TData>(props: MacawTableProps<TData>) {
     </colgroup>
   );
   const busy = isLoading || isValidating;
-  const hasError = props.errorState != null;
+  const hasError =
+    props.errorState != null && typeof props.errorState !== 'boolean';
   const noColumns = columns.every(
     (column) => column.id === 'select' || column.id === 'actions'
   );

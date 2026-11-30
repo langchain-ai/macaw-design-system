@@ -559,6 +559,20 @@ describe('MacawTable', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Could not load items');
   });
 
+  it.each([false, true])(
+    'keeps rows and infinite loading available for a non-rendering error slot (%s)',
+    async (errorState) => {
+      const onLoadMore = vi.fn();
+      const { user } = render(
+        <Harness errorState={errorState} hasMore onLoadMore={onLoadMore} />
+      );
+      expect(screen.getByRole('cell', { name: 'Alpha' })).toBeVisible();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Load more' }));
+      expect(onLoadMore).toHaveBeenCalledOnce();
+    }
+  );
+
   it('shows loading placeholders without invoking callbacks on fabricated records, and retains rows during refresh', () => {
     const renderFullWidthRow = vi.fn();
     const { rerender, container } = render(
