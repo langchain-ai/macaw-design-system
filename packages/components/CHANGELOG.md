@@ -1,3 +1,13 @@
+## 1.9.3 (2026-11-30)
+
+### 🚀 Features
+
+- **Pagination component:** add Pagination Component ([#155](https://github.com/langchain-ai/macaw-design-system/pull/155))
+
+### ❤️ Thank You
+
+- Nick
+
 ## 1.9.2 (2026-11-30)
 
 ### 🩹 Fixes
