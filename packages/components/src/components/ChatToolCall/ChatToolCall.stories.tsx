@@ -143,18 +143,11 @@ const meta = {
   parameters: {
     layout: 'centered',
     a11y: {
-      // Pre-existing debt surfaced when `a11y-test` became blocking by default:
-      // disclosure buttons summarize tool labels in aria-label, ToolContent renders
-      // multiple code regions, and light syntax-highlight numbers (#b15c00) are 4.47:1.
       config: {
-        rules: [
-          { id: 'label-content-name-mismatch', enabled: false },
-          { id: 'landmark-unique', enabled: false },
-          {
-            id: 'color-contrast',
-            selector: '*:not(code span)',
-          },
-        ],
+        // Row triggers are named "Details for <tool>" while their visible text
+        // also includes the argument summary. Consumers query that name, so
+        // renaming it needs a coordinated change outside this story.
+        rules: [{ id: 'label-content-name-mismatch', enabled: false }],
       },
     },
     docs: {

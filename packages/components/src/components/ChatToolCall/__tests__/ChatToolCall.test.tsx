@@ -375,11 +375,11 @@ describe('ChatToolCall', () => {
       />,
       renderOptions
     );
-    const request = screen.getByRole('region', { name: 'Request' });
+    const request = screen.getByRole('group', { name: 'Request' });
     expect(await within(request).findByText('"query"')).toBeVisible();
     expect(request).toHaveTextContent('"query": "Deployment instructions"');
     expect(within(request).getByRole('table')).toBeVisible();
-    const response = screen.getByRole('region', { name: 'Response' });
+    const response = screen.getByRole('group', { name: 'Response' });
     expect(response).toHaveTextContent('The deployment guide is ready.');
     expect(response).toHaveTextContent('No changes are needed.');
     expect(within(response).queryByRole('table')).not.toBeInTheDocument();
@@ -402,7 +402,7 @@ describe('ChatToolCall', () => {
       />,
       renderOptions
     );
-    const response = screen.getByRole('region', { name: 'Response' });
+    const response = screen.getByRole('group', { name: 'Response' });
     expect(await within(response).findByText('"markup"')).toBeVisible();
     expect(within(response).getByRole('table')).toBeVisible();
     expect(response).toHaveTextContent('<img src=');
@@ -428,7 +428,7 @@ describe('ChatToolCall', () => {
       renderOptions
     );
     const details = screen.getByRole('region', { name: 'ask_user details' });
-    const error = within(details).getByRole('region', { name: 'Error' });
+    const error = within(details).getByRole('group', { name: 'Error' });
     expect(await within(error).findByText('"message"')).toBeVisible();
     expect(error).toBeVisible();
     expect(error).toHaveTextContent('Connection timed out');
@@ -450,7 +450,7 @@ describe('ChatToolCall', () => {
       screen.getByText('<img src="https://example.invalid">')
     ).toBeVisible();
     expect(
-      await within(screen.getByRole('region', { name: 'Request' })).findByText(
+      await within(screen.getByRole('group', { name: 'Request' })).findByText(
         '"question"'
       )
     ).toBeVisible();
@@ -467,7 +467,7 @@ describe('ChatToolCall', () => {
     );
     expect(screen.getByText('<script>alert(1)</script>')).toBeVisible();
     expect(
-      await within(screen.getByRole('region', { name: 'Request' })).findByText(
+      await within(screen.getByRole('group', { name: 'Request' })).findByText(
         '42'
       )
     ).toBeVisible();

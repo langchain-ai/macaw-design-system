@@ -41,7 +41,11 @@ function DetailsSection({
   emptyLabel: string;
 }) {
   return (
-    <section aria-label={label} className="flex min-w-0 flex-col gap-space-2">
+    <div
+      role="group"
+      aria-label={label}
+      className="flex min-w-0 flex-col gap-space-2"
+    >
       <Text variant="xs" weight="medium" color="quaternary">
         {label}
       </Text>
@@ -52,7 +56,7 @@ function DetailsSection({
       ) : (
         <DetailsValue value={value} />
       )}
-    </section>
+    </div>
   );
 }
 
