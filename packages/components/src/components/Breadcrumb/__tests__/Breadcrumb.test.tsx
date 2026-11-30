@@ -369,7 +369,7 @@ describe('Breadcrumb', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent(label);
   });
 
-  it('hides fewer than two nonempty items and reveals multiple levels', () => {
+  it('hides empty trails and shows single-level and multi-level trails', () => {
     const { rerender } = render(
       <Breadcrumb>{[null, false, undefined, '']}</Breadcrumb>,
       { wrapper: Providers }
@@ -382,8 +382,9 @@ describe('Breadcrumb', () => {
         <BreadcrumbPage>Projects</BreadcrumbPage>
       </Breadcrumb>
     );
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
-    expect(screen.queryByText('Projects')).not.toBeInTheDocument();
+    expect(screen.getByRole('navigation')).toBeVisible();
+    expect(screen.getByText('Projects')).toBeVisible();
+    expect(screen.queryByText('>')).not.toBeInTheDocument();
     rerender(
       <Breadcrumb separator=">">
         <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
@@ -399,6 +400,7 @@ describe('Breadcrumb', () => {
         <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
       </Breadcrumb>
     );
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    expect(screen.getByRole('navigation')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Projects' })).toBeVisible();
   });
 });

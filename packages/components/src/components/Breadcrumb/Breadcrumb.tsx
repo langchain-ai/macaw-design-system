@@ -84,7 +84,7 @@ const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
       return () => observer.disconnect();
     }, [children, condensed]);
 
-    if (items.length < 2) return null;
+    if (items.length === 0) return null;
 
     return (
       <BreadcrumbContext.Provider

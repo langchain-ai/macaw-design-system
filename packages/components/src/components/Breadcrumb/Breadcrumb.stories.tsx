@@ -31,7 +31,7 @@ const meta: Meta<typeof Breadcrumb> = {
     docs: {
       description: {
         component:
-          'Centered, single-line navigation trail with 12px/16px semibold labels, native or router links, and a noninteractive current page. Trails with fewer than two items are hidden. Labels cap at 200px, or 148px when condensed, and reveal a tooltip only when clipped. Overflowing trails scroll horizontally from the first item. Consumers own routing, layout decisions, data, and loading or error messages.',
+          'Centered, single-line navigation trail with 12px/16px semibold labels, native or router links, and a noninteractive current page. Single-level trails remain visible; empty trails are hidden. Labels cap at 200px, or 148px when condensed, and reveal a tooltip only when clipped. Overflowing trails scroll horizontally from the first item. Consumers own routing, layout decisions, data, and loading or error messages.',
       },
     },
   },
@@ -334,13 +334,14 @@ export const CurrentPageOnly: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'A single level has no ancestors, so its breadcrumb is hidden.',
+        story:
+          'A single level keeps the current page visible without a separator.',
       },
     },
   },
   play: async ({ canvas }) => {
-    await expect(canvas.queryByRole('navigation')).not.toBeInTheDocument();
-    await expect(canvas.queryByText('Projects')).not.toBeInTheDocument();
+    await expect(canvas.getByRole('navigation')).toBeVisible();
+    await expect(canvas.getByText('Projects')).toBeVisible();
   },
   render: () => (
     <Breadcrumb>
