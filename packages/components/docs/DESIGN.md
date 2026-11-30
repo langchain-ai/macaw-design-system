@@ -112,6 +112,38 @@ or focus; clipped current-page text becomes focusable. Consumers choose when to
 condense and own routing, saved URLs, page titles, loading/error states, and
 switchers. Compose `Skeleton` for loading and static text for unavailable ancestors.
 
+## Pagination
+
+Import `Pagination` from `@langchain/macaw-components/Pagination`. Pass a
+one-based `page`, the number of pages as `pageCount`, and `onPageChange` for
+in-place updates. Use `getPageHref` instead of `onPageChange` for native links
+that preserve opening a page in a new tab. The application owns the URL and
+current page in either mode.
+
+For an unknown total, omit `pageCount` and pass `hasNextPage` from the
+application's pagination state. The summary shows "Page 3" instead of a
+total; customize it with `labels.page`.
+The application owns fetching and any cursors. `labels.summary` applies
+only when `pageCount` is known.
+
+The summary comes first, followed by adjacent outlined previous/next icon
+buttons. The group aligns to the end of its container, keeping the arrows
+stationary as the page number changes. `size="sm"` is the default 24px
+control; `md` is 32px. The arrows have accessible names and tooltips; their
+provider is included. Give multiple pagers distinct `aria-label` values.
+Use `labels` to translate the arrow names/tooltips and summary. Inherited
+right-to-left direction reverses the layout and directional icons.
+
+A zero `pageCount` renders nothing; a single page keeps both directions
+disabled. Pages outside the current range are clamped for display without
+emitting a change. Keep the application's state valid when filters or page
+sizes change. Set `disabled` while navigation is unavailable and compose
+loading or error messages beside it. Data fetching, result announcements,
+page-size selection, and row counts belong to the application; the
+`TableFooter` story places a page-size `Select` after the arrows.
+With `onPageChange`, controls retain focus when they become unavailable
+and stay out of the Tab order until available again.
+
 ## Nested modals
 
 Wrap a related workflow in `ModalProvider` from `@langchain/macaw-components/Dialog`

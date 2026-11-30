@@ -5,6 +5,9 @@ export type {
   BreadcrumbPageProps,
 } from './Breadcrumb';
 
+export { Pagination } from './Pagination';
+export type { PaginationProps, PaginationLabels } from './Pagination';
+
 export { Button } from './Button';
 export type { ButtonProps } from './Button';
 

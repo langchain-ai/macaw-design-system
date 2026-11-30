@@ -3,6 +3,7 @@ import {
   Button,
   Card,
   ChatRichContent as RootChatRichContent,
+  Pagination as RootPagination,
   StatusBadge,
   Text,
 } from '@langchain/macaw-components';
@@ -148,6 +149,11 @@ import {
   prepareMarkdownXml,
 } from '@langchain/macaw-components/MarkdownDisplay';
 import type { MarkdownDisplayProps } from '@langchain/macaw-components/MarkdownDisplay';
+import { Pagination } from '@langchain/macaw-components/Pagination';
+import type {
+  PaginationProps,
+  PaginationLabels,
+} from '@langchain/macaw-components/Pagination';
 import {
   AnthropicLogo,
   GeminiLogo,
@@ -172,8 +178,49 @@ import { useScrollParent } from '@langchain/macaw-components/utils/VirtuosoCusto
 
 const buttonProps: ButtonProps = { children: 'Continue' };
 const language: CodeLanguageType = 'json';
+// @ts-expect-error Button changes and native links are mutually exclusive.
+const mixedPaginationNavigation: PaginationProps = {
+  page: 1,
+  pageCount: 10,
+  onPageChange() {},
+  getPageHref: () => '/',
+};
+
+// @ts-expect-error A known page count or hasNextPage is required.
+const missingPaginationCount: PaginationProps = { page: 1, onPageChange() {} };
+// @ts-expect-error Known and unknown totals are mutually exclusive.
+const mixedPaginationCount: PaginationProps = {
+  page: 1,
+  pageCount: 10,
+  hasNextPage: true,
+  onPageChange() {},
+};
 
 void [
+  RootPagination,
+  { page: (page) => `Page ${page}` } satisfies PaginationLabels,
+  Pagination,
+  { page: 1, pageCount: 10, onPageChange() {} } satisfies PaginationProps,
+  {
+    page: 3,
+    pageCount: 10,
+    getPageHref: (page) => `/results?page=${page}`,
+    size: 'sm',
+    labels: { summary: (page, count) => `${page} of ${count}` },
+    'aria-label': 'Search result pages',
+  } satisfies PaginationProps,
+  // @ts-expect-error Pagination needs a callback or a native URL builder.
+  { page: 1, pageCount: 10 } satisfies PaginationProps,
+  mixedPaginationNavigation,
+  missingPaginationCount,
+  mixedPaginationCount,
+  { page: 3, hasNextPage: true, onPageChange() {} } satisfies PaginationProps,
+  {
+    page: 3,
+    hasNextPage: false,
+    getPageHref: (page) => `/results?page=${page}`,
+    labels: { page: (page) => `Page ${page}` },
+  } satisfies PaginationProps,
   AnthropicLogo,
   GeminiLogo,
   OpenAILogo,
