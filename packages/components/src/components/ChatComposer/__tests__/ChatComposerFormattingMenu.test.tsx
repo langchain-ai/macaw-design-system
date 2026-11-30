@@ -2,10 +2,11 @@ import { useState } from 'react';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import type { Editor } from '@tiptap/core';
+import { Editor } from '@tiptap/core';
 import { EditorContent } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
 
-import { act, render, screen, within } from '../../../test-utils';
+import { act, render, screen, waitFor, within } from '../../../test-utils';
 import { ChatComposerFormattingMenu } from '../ChatComposerFormattingMenu';
 import { useChatComposerEditor } from '../useChatComposerEditor';
 
@@ -183,5 +184,29 @@ describe('ChatComposerFormattingMenu', () => {
     expect(
       screen.getByRole('toolbar', { name: 'Formatting' })
     ).toBeInTheDocument();
+  });
+
+  it('anchors to an editor that replaces the one it opened with', async () => {
+    const create = () => {
+      const element = document.createElement('div');
+      document.body.append(element);
+      return new Editor({ element, extensions: [StarterKit], content: 'Hi' });
+    };
+    const first = create();
+    const { rerender } = render(<ChatComposerFormattingMenu editor={first} />);
+    const second = create();
+    first.destroy();
+    rerender(<ChatComposerFormattingMenu editor={second} />);
+
+    select(second, 1, 3);
+
+    const toolbar = screen.getByRole('toolbar', { name: 'Formatting' });
+    // A stale anchor reads the destroyed editor and lands at the origin.
+    await waitFor(() =>
+      expect(toolbar.parentElement?.style.transform).toMatch(
+        /^translate\(100px,/
+      )
+    );
+    second.destroy();
   });
 });
