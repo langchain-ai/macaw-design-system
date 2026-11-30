@@ -143,6 +143,8 @@ sizes change. Set `disabled` while navigation is unavailable and compose
 loading or error messages beside it. Data fetching, result announcements,
 page-size selection, and row counts belong to the application; the
 `TableFooter` story demonstrates composition with `Select` and `Text`.
+With `onPageChange`, controls retain focus when they become unavailable
+and stay out of the Tab order until available again.
 
 ## Nested modals
 

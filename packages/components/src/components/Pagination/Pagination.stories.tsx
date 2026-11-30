@@ -67,11 +67,10 @@ export const Default: Story = {
       key={`${page}-${pageCount}`}
     />
   ),
-  play: async ({ canvas, canvasElement, userEvent }) => {
+  play: async ({ args, canvas, canvasElement, userEvent }) => {
+    const previous = canvas.getByRole('button', { name: 'Previous page' });
     const next = canvas.getByRole('button', { name: 'Next page' });
-    await expect(
-      canvas.getByRole('button', { name: 'Previous page' })
-    ).toBeDisabled();
+    await expect(previous).toHaveAttribute('aria-disabled', 'true');
     next.focus();
     await userEvent.keyboard('{Enter}');
     await expect(next).toHaveFocus();
@@ -84,6 +83,22 @@ export const Default: Story = {
     );
     await expect(tooltip).toHaveTextContent('Next page');
     await userEvent.unhover(next);
+    for (const [page, away, boundary] of [
+      [args.pageCount!, previous, next],
+      [1, next, previous],
+    ] as const) {
+      await userEvent.click(
+        canvas.getByRole('button', { name: `Page ${page}` })
+      );
+      away.focus();
+      await userEvent.keyboard('{Enter}');
+      boundary.focus();
+      await userEvent.keyboard('{Enter}');
+      await expect(boundary).toHaveFocus();
+      await expect(boundary).toHaveAttribute('aria-disabled', 'true');
+      await expect(boundary).not.toBeDisabled();
+      await expect(boundary).toHaveAttribute('tabindex', '-1');
+    }
   },
 };
 

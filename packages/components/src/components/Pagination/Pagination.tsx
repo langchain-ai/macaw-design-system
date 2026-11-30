@@ -1,4 +1,8 @@
-import { forwardRef, type ComponentPropsWithoutRef } from 'react';
+import {
+  forwardRef,
+  type ComponentPropsWithoutRef,
+  type MouseEvent,
+} from 'react';
 
 import { CaretLeftIcon } from '@phosphor-icons/react/dist/ssr/CaretLeft';
 import { CaretRightIcon } from '@phosphor-icons/react/dist/ssr/CaretRight';
@@ -90,6 +94,24 @@ const defaultLabels = {
   summary: (page: number, pageCount: number) => `Page ${page} of ${pageCount}`,
 };
 
+const PaginationAction = forwardRef<
+  HTMLButtonElement,
+  ComponentPropsWithoutRef<'button'>
+>(({ disabled, 'aria-disabled': ariaDisabled, ...props }, ref) => {
+  const isDisabled =
+    disabled || ariaDisabled === true || ariaDisabled === 'true';
+  return (
+    <button
+      {...props}
+      ref={ref}
+      type="button"
+      aria-disabled={isDisabled || undefined}
+      tabIndex={isDisabled ? -1 : props.tabIndex}
+    />
+  );
+});
+PaginationAction.displayName = 'PaginationAction';
+
 export const Pagination = forwardRef<HTMLElement, PaginationProps>(
   (
     {
@@ -153,10 +175,13 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
         target > Number.MAX_SAFE_INTEGER ||
         isUnavailableNextPage;
       const isCurrent = !icon && target === page;
-      const link =
-        getPageHref && !isDisabled ? (
+      const controlElement = getPageHref ? (
+        !isDisabled ? (
           <a href={getPageHref(target)} />
-        ) : undefined;
+        ) : undefined
+      ) : (
+        <PaginationAction />
+      );
       const controlProps = {
         size,
         color: 'secondary' as const,
@@ -167,8 +192,12 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
         ),
         onClick: getPageHref
           ? undefined
-          : () => {
-              if (!isDisabled && target !== page) onPageChange?.(target);
+          : (event: MouseEvent<HTMLButtonElement>) => {
+              if (isDisabled) {
+                event.preventDefault();
+                return;
+              }
+              if (target !== page) onPageChange?.(target);
             },
       };
 
@@ -182,9 +211,9 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
             iconClassName="rtl:rotate-180"
             label={label}
             tooltipProps={{ disableHoverableContent: false }}
-            asChild={Boolean(link)}
+            asChild={Boolean(controlElement)}
           >
-            {link}
+            {controlElement}
           </IconButton>
         );
       }
@@ -192,7 +221,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
       return (
         <Button
           {...controlProps}
-          as={link}
+          as={controlElement}
           variant={isCurrent ? 'outlined' : 'plain'}
           aria-label={label}
           aria-current={isCurrent ? 'page' : undefined}
