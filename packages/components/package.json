@@ -264,6 +264,10 @@
       "types": "./dist/components/RadioGroup/index.d.ts",
       "import": "./dist/components/RadioGroup/index.js"
     },
+    "./RichTextEditor": {
+      "types": "./dist/components/RichTextEditor/index.d.ts",
+      "import": "./dist/components/RichTextEditor/index.js"
+    },
     "./SankeyChart": {
       "types": "./dist/components/SankeyChart/index.d.ts",
       "import": "./dist/components/SankeyChart/index.js"

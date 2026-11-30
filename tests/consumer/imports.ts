@@ -157,6 +157,11 @@ import {
   RadarChart,
   type RadarChartProps,
 } from '@langchain/macaw-components/RadarChart';
+import { RichTextEditor } from '@langchain/macaw-components/RichTextEditor';
+import type {
+  RichTextEditorHandle,
+  RichTextEditorProps,
+} from '@langchain/macaw-components/RichTextEditor';
 import { SankeyChart } from '@langchain/macaw-components/SankeyChart';
 import type { SankeyChartProps } from '@langchain/macaw-components/SankeyChart';
 import tailwindPreset from '@langchain/macaw-components/tailwind-preset';
@@ -431,6 +436,15 @@ void [
   } satisfies CodeLanguageSelectProps,
   { language: 'JSON', children: 'Copy' } satisfies CodeToolbarProps,
   CodeLite,
+  RichTextEditor,
+  {
+    value: '',
+    onChange: () => {},
+    label: 'Description',
+    variant: 'plain',
+    onKeyDown: (_event, { multiline }) => !multiline,
+  } satisfies RichTextEditorProps,
+  { focus: () => true } satisfies RichTextEditorHandle,
   Text,
   buttonProps,
   language,
