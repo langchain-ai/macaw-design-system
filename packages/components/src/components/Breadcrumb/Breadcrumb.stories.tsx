@@ -31,7 +31,7 @@ const meta: Meta<typeof Breadcrumb> = {
     docs: {
       description: {
         component:
-          'Compact navigation trail with native or router links and a noninteractive current page. Labels cap at 200px, or 148px when condensed, and reveal a tooltip only when clipped. Trails stay on one line and scroll horizontally when needed. Consumers own routing, layout decisions, data, and loading or error messages.',
+          'Centered, single-line navigation trail with 12px/16px semibold labels, native or router links, and a noninteractive current page. Trails with fewer than two items are hidden. Labels cap at 200px, or 148px when condensed, and reveal a tooltip only when clipped. Overflowing trails scroll horizontally from the first item. Consumers own routing, layout decisions, data, and loading or error messages.',
       },
     },
   },
@@ -40,6 +40,24 @@ export default meta;
 type Story = StoryObj<typeof Breadcrumb>;
 
 export const Default: Story = {
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole('list');
+    await list.ownerDocument.fonts.ready;
+    for (const text of ['Projects', 'Support Agent', 'Trace Details']) {
+      const style = getComputedStyle(canvas.getByText(text));
+      await expect(style.fontSize).toBe('12px');
+      await expect(style.lineHeight).toBe('16px');
+      await expect(style.fontWeight).toBe('600');
+    }
+    const items = canvas.getAllByRole('listitem');
+    const bounds = list.getBoundingClientRect();
+    const first = items[0].getBoundingClientRect();
+    const last = items[items.length - 1].getBoundingClientRect();
+    await expect((first.left + last.right) / 2).toBeCloseTo(
+      (bounds.left + bounds.right) / 2,
+      0
+    );
+  },
   render: (args) => (
     <Breadcrumb {...args}>
       <BreadcrumbLink href="#projects" leftDecorator={FolderIcon}>
@@ -87,6 +105,13 @@ export const Narrow: Story = {
     );
     await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
     const items = canvas.getAllByRole('listitem');
+    const list = canvas.getByRole('list');
+    await expect(list.scrollWidth).toBeGreaterThan(list.clientWidth);
+    await expect(list.scrollLeft).toBe(0);
+    await expect(items[0].getBoundingClientRect().left).toBeCloseTo(
+      list.getBoundingClientRect().left,
+      0
+    );
     const firstTop = items[0].getBoundingClientRect().top;
     for (const item of items) {
       await expect(item.getBoundingClientRect().top).toBeCloseTo(firstTop, 0);
@@ -306,6 +331,17 @@ export const ShortCurrentPage: Story = {
 };
 
 export const CurrentPageOnly: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: 'A single level has no ancestors, so its breadcrumb is hidden.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('navigation')).not.toBeInTheDocument();
+    await expect(canvas.queryByText('Projects')).not.toBeInTheDocument();
+  },
   render: () => (
     <Breadcrumb>
       <BreadcrumbPage>Projects</BreadcrumbPage>
@@ -330,7 +366,13 @@ export const UnavailableAncestor: Story = {
       <BreadcrumbLink href="#files" leftDecorator={FolderIcon}>
         Files
       </BreadcrumbLink>
-      <Text as="span" variant="xs" weight="medium" color="quaternary">
+      <Text
+        as="span"
+        variant="xs"
+        weight="semibold"
+        color="quaternary"
+        className="leading-4"
+      >
         Unavailable Folder
       </Text>
       <BreadcrumbPage>Notes</BreadcrumbPage>

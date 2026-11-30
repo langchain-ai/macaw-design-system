@@ -105,8 +105,10 @@ and slash separators. Use `href` for native links,
 `as={<RouterLink to="/projects" />}` for router links, and `separator` to customize
 the divider. `leftDecorator` adds an icon.
 
-Trails stay on one line and scroll horizontally when space runs out, with
-keyboard scrolling for overflowing trails. Labels cap at
+Trails with fewer than two items are hidden. Multi-level trails are centered
+when they fit and scroll horizontally from the first item when space runs out,
+with keyboard scrolling for overflowing trails. Labels use 12px (0.75rem)
+semibold text with a 16px (1rem) line height. Labels cap at
 200px, or 148px with `condensed`. Clipped labels show the shared tooltip on hover
 or focus; clipped current-page text becomes focusable. Consumers choose when to
 condense and own routing, saved URLs, page titles, loading/error states, and

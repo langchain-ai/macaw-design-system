@@ -84,7 +84,7 @@ const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
       return () => observer.disconnect();
     }, [children, condensed]);
 
-    if (!items.length) return null;
+    if (items.length < 2) return null;
 
     return (
       <BreadcrumbContext.Provider
@@ -108,7 +108,7 @@ const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
                   key={
                     typeof item === 'object' && 'key' in item ? item.key : index
                   }
-                  className="flex min-w-0 max-w-full shrink-0 items-center gap-space-2"
+                  className="flex min-w-0 max-w-full shrink-0 items-center gap-space-2 first:ms-auto last:me-auto"
                 >
                   {index > 0 && (
                     <span
@@ -173,7 +173,10 @@ function useBreadcrumbLabel(children: ReactNode) {
   return {
     labelRef,
     clipped,
-    labelClassName: cn('min-w-0 max-w-50 truncate', condensed && 'max-w-37'),
+    labelClassName: cn(
+      'min-w-0 max-w-50 truncate leading-4',
+      condensed && 'max-w-37'
+    ),
     tooltipProps: {
       // Keep the trigger mounted when clipping changes, preserving keyboard focus.
       title: (
@@ -236,7 +239,7 @@ const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
             ref={labelRef}
             as="span"
             variant={variant}
-            weight="medium"
+            weight="semibold"
             className={labelClassName}
           >
             {children}
@@ -309,7 +312,7 @@ const BreadcrumbPage = forwardRef<HTMLSpanElement, BreadcrumbPageProps>(
             ref={labelRef}
             as="span"
             variant="xs"
-            weight="medium"
+            weight="semibold"
             className={labelClassName}
           >
             {children}
