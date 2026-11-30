@@ -1,3 +1,13 @@
+## 1.9.2 (2026-11-30)
+
+### 🩹 Fixes
+
+- Preserve whitespace for ChatMessage edit state [FEP-631] ([#150](https://github.com/langchain-ai/macaw-design-system/pull/150))
+
+### ❤️ Thank You
+
+- Jeeyoon Hyun @jeeyoonhyun
+
 ## 1.9.1 (2026-11-30)
 
 ### 🩹 Fixes
