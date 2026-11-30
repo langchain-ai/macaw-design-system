@@ -10,8 +10,8 @@ import {
   type ChatComposerInputHandle,
 } from '../ChatComposerInput';
 
-vi.mock('../ChatComposerRichInput', () => ({
-  ChatComposerRichInput: () => {
+vi.mock('../../RichTextEditor/RichTextEditorContent', () => ({
+  RichTextEditorContent: () => {
     throw new Error('editor failed');
   },
 }));

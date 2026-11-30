@@ -270,8 +270,9 @@ and keep the input and attachments usable. Stop stays available when the
 composer is also `disabled`, so pass `disabled` to your own controls inside it
 as well. Skip any state your app does not have.
 
-Enter sends from a plain paragraph, Shift+Enter adds a line, and Ctrl/⌘+Enter
-sends from any block. Without `onSubmit`, Enter only adds paragraphs. Three
+`ChatComposerInput` is a `plain` [rich text editor](#rich-text-editor) wired to
+the composer, so formatting works the same in both. Enter sends from a plain
+paragraph, Shift+Enter adds a line, and Ctrl/⌘+Enter sends from any block. Without `onSubmit`, Enter only adds paragraphs. Three
 backticks start a code block. Markdown formats as you type: `**bold**`,
 `*italic*`, `` `code` ``, `- ` or `1. ` lists, and `[text](url)` links.
 Selecting text opens a formatting menu for links, bold, italic, code, and the
