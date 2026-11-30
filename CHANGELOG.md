@@ -1,3 +1,14 @@
+## 1.9.1 (2026-11-30)
+
+### 🩹 Fixes
+
+- **LineChart:** draw edge values with their whole stroke and marker ([#151](https://github.com/langchain-ai/macaw-design-system/pull/151))
+
+### ❤️ Thank You
+
+- Eli Verdun @eli-verdun
+- Robin @open-swe
+
 ## 1.9.0 (2026-11-25)
 
 ### 🚀 Features
