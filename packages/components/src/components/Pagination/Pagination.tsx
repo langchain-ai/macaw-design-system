@@ -154,7 +154,9 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
           asChild={Boolean(controlElement)}
           className={cn(
             'shadow-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus motion-reduce:transition-none',
-            isDisabled && 'cursor-default'
+            isDisabled
+              ? 'cursor-default'
+              : 'hover:bg-surface-level-2 active:bg-surface-level-2-hover'
           )}
           onClick={
             getPageHref

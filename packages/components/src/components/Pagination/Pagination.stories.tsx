@@ -49,6 +49,7 @@ function Demo({
 }
 
 export const Default: Story = {
+  name: 'Overview',
   args: { pageCount: 3 },
   render: ({ page, pageCount, size, disabled }) => (
     <Demo
