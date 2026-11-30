@@ -112,6 +112,38 @@ or focus; clipped current-page text becomes focusable. Consumers choose when to
 condense and own routing, saved URLs, page titles, loading/error states, and
 switchers. Compose `Skeleton` for loading and static text for unavailable ancestors.
 
+## Pagination
+
+Import `Pagination` from `@langchain/macaw-components/Pagination`. Pass a
+one-based `page`, the number of pages as `pageCount`, and `onPageChange` for
+in-place updates. Use `getPageHref` instead of `onPageChange` for native links
+that preserve opening a page in a new tab. The application owns the URL and
+current page in either mode.
+
+For an unknown total, omit `pageCount` and pass `hasNextPage` from the
+application's pagination state. This mode always uses the compact layout
+and shows "Page 3" instead of a total; customize it with `labels.page`.
+The application owns fetching and any cursors. `labels.summary` applies
+only when `pageCount` is known.
+
+The numbered layout keeps the first, last, and nearby pages visible and
+collapses to a compact summary below 20rem of available container width;
+larger page numbers require more room before the numbered layout appears.
+Use `variant="compact"` to show the summary at every width. `size="md"` is
+the default 32px control; `sm` is 24px for dense tables. Previous and next
+are icon buttons with accessible names and tooltips; their provider is
+included. Give multiple pagers distinct `aria-label` values. Use `labels`
+to translate the arrow names/tooltips, page names, and summary. Inherited
+right-to-left direction reverses the controls and directional icons.
+
+A zero `pageCount` renders nothing; a single page keeps both directions
+disabled. Pages outside the current range are clamped for display without
+emitting a change. Keep the application's state valid when filters or page
+sizes change. Set `disabled` while navigation is unavailable and compose
+loading or error messages beside it. Data fetching, result announcements,
+page-size selection, and row counts belong to the application; the
+`TableFooter` story demonstrates composition with `Select` and `Text`.
+
 ## Nested modals
 
 Wrap a related workflow in `ModalProvider` from `@langchain/macaw-components/Dialog`
