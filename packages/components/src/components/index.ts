@@ -152,6 +152,15 @@ export type { RadioCardProps } from './RadioCard/RadioCard';
 export { RadioGroup, RadioGroupItem } from './RadioGroup';
 export type { RadioGroupProps, RadioGroupItemProps } from './RadioGroup';
 
+export { RichTextEditor } from './RichTextEditor';
+export type {
+  RichTextEditorHandle,
+  RichTextEditorKeyDownContext,
+  RichTextEditorKeyDownHandler,
+  RichTextEditorProps,
+  RichTextEditorVariant,
+} from './RichTextEditor';
+
 export { Icon } from './Icon';
 export type { IconComponent, IconProps } from './Icon';
 

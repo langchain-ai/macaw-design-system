@@ -56,6 +56,7 @@ Use existing components for their interaction contracts, not just their appearan
 - Use `ChatComposer` for a chat message input; see [Chat composer](#chat-composer).
 - Use `ChatRichContent` for a form or approval in chat; see [Chat rich content](#chat-rich-content).
 - Use `Input` or `Textarea` for text entry, `Select` for a known option list, and `Typeahead` when the user types to search or create options. Give each `Select` an `aria-label`.
+- Use `RichTextEditor` for formatted Markdown text, such as descriptions, notes, and comments; see [Rich text editor](#rich-text-editor). Use `Textarea` when the text is plain.
 - Use `RadioGroup` for a short visible choice set and `RadioCard` when an option needs supporting content. Give the group an accessible name and label every option.
 - Use `Dialog` for a short blocking decision and `Pane` for substantial editing or detail work. Give `DialogContent` a `title`, or compose `DialogTitle`, so the dialog has an accessible name.
 - Use the Tabs family for tabbed navigation, with routing handled by the app, and `GroupedTabs` for a local view switch.
@@ -227,6 +228,30 @@ with additional cases for inline code and native blockquotes in section mode.
 `XmlCompatibility` groups raw sections, preprocessed Markdown, literal tags,
 and CDATA inputs. `CodeOverflow` compares the combined code/table/inline-code
 layout at 224px with both code overflow modes.
+
+## Rich text editor
+
+Import `RichTextEditor` from `@langchain/macaw-components/RichTextEditor`.
+Control it with Markdown `value`/`onChange`, and show saved content with
+`MarkdownDisplay`. Typing Markdown formats as you go: `**bold**`, `*italic*`,
+`` `code` ``, `- ` or `1. ` lists, three backticks for a code block, and
+`[text](url)` links. Ctrl/⌘+B, I, and E toggle bold, italic, and code, and
+pasting a URL over selected text links it. Selecting text opens a formatting
+menu; Alt+F10 moves focus into it, arrow keys move between its controls, and
+Escape returns to the text. Set `formattingMenu={false}` to hide it.
+
+Give it a `label`, or an `aria-label` when the label is elsewhere, and use
+`hintText`, `isError`, and `required` as with `Textarea`. The default
+`outlined` variant is a form field; use `variant="plain"` inside another
+surface. It grows from `minHeight` (80px) to `maxHeight` (320px), and its ref
+exposes `focus()`.
+
+Enter adds lines and continues lists. To save or send from the keyboard, pass
+`onKeyDown`: it runs before the editor's own handling, including inside code
+blocks, and gets `multiline: true` where Enter continues a block. Return true
+to consume the key. The editor loads lazily, falls back to a plain textarea if
+it fails, and reports the error to `ErrorReporterContext`. Requires
+`TooltipProvider`.
 
 ## Chat composer
 
