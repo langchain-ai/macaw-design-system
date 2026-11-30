@@ -93,16 +93,21 @@ export function RichTextFormattingMenu({ editor }: { editor: Editor }) {
   const linkInputId = useId();
   const contentRef = useRef<HTMLDivElement>(null);
   const openRef = useRef(false);
-  // Read lazily: the view mounts after this menu first renders and throws
-  // once it unmounts, which can happen before the menu's last reposition.
+  // The editor can be replaced while the menu stays mounted, and its view
+  // mounts after the first render and throws once unmounted, so the anchor
+  // reads the current editor when the menu is positioned.
+  const editorRef = useRef(editor);
+  editorRef.current = editor;
   const anchorRef = useRef({
     getBoundingClientRect: () => {
-      if (editor.isDestroyed) return new DOMRect();
-      const { from, to } = editor.state.selection;
-      return posToDOMRect(editor.view, from, to);
+      const current = editorRef.current;
+      if (current.isDestroyed) return new DOMRect();
+      const { from, to } = current.state.selection;
+      return posToDOMRect(current.view, from, to);
     },
     get contextElement() {
-      return editor.isDestroyed ? undefined : editor.view.dom;
+      const current = editorRef.current;
+      return current.isDestroyed ? undefined : current.view.dom;
     },
   });
 
