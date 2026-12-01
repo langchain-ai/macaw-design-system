@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/ssr/MagnifyingGlass';
 import { screen } from '@testing-library/react';
@@ -7,47 +7,53 @@ import { render as lsRender } from '../../../test-utils';
 import { IconButton } from '../../IconButton';
 import { Button } from '../Button';
 
-const pressedClassNames = [
-  'active:scale-[0.97]',
-  'active:brightness-95',
-  'motion-reduce:active:scale-100',
-];
-
 describe.each([
   {
     name: 'Button',
-    render: (disabled: boolean) =>
-      lsRender(<Button disabled={disabled}>Save</Button>),
+    render: (disabled: boolean, onClick: () => void) =>
+      lsRender(
+        <Button disabled={disabled} onClick={onClick}>
+          Save
+        </Button>
+      ),
     accessibleName: 'Save',
   },
   {
     name: 'IconButton',
-    render: (disabled: boolean) =>
+    render: (disabled: boolean, onClick: () => void) =>
       lsRender(
         <IconButton
           disabled={disabled}
+          onClick={onClick}
           icon={MagnifyingGlassIcon}
           label="Search"
         />
       ),
     accessibleName: 'Search',
   },
-])('$name pressed state', ({ render, accessibleName }) => {
-  it('applies the pressed treatment when enabled', () => {
-    render(false);
+])('$name activation', ({ render, accessibleName }) => {
+  it('supports pointer and keyboard activation when enabled', async () => {
+    const onClick = vi.fn();
+    const { user } = render(false, onClick);
+    const button = screen.getByRole('button', { name: accessibleName });
 
-    expect(screen.getByRole('button', { name: accessibleName })).toHaveClass(
-      ...pressedClassNames
-    );
+    expect(button).toBeEnabled();
+    await user.click(button);
+    await user.keyboard('{Enter} ');
+    expect(onClick).toHaveBeenCalledTimes(3);
   });
 
-  it('does not apply the pressed treatment when disabled', () => {
-    render(true);
-
+  it('prevents activation and skips keyboard focus when disabled', async () => {
+    const onClick = vi.fn();
+    const { user } = render(true, onClick);
     const button = screen.getByRole('button', { name: accessibleName });
-    pressedClassNames.forEach((className) => {
-      expect(button).not.toHaveClass(className);
-    });
+
+    expect(button).toBeDisabled();
+    await user.click(button);
+    await user.tab();
+    expect(button).not.toHaveFocus();
+    await user.keyboard('{Enter} ');
+    expect(onClick).not.toHaveBeenCalled();
   });
 });
 

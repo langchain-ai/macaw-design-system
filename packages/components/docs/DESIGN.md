@@ -143,6 +143,8 @@ page-size selection, and row counts belong to the application; the
 `TableFooter` story places a page-size `Select` after the arrows.
 With `onPageChange`, controls retain focus when they become unavailable
 and stay out of the Tab order until available again.
+Use `nextPageAction` to replace an unavailable Next button with a cursor-loading
+or limit action; the slot becomes inert while `disabled`.
 
 ## Nested modals
 
@@ -165,6 +167,16 @@ Import the Popover family from `@langchain/macaw-components/Popover`. Set
 the standard popover surface and subtle border.
 `PopoverArrow` inherits the enclosing content's variant automatically. State the
 intent in the content too, rather than relying on color alone.
+
+## Data tables
+
+Import `MacawTable`, `MacawTableToolbar`, and `MacawTablePagination` from
+`@langchain/macaw-components/MacawTable` for interactive data grids. Pass an
+existing TanStack v8 table or create one with `useMacawTable`. Use stable row IDs
+and a meaningful table `label`. The family supports selection, sorting, column
+controls, nested/full-width rows, server state, and optional virtualization.
+Applications own routing, fetching, persistence, permissions, and bulk operations.
+See [MacawTable usage and migration guidance](./MACAW_TABLE.md).
 
 ## Code editors
 
