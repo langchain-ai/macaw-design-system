@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 
 import { InfoIcon } from '@phosphor-icons/react/dist/ssr/Info';
 import { SparkleIcon } from '@phosphor-icons/react/dist/ssr/Sparkle';
@@ -335,6 +335,16 @@ function ComposerDemo({
 export const Default: Story = {
   tags: ['a11y-test'],
   render: () => <ComposerDemo />,
+  play: async ({ canvas, userEvent }) => {
+    const input = await canvas.findByRole('textbox', { name: 'Message' });
+    const fieldset = input.closest('fieldset');
+    if (!fieldset) throw new Error('Composer fieldset not found');
+    await userEvent.click(input);
+    await waitFor(() =>
+      expect(getComputedStyle(fieldset).boxShadow).not.toBe('none')
+    );
+    input.blur();
+  },
 };
 
 export const ConfigurableHeight: Story = {
