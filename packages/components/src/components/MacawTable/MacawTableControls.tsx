@@ -99,7 +99,7 @@ export function MacawTableToolbar<TData>({
           {actions}
           {onSearchChange && (
             <Input
-              size="md"
+              size="sm"
               value={searchQuery}
               onChange={onSearchChange}
               debounceMs={0}
@@ -136,7 +136,7 @@ export function MacawTableColumnVisibility<TData>({
     <Popover>
       <PopoverTrigger asChild>
         <Button
-          size="md"
+          size="sm"
           variant="outlined"
           color="secondary"
           leftDecorator={ColumnsIcon}

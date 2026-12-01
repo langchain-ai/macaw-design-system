@@ -229,7 +229,7 @@ function Showcase({
           </Text>
         </div>
         <Button
-          size="md"
+          size="sm"
           leftDecorator={PlusIcon}
           disabled={mode === 'disabled'}
         >
