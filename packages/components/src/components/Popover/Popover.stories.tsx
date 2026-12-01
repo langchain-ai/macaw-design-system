@@ -2,7 +2,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button } from '../Button/Button';
 import { Text } from '../Text/Text';
-import { Popover, PopoverContent, PopoverTrigger } from './Popover';
+import {
+  Popover,
+  PopoverArrow,
+  PopoverContent,
+  PopoverTrigger,
+} from './Popover';
 
 const meta = {
   title: 'Components/Popovers/Popover',
@@ -56,6 +61,36 @@ export const Default: Story = {
   ),
 };
 
+export const Variants: Story = {
+  render: () => (
+    <div className="flex flex-wrap justify-center gap-space-6">
+      {(['neutral', 'info'] as const).map((variant) => (
+        <Popover key={variant} open>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outlined"
+              color="secondary"
+              size="sm"
+              className="w-48"
+            >
+              {variant}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent variant={variant} className="w-48" sideOffset={12}>
+            <div className="flex flex-col gap-space-2">
+              <Text variant="sm" weight="semibold">
+                {variant}
+              </Text>
+              <Text variant="sm">A popover with a matching arrow.</Text>
+            </div>
+            <PopoverArrow width={16} height={8} />
+          </PopoverContent>
+        </Popover>
+      ))}
+    </div>
+  ),
+};
+
 export const WithForm: Story = {
   render: () => (
     <Popover>
@@ -75,7 +110,7 @@ export const WithForm: Story = {
             </Text>
             {/* eslint-disable-next-line react/forbid-elements */}
             <input
-              className="rounded-md border border-secondary bg-transparent px-2.5 py-1.5 text-sm outline-none focus:border-brand"
+              className="rounded-md border border-secondary bg-transparent px-2.5 py-1.5 text-sm outline-hidden focus:border-brand"
               placeholder="Enter name..."
             />
           </div>
@@ -85,7 +120,7 @@ export const WithForm: Story = {
             </Text>
             {/* eslint-disable-next-line react/forbid-elements */}
             <input
-              className="rounded-md border border-secondary bg-transparent px-2.5 py-1.5 text-sm outline-none focus:border-brand"
+              className="rounded-md border border-secondary bg-transparent px-2.5 py-1.5 text-sm outline-hidden focus:border-brand"
               placeholder="Enter description..."
             />
           </div>
@@ -93,6 +128,28 @@ export const WithForm: Story = {
         </div>
       </PopoverContent>
     </Popover>
+  ),
+};
+
+export const WithArrow: Story = {
+  render: () => (
+    <div className="flex gap-space-6">
+      {(['top', 'right', 'bottom', 'left'] as const).map((side) => (
+        <Popover key={side}>
+          <PopoverTrigger asChild>
+            <Button variant="outlined" color="secondary" size="sm">
+              {side}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent side={side}>
+            <Text variant="sm">
+              A bordered arrow without an elevation shadow in dark mode.
+            </Text>
+            <PopoverArrow width={12} height={6} />
+          </PopoverContent>
+        </Popover>
+      ))}
+    </div>
   ),
 };
 

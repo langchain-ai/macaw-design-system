@@ -111,6 +111,13 @@ export type DonutChartProps = Omit<
      */
     selectedIds?: ReadonlySet<string>;
     /**
+     * Segments left out of the donut, whatever `selectedIds` holds. They stay
+     * in the legend, marked excluded with a 0% share; to toggle them from the
+     * legend, set `legendProps.itemClickAction` to `exclude` and wire
+     * `onItemClick`. IDs address the collated list, as `selectedIds` does.
+     */
+    excludedIds?: ReadonlySet<string>;
+    /**
      * Number to render in the donut hole.
      */
     centerNumber?: string;
@@ -213,7 +220,7 @@ const AnimatedDonutArc = ({
       fill={arc.data.color}
       opacity={isDimmed ? CHART_DIMMED_OPACITY : 1}
       className={cn(
-        'transition-opacity duration-fast focus:outline-none focus-visible:stroke-focus focus-visible:stroke-2 motion-reduce:transition-none',
+        'transition-opacity duration-fast focus:outline-hidden focus-visible:stroke-focus focus-visible:stroke-2 motion-reduce:transition-none',
         isInteractive && 'cursor-pointer'
       )}
       d={animationProgress.to((progress) => {
@@ -255,6 +262,7 @@ const AnimatedDonutArc = ({
 export const DonutChart = ({
   segments,
   selectedIds,
+  excludedIds,
   centerNumber,
   centerDescriptor,
   scaleCenterNumberSize = false,
@@ -289,7 +297,11 @@ export const DonutChart = ({
     segments,
     otherCollationThreshold
   );
-  const drawnSegments = getDrawnSegments(collatedSegments, selectedIds);
+  const drawnSegments = getDrawnSegments(
+    collatedSegments,
+    selectedIds,
+    excludedIds
+  );
   const renderedSegments = drawnSegments.filter((segment) => segment.value > 0);
   const drawnTotal = sumSegmentValues(drawnSegments);
   const drawnIds = new Set(drawnSegments.map((segment) => segment.id));
@@ -313,6 +325,7 @@ export const DonutChart = ({
   const legendItems = getDonutLegendItems({
     segments: collatedSegments,
     selectedIds,
+    excludedIds,
     drawnIds,
     drawnTotal,
     formatValue,

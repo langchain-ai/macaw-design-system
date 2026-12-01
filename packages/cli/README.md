@@ -7,12 +7,15 @@ This package has no React or component runtime dependencies.
 pnpm add -D @langchain/macaw-cli
 pnpm exec macaw search "loading"
 pnpm exec macaw inspect Button --json
+pnpm exec macaw foundations spacing
 pnpm exec macaw init
 ```
 
 Run commands in a project with `@langchain/macaw-components` installed. Discovery
 reads that version's catalog, so import suggestions match the installed API.
-`list`, `search`, and `inspect` support `--json`; `search` also accepts `--limit`.
+`list`, `search`, `inspect`, and `foundations` support `--json`; `search` also
+accepts `--limit`. `foundations` lists focused sections of the installed
+`DESIGN.md` and `STYLES.md`, and `foundations <topic>` prints one.
 Copy the `importStatement` returned by `inspect` to use the package's public API.
 Search Macaw before creating or copying a shared UI primitive into an application.
 

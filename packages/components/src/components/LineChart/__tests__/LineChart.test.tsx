@@ -249,6 +249,33 @@ describe('LineChart', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('leaves excluded series out, whatever the selection', () => {
+    render(
+      <LineChart
+        aria-label="Excluded request health"
+        series={series}
+        selectedIds={new Set(['requests', 'latency'])}
+        excludedIds={new Set(['latency'])}
+        legendProps={{
+          layout: 'list',
+          itemClickAction: 'exclude',
+          onItemClick: vi.fn(),
+        }}
+      />
+    );
+
+    expect(
+      screen.getByRole('group', { name: 'requests series' })
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('group', { name: 'latency series' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Latency/ })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    );
+  });
+
   it('renders multiple labeled and formatted y axes with label tooltips', async () => {
     const { user } = render(
       <LineChart
@@ -859,6 +886,33 @@ describe('LineChart', () => {
     expect(screen.queryByText('Bucket 10')).not.toBeInTheDocument();
   });
 
+  it.each(['linear', 'band'] as const)(
+    'keeps formatted x-axis labels within the SVG for %s spacing',
+    (xScale) => {
+      resizeObserverDimensions.width = 320;
+      render(
+        <LineChart
+          aria-label="Date labels"
+          series={[series[0]]}
+          xScale={xScale}
+          formatXValue={(value) => `November ${value + 1}, 2026`}
+          shouldAnimate={false}
+        />
+      );
+
+      for (const label of screen.getAllByText(/^November/)) {
+        const text = getSvgTextElement(label);
+        expect(text).not.toBeNull();
+        if (text == null) continue;
+        const center =
+          getAbsoluteX(text) + Number(text.parentElement?.getAttribute('x'));
+        const halfWidth = ((text.textContent?.length ?? 0) * 7) / 2;
+        expect(center - halfWidth).toBeGreaterThanOrEqual(0);
+        expect(center + halfWidth).toBeLessThanOrEqual(320);
+      }
+    }
+  );
+
   it.each([
     {
       name: 'date',
@@ -947,6 +1001,37 @@ describe('LineChart', () => {
     ).toBeVisible();
   });
 
+  it('draws a value on the domain edge with its whole stroke and marker', () => {
+    render(
+      <LineChart
+        aria-label="Edge chart"
+        showLegend={false}
+        activeX={20}
+        series={[series[0]]}
+        yAxes={[{ id: 'requests', domain: [5, 9] }]}
+      />
+    );
+
+    const marker = screen
+      .getByRole('graphics-document', { name: 'Edge chart' })
+      .getElementsByTagName('circle')[0];
+    const clipId = screen
+      .getByRole('group', { name: 'requests series' })
+      .closest('g[clip-path]')
+      ?.parentElement?.closest('g[clip-path]')
+      ?.getAttribute('clip-path')
+      ?.match(/url\(#(.+)\)/)?.[1];
+    const clip = document
+      .getElementById(clipId ?? '')
+      ?.getElementsByTagName('rect')[0];
+    const markerReach =
+      Number(marker.getAttribute('r')) +
+      Number(marker.getAttribute('stroke-width')) / 2;
+
+    expect(Number(marker.getAttribute('cy'))).toBe(0);
+    expect(Number(clip?.getAttribute('y'))).toBeLessThanOrEqual(-markerReach);
+  });
+
   it('applies per-series line styles and active-marker visibility', () => {
     render(
       <LineChart
@@ -983,6 +1068,95 @@ describe('LineChart', () => {
         .getElementsByTagName('circle')
     ).toHaveLength(1);
   });
+
+  it('stacks series as fill-colored areas scaled to their total', async () => {
+    const { user } = render(
+      <LineChart
+        aria-label="Stacked metrics"
+        variant="stacked-area"
+        series={[
+          series[0],
+          { ...series[1], color: 'var(--chart-categorical-line-5)' },
+        ]}
+        yAxes={[{ id: 'values', formatValue: (value) => `Y ${value}` }]}
+        legendProps={{ layout: 'list' }}
+        shouldAnimate={false}
+      />
+    );
+    const getArea = (name: string) => {
+      const area = screen
+        .getByRole('group', { name })
+        .getElementsByTagName('path')[0];
+      if (area == null) throw new Error(`Expected ${name} to render an area`);
+      return area;
+    };
+    const requestsArea = getArea('requests series');
+    const latencyArea = getArea('latency series');
+
+    expect(requestsArea).toHaveAttribute(
+      'fill',
+      'var(--chart-categorical-fill-1)'
+    );
+    expect(latencyArea).toHaveAttribute(
+      'fill',
+      'var(--chart-categorical-fill-5)'
+    );
+    // The tallest stack is 9 + 12; neither series alone reaches 20.
+    expect(screen.getByText('Y 20')).toBeVisible();
+
+    await user.hover(
+      within(
+        screen.getByRole('group', { name: 'Stacked metrics legend' })
+      ).getByRole('group', { name: 'Requests' })
+    );
+    expect(requestsArea).toHaveAttribute('opacity', '1');
+    expect(latencyArea).toHaveAttribute('opacity', '0.45');
+  });
+
+  it('reports and marks each series’ own value in a stacked chart', async () => {
+    const onDatumPointerMove = vi.fn(
+      (_datum: LineChartInteractionDatum) => undefined
+    );
+    const { user } = render(
+      <LineChart
+        aria-label="Stacked interaction"
+        variant="stacked-area"
+        showLegend={false}
+        series={series}
+        activeX={10}
+        onDatumPointerMove={onDatumPointerMove}
+      />
+    );
+    const chart = screen.getByRole('graphics-document', {
+      name: 'Stacked interaction',
+    });
+    vi.spyOn(chart, 'getBoundingClientRect').mockReturnValue(
+      DOMRect.fromRect({ width: 640, height: 320 })
+    );
+
+    await user.pointer({
+      target: chart,
+      coords: { clientX: 348, clientY: 40 },
+    });
+
+    expect(onDatumPointerMove.mock.calls[0]?.[0]).toMatchObject({
+      x: 10,
+      points: [
+        {
+          seriesId: 'requests',
+          color: 'var(--chart-categorical-fill-1)',
+          value: 7,
+        },
+        {
+          seriesId: 'latency',
+          color: 'var(--chart-categorical-fill-2)',
+          value: null,
+        },
+      ],
+    });
+    expect(chart.getElementsByTagName('circle')).toHaveLength(1);
+  });
+
   const getMarkers = (chartName: string, stroke: string) =>
     Array.from(
       screen

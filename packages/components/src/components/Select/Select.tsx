@@ -9,6 +9,11 @@ import {
   type OptionRowSize,
 } from '../../utils/componentSizes';
 import { CONTROL_ICON_SIZES } from '../../utils/controlIconSizes';
+import {
+  type DataAttributes,
+  pickDataAttributes,
+} from '../../utils/dataAttributes';
+import { SPACE_SCALE_PX } from '../../utils/spacing';
 import { Button } from '../Button';
 import { CommandMenu } from '../Command/CommandMenu';
 import type { CommandMenuGroup, CommandMenuItem } from '../Command/CommandMenu';
@@ -27,6 +32,8 @@ export interface SelectOption<T extends string = string> {
   rightDecorator?: ReactNode;
   /** Whether this option is disabled */
   disabled?: boolean;
+  /** Extra search terms, such as a provider name */
+  keywords?: string[];
 }
 
 export interface SelectGroup<T extends string = string> {
@@ -36,7 +43,9 @@ export interface SelectGroup<T extends string = string> {
 
 export type SelectSize = ControlSize;
 
-interface SelectBaseProps<T extends string = string> {
+export type SelectVariant = 'outlined' | 'plain';
+
+interface SelectBaseProps<T extends string = string> extends DataAttributes {
   /** The currently selected value */
   value?: T;
   /** Callback when selection changes. Receives undefined when deselected. */
@@ -69,8 +78,17 @@ interface SelectBaseProps<T extends string = string> {
   endReachedThresholdPx?: number;
   /** Additional class name for the trigger button */
   triggerClassName?: string;
+  /**
+   * Trigger appearance. `outlined` (default) is a full-width form field.
+   * `plain` drops the field fill and border and sizes the trigger to its
+   * value, so it reads as text until hovered — for an inline setting in a row,
+   * such as a member's role, where a field box would crowd it.
+   */
+  variant?: SelectVariant;
   /** Additional class name for the popover content */
   contentClassName?: string;
+  /** Content below the list, such as a link to manage the options */
+  footer?: ReactNode;
   /** Custom render function for the selected value in the trigger */
   renderValue?: (option: SelectOption<T>) => ReactNode;
   /** Custom render function for each option in the list */
@@ -79,6 +97,11 @@ interface SelectBaseProps<T extends string = string> {
   side?: 'top' | 'bottom' | 'left' | 'right';
   /** Alignment of the popover relative to the trigger */
   align?: 'start' | 'center' | 'end';
+  /**
+   * Called when the menu closes, before focus returns to the trigger. Move
+   * focus elsewhere and call `event.preventDefault()` to keep it there.
+   */
+  onCloseAutoFocus?: (event: Event) => void;
   /** aria-label for the trigger button */
   'aria-label'?: string;
   /** Test id for the trigger button */
@@ -116,7 +139,7 @@ function optionToItem(opt: SelectOption): CommandMenuItem {
     description: opt.description,
     rightDecorator: opt.rightDecorator,
     disabled: opt.disabled,
-    keywords: opt.label ? [opt.label] : undefined,
+    keywords: opt.keywords,
   };
 }
 
@@ -141,13 +164,17 @@ function OptionSelect<T extends string = string>({
   onEndReached,
   endReachedThresholdPx,
   triggerClassName,
+  variant = 'outlined',
   contentClassName,
+  footer,
   renderValue,
   renderOption,
   side,
   align = 'start',
+  onCloseAutoFocus,
   'aria-label': ariaLabel,
   'data-testid': dataTestId,
+  ...rest
 }: SelectProps<T>) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const isControlled = controlledOpen !== undefined;
@@ -167,7 +194,7 @@ function OptionSelect<T extends string = string>({
   const handleSelect = useCallback(
     (optionValue: string) => {
       const match = allOptions.find((o) => o.value === optionValue);
-      if (!match) return;
+      if (!match || match.disabled || disabled) return;
       if (allowDeselect && match.value === value) {
         onChange(undefined);
       } else {
@@ -175,7 +202,7 @@ function OptionSelect<T extends string = string>({
       }
       setOpen(false);
     },
-    [allowDeselect, value, onChange, setOpen, allOptions]
+    [allowDeselect, value, onChange, setOpen, allOptions, disabled]
   );
 
   const items: CommandMenuItem[] = useMemo(
@@ -240,15 +267,28 @@ function OptionSelect<T extends string = string>({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          {...pickDataAttributes(rest)}
           role="combobox"
           aria-expanded={open}
           aria-label={ariaLabel ?? placeholder}
-          variant="outlined"
+          variant={variant}
           color="secondary"
           size={triggerButtonSize}
           className={cn(
-            'box-border w-full justify-between py-0',
+            'box-border justify-between py-0',
             CONTROL_SIZES[size].heightClassName,
+            variant === 'plain'
+              ? cn(
+                  'w-auto max-w-full gap-space-1 px-space-1',
+                  // The shared disabled fill, in both themes.
+                  disabled && 'bg-disabled text-disabled dark:bg-disabled'
+                )
+              : cn(
+                  'w-full',
+                  disabled
+                    ? 'border-muted bg-input-disabled text-disabled dark:bg-input-disabled'
+                    : 'bg-input border-input shadow-none hover:bg-input-hover hover:border-input-hover focus-visible:border-focus focus-visible:shadow-[0_0_0_1px_var(--border-focus)] focus-visible:outline-none'
+                ),
             triggerClassName
           )}
           disabled={disabled}
@@ -259,23 +299,31 @@ function OptionSelect<T extends string = string>({
             aria-hidden
             icon={CaretDownIcon}
             iconClassName={CONTROL_ICON_SIZES[size].iconClassName}
-            className="text-inherit"
+            className={disabled ? 'text-icon-disabled' : 'text-inherit'}
             weight="regular"
           />
         </Button>
       </PopoverTrigger>
       <PopoverContent
         className={cn(
-          'w-max min-w-[var(--radix-popover-trigger-width)] max-w-[min(24rem,calc(100vw-1rem))] p-0 text-primary',
+          'flex max-h-[var(--radix-popover-content-available-height)] w-max min-w-[var(--radix-popover-trigger-width)] max-w-[min(24rem,var(--radix-popover-content-available-width),calc(100vw-1rem))] flex-col overflow-hidden p-0 text-primary',
           contentClassName
         )}
+        aria-label={ariaLabel ?? placeholder}
+        collisionPadding={SPACE_SCALE_PX[2]}
         side={side}
         align={align}
+        onCloseAutoFocus={onCloseAutoFocus}
       >
         {commandGroups ? (
           <CommandMenu groups={commandGroups} {...commandMenuSharedProps} />
         ) : (
           <CommandMenu items={items} {...commandMenuSharedProps} />
+        )}
+        {footer != null && (
+          <div className="shrink-0 border-t border-subtle p-space-1">
+            {footer}
+          </div>
         )}
       </PopoverContent>
     </Popover>

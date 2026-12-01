@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 
 import { cn } from '../../utils/cn';
+import { getLastInputModality } from '../../utils/inputModality';
 import { useZIndex } from '../../utils/useZIndex';
 import { ZIndexProvider } from '../../utils/ZIndexContext';
 import zIndices from '../../utils/zIndices';
@@ -46,9 +47,7 @@ export function Tooltip({
   onOpenChange,
   disableHoverableContent = true,
 }: TooltipProps) {
-  // Tooltips have no fixed z-index floor — they always render one level above
-  // their parent caller so they naturally stack above whichever layer triggered them.
-  const zIndex = useZIndex(zIndices.tooltip);
+  const zIndex = useZIndex(zIndices.tooltipOverlay);
 
   if ((!title && !description) || disabled) {
     return children;
@@ -63,6 +62,9 @@ export function Tooltip({
     >
       <TooltipPrimitive.Trigger
         asChild
+        onFocus={(e) => {
+          if (getLastInputModality() === 'pointer') e.preventDefault();
+        }}
         onPointerDown={(e) => {
           if (blockTriggerEvents) {
             e.preventDefault();
@@ -80,7 +82,7 @@ export function Tooltip({
           alignOffset={alignOffset}
           collisionPadding={8}
           className={cn(
-            'max-w-[320px] overflow-hidden rounded-md border border-secondary bg-background p-space-2 text-sm shadow-md dark:bg-secondary',
+            'max-w-[320px] overflow-hidden rounded-md border border-subtle bg-popover p-space-2 text-sm shadow-md',
             'animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
             tooltipClassName,
             invert && 'invert'
