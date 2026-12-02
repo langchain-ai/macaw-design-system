@@ -83,12 +83,26 @@ describe('Banner', () => {
     expect(title.parentElement).toBe(content.parentElement);
     expect(title.parentElement?.className).toContain('min-w-0');
 
-    const icon = container.querySelector('svg');
-    const iconWrapper = icon?.parentElement?.parentElement;
-    expect(iconWrapper?.className).toContain('items-center');
     expect(getRoot(container).className).toContain('items-center');
-    expect(iconWrapper?.parentElement).toBe(getRoot(container));
-    expect(iconWrapper?.parentElement).not.toBe(title.parentElement);
+  });
+
+  it('aligns the icon with the first line of wrapped text', () => {
+    const { container, getByText } = render(
+      <Banner title="A long warning that needs to wrap within its container" />
+    );
+
+    const title = getByText(
+      'A long warning that needs to wrap within its container'
+    );
+    const iconWrapper = container.querySelector('svg')?.parentElement
+      ?.parentElement as HTMLElement;
+    const row = iconWrapper.parentElement as HTMLElement;
+
+    expect(iconWrapper.className).toContain('h-lh');
+    expect(iconWrapper.className).toContain('leading-tight');
+    expect(row.className).toContain('items-start');
+    expect(row).toBe(title.parentElement?.parentElement);
+    expect(row.parentElement).toBe(getRoot(container));
   });
 
   it('dismisses and invokes onDismiss', () => {

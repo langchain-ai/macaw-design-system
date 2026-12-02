@@ -159,15 +159,21 @@ export const Banner = ({
         className
       )}
     >
-      {iconElement != null && (
-        <div className="mr-space-1 flex shrink-0 items-center">
-          {iconElement}
-        </div>
-      )}
-      <Text as="div" variant="sm" className="min-w-0 flex-1">
-        {titleElement}
-        {contentElement}
-      </Text>
+      <div className="flex min-w-0 flex-1 items-start gap-space-2">
+        {iconElement != null && (
+          <Text
+            as="span"
+            variant="sm"
+            className="mr-space-1 flex h-lh shrink-0 items-center"
+          >
+            {iconElement}
+          </Text>
+        )}
+        <Text as="div" variant="sm" className="min-w-0 flex-1">
+          {titleElement}
+          {contentElement}
+        </Text>
+      </div>
       {action ? (
         <div className="flex shrink-0 items-center">{action}</div>
       ) : null}
