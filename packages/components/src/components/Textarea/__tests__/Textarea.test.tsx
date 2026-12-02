@@ -133,11 +133,11 @@ describe('Textarea', () => {
       ),
     },
   ])(
-    'keeps a manually resized height when a $name value changes',
+    'does not clear an inline height when a $name value changes',
     async ({ Harness }) => {
       const { user } = render(<Harness />);
       const textarea = screen.getByRole('textbox', { name: 'Description' });
-      // The browser's resize handle writes the dragged height inline.
+      // A manual resize is stored as an inline height.
       textarea.style.height = '400px';
 
       await user.type(textarea, 'x');
