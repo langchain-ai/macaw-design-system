@@ -1,7 +1,5 @@
 import { useState } from 'react';
 
-import { useArgs } from 'storybook/preview-api';
-
 import { EnvelopeIcon } from '@phosphor-icons/react/dist/ssr/Envelope';
 import { EyeIcon } from '@phosphor-icons/react/dist/ssr/Eye';
 import { EyeSlashIcon } from '@phosphor-icons/react/dist/ssr/EyeSlash';
@@ -218,57 +216,52 @@ export const Resizing: Story = {
       ],
     },
   },
-  render: function Render(args) {
-    const [, updateArgs] = useArgs();
-
-    return (
-      <ControlVariantGrid variants={variants}>
-        {(variant) => (
-          <>
-            <Textarea
-              {...args}
-              variant={variant}
-              label="Single line"
-              placeholder="Type a message..."
-              rows={1}
-              resize="none"
-              autoResize={false}
-              hintText="One row with manual resizing disabled."
-            />
-            <Textarea
-              {...args}
-              variant={variant}
-              label="Fixed multiline"
-              rows={3}
-              resize="none"
-              autoResize={false}
-              hintText="Three rows with manual resizing disabled."
-            />
-            <Textarea
-              {...args}
-              variant={variant}
-              label="Manual resize"
-              rows={3}
-              resize="both"
-              autoResize={false}
-              onChange={(value) => updateArgs({ value })}
-              hintText="Drag the bottom-right corner to resize in either direction. The size stays as you type."
-            />
-            <Textarea
-              {...args}
-              variant={variant}
-              label="Auto-resize"
-              value={'First line\nSecond line\nThird line'}
-              rows={1}
-              resize="none"
-              autoResize
-              hintText="Type multiple lines to grow the field up to maxHeight."
-            />
-          </>
-        )}
-      </ControlVariantGrid>
-    );
-  },
+  render: (args) => (
+    <ControlVariantGrid variants={variants}>
+      {(variant) => (
+        <>
+          <Textarea
+            {...args}
+            variant={variant}
+            label="Single line"
+            placeholder="Type a message..."
+            rows={1}
+            resize="none"
+            autoResize={false}
+            hintText="One row with manual resizing disabled."
+          />
+          <Textarea
+            {...args}
+            variant={variant}
+            label="Fixed multiline"
+            rows={3}
+            resize="none"
+            autoResize={false}
+            hintText="Three rows with manual resizing disabled."
+          />
+          <Textarea
+            {...args}
+            variant={variant}
+            label="Manual resize"
+            rows={3}
+            resize="both"
+            autoResize={false}
+            hintText="Drag the bottom-right corner to resize in either direction."
+          />
+          <Textarea
+            {...args}
+            variant={variant}
+            label="Auto-resize"
+            value={'First line\nSecond line\nThird line'}
+            rows={1}
+            resize="none"
+            autoResize
+            hintText="Type multiple lines to grow the field up to maxHeight."
+          />
+        </>
+      )}
+    </ControlVariantGrid>
+  ),
 };
 
 export const OrderedPersistence: Story = {
