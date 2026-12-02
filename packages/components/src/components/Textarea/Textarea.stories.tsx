@@ -207,13 +207,7 @@ export const Resizing: Story = {
   },
   parameters: {
     controls: {
-      include: [
-        'value',
-        'size',
-        'maxHeight',
-        'leftDecorator',
-        'rightDecorator',
-      ],
+      include: ['size', 'maxHeight', 'leftDecorator', 'rightDecorator'],
     },
   },
   render: (args) => (
