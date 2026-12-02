@@ -110,40 +110,20 @@ function PopoverFormDemo() {
           <Text variant="sm" weight="semibold">
             Settings
           </Text>
-          <div className="flex flex-col gap-space-1">
-            <Text
-              as="label"
-              htmlFor="popover-name"
-              variant="xs"
-              color="secondary"
-            >
-              Name
-            </Text>
-            <Input
-              id="popover-name"
-              size="sm"
-              value={name}
-              onChange={setName}
-              placeholder="Enter name..."
-            />
-          </div>
-          <div className="flex flex-col gap-space-1">
-            <Text
-              as="label"
-              htmlFor="popover-description"
-              variant="xs"
-              color="secondary"
-            >
-              Description
-            </Text>
-            <Input
-              id="popover-description"
-              size="sm"
-              value={description}
-              onChange={setDescription}
-              placeholder="Enter description..."
-            />
-          </div>
+          <Input
+            label="Name"
+            size="sm"
+            value={name}
+            onChange={setName}
+            placeholder="Enter name..."
+          />
+          <Input
+            label="Description"
+            size="sm"
+            value={description}
+            onChange={setDescription}
+            placeholder="Enter description..."
+          />
           <Button size="sm">Save</Button>
         </div>
       </PopoverContent>

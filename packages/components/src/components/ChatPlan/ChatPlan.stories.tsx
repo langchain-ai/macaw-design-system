@@ -36,13 +36,13 @@ const meta = {
   parameters: {
     layout: 'centered',
     a11y: {
-      // Pre-existing debt surfaced when `a11y-test` became blocking by default:
-      // the plan toggle's aria-label summarizes progress without repeating all
-      // visible text, and SharedDrawer stacks multiple region landmarks.
+      // Plan toggles summarize progress without repeating the current task.
       config: {
         rules: [
-          { id: 'label-content-name-mismatch', enabled: false },
-          { id: 'landmark-unique', enabled: false },
+          {
+            id: 'label-content-name-mismatch',
+            selector: ':not(button[aria-controls][aria-label^="Plan:"])',
+          },
         ],
       },
     },
@@ -226,6 +226,21 @@ export const SharedDrawer: Story = {
     </div>
   ),
   parameters: {
+    a11y: {
+      config: {
+        rules: [
+          {
+            id: 'label-content-name-mismatch',
+            selector: ':not(button[aria-controls][aria-label^="Plan:"])',
+          },
+          // The stacked demo repeats the default plan landmark name.
+          {
+            id: 'landmark-unique',
+            selector: ':not(section[aria-label="Plan"])',
+          },
+        ],
+      },
+    },
     docs: {
       description: {
         story:

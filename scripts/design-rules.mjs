@@ -1,8 +1,9 @@
 import { parseSync, Visitor } from 'oxc-parser';
 
 const rawColor =
-  /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3})(?![\da-f])|\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch)\([^)]*\)/gi;
-const rawHex4InStyle = /(?:\[|:\s*)(#[\da-f]{4})(?![\da-f])(?=[\];,\s]|$)/gi;
+  /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3})\b|\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch)\([^)]*\)/gi;
+const rawHex4 = /(#[\da-f]{4})\b/gi;
+const rawHex4InStyle = /(?:^\s*|[[:]\s*)(#[\da-f]{4})\b(?=[\];,\s]|$)/gi;
 const primitive =
   /var\(--(?:neutral|brand|gray|viz(?:-[a-z]+)?)-\d+\)|(?<![\w-])(?:bg|text|border|ring|fill|stroke|outline|divide|from|via|to|shadow)-(?:neutral|brand|gray|slate|zinc|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d+/gi;
 const spacing =
@@ -26,7 +27,9 @@ export function designFindings(file, source, tokens = new Set()) {
         findings.push({ rule, value: match[0], offset: offset + match.index });
       }
     }
-    for (const match of value.matchAll(rawHex4InStyle)) {
+    for (const match of value.matchAll(
+      file.endsWith('.css') ? rawHex4 : rawHex4InStyle
+    )) {
       findings.push({
         rule: 'raw-color',
         value: match[1],

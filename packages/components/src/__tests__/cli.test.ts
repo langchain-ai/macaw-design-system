@@ -546,6 +546,12 @@ test('prints focused foundations sections from the canonical guides', () => {
       },
     ])
   );
+  const decisions = invoke('foundations', 'decisions', '--json');
+  expect(decisions.status, decisions.stderr).toBe(0);
+  expect(JSON.parse(decisions.stdout).content).toContain(
+    'Actions and navigation'
+  );
+  expect(JSON.parse(decisions.stdout).content).not.toContain('## Chat');
   const spacing = invoke('foundations', 'Spacing', '--json');
   expect(spacing.status, spacing.stderr).toBe(0);
   const { content } = JSON.parse(spacing.stdout);

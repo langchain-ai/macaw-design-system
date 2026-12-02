@@ -147,7 +147,12 @@ const meta = {
         // Row triggers are named "Details for <tool>" while their visible text
         // also includes the argument summary. Consumers query that name, so
         // renaming it needs a coordinated change outside this story.
-        rules: [{ id: 'label-content-name-mismatch', enabled: false }],
+        rules: [
+          {
+            id: 'label-content-name-mismatch',
+            selector: ':not(button[aria-controls][aria-label^="Details for "])',
+          },
+        ],
       },
     },
     docs: {

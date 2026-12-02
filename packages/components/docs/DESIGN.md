@@ -4,15 +4,15 @@ Use existing components and semantic tokens. Compose or extend components to sup
 
 Read the relevant [`STYLES.md`](./STYLES.md) sections for token choices, values, and usage rules.
 
-## Authority map
+## Where to look
 
-| Question                                                               | Owner                                                              |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Which component or interaction contract to use?                        | This file (`DESIGN.md`) and `macaw inspect <name> --json`          |
-| Which semantic token, spacing step, size family, or casing rule?       | [`STYLES.md`](./STYLES.md) and `@langchain/macaw-tokens`           |
-| Which props and live examples exist in the installed version?          | Installed `dist/catalog.json`, component declarations, and stories |
-| Product routing, data fetching, permissions, and app-specific layouts? | Consuming application `AGENTS.md` and local skills                 |
-| Marketing brand voice, editorial typography, or campaign palettes?     | Brand/marketing system, not Macaw (product UI rules stay separate) |
+| Question                                    | Owner                                                              |
+| ------------------------------------------- | ------------------------------------------------------------------ |
+| Component choice and behavior               | This file (`DESIGN.md`) and `macaw inspect <name> --json`          |
+| Tokens, spacing, sizing, and casing         | [`STYLES.md`](./STYLES.md) and `@langchain/macaw-tokens`           |
+| Available props and examples                | Installed `dist/catalog.json`, component declarations, and stories |
+| Routing, data, permissions, and app layouts | Consuming application `AGENTS.md` and local skills                 |
+| Marketing voice and campaign design         | Brand/marketing system                                             |
 
 When an older example or consuming page disagrees with this guide or [`STYLES.md`](./STYLES.md), follow the docs and fix or avoid copying the stale pattern.
 
@@ -84,13 +84,17 @@ Custom components should compose primitives and keep feature data, permissions, 
 
 ## Decisions
 
-Use these rules when two patterns look interchangeable. Each check names what to reject before shipping.
+Choose by behavior and surface role:
 
-- **Action vs navigation:** Use `Button` for actions and state changes, `Link` for navigation, and `IconButton` (with a required `label` inside `TooltipProvider`) for icon-only actions. **Reject:** `<Button onClick={() => navigate(...)}>` for ordinary route links, `<Link>` for mutations, or a raw `<button>`/`<a>` when a Macaw control fits. **Verify:** links expose `href` and open in a new tab; buttons activate with Space and Enter.
-- **Field vs floating overlay vs raised surface:** Use `bg-input` (`bg-input-plain` for borderless, `bg-input-disabled` for disabled) for form fields, `bg-popover` for floating layers (popovers, tooltips, dropdowns, select/typeahead/context/command menus), `bg-elevated` for raised cards and panes, and `bg-surface-level-1..4` for nested static regions. **Reject:** `bg-elevated` on popovers or menus, primitive palette utilities (`bg-brand-700`, `bg-blue-100`), raw hex colors, or fading a whole disabled field with `opacity-*`. **Verify:** inspect both light and dark modes; floating menus remain distinct from the surface underneath.
-- **AI work vs routine loading:** Use `ThinkingState` (or decorative `LoadingIndicator` inside an announced region) only for active AI generation, reasoning, or tool use; name the work. Use `Spinner` for routine saves, fetches, or refreshes (even on AI screens), `Skeleton` for known content shapes, `LinearProgress` for regional loading, and `ProgressBar` for measurable completion. **Reject:** `ThinkingState` for loading chat history or saving settings. **Verify:** active status is announced without layout shift.
-- **Semantic feedback vs system status vs chart series:** Use `success`/`warning`/`error` tokens for general feedback and form validation, `status-*` tokens for run/system states, and `@langchain/macaw-components/utils/chartColors` for chart SVG fills/strokes. **Reject:** raw `var(--viz-*)` variables or primitive tokens in charts, or categorical chart colors for validation states. **Verify:** every state pairs color with text, shape, or an icon.
-- **Overlay and notice scale:** Use `Dialog` for a short blocking decision, `Pane` for substantial editing or detail work, `Popover` for anchored interactive controls, `HoverCard` for non-essential hover previews, `useToast().createToast(...)` (inside `ToastProvider`) for transient action results, and `Banner` for persistent regional notices. **Reject:** multi-field editors crammed into a `Dialog`, stacked `Banner`s on one page, or missing accessible titles (`title`/`DialogTitle`). **Verify:** Escape dismisses, focus moves into and returns from modals, and content stays usable at narrow widths.
+| Decision               | Use                                                                                                                                                                                                         | Avoid                                                                                                           |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Actions and navigation | `Button` for actions; `Link` with an `href` for navigation; `IconButton` with a `label` inside `TooltipProvider` for icon-only actions.                                                                     | Routing through button click handlers or using links for mutations.                                             |
+| Fields and surfaces    | `bg-input` for fields (`bg-input-plain` or `bg-input-disabled` as needed); `bg-popover` for floating layers; `bg-elevated` for raised panes; `bg-surface-level-1..4` for nested regions.                    | Primitive colors, raised-pane backgrounds on menus, or fading an entire disabled field with opacity.            |
+| Loading                | `ThinkingState` for active AI work; `Spinner` for routine saves and fetches; `Skeleton` for known content shapes; `LinearProgress` for regional loading; `ProgressBar` for measurable completion.           | AI indicators for loading chat history or saving settings. Name and announce the active work.                   |
+| Color meaning          | Feedback tokens for validation; `status-*` for run/system states; `@langchain/macaw-components/utils/chartColors` for chart colors.                                                                         | Raw `var(--viz-*)` values or categorical colors for validation. Pair state colors with text, shape, or an icon. |
+| Overlays and notices   | `Dialog` for a short blocking task; `Pane` for substantial editing; `Popover` for anchored controls; `HoverCard` for non-essential previews; toasts for transient results; `Banner` for persistent notices. | Crowded dialogs or stacked banners. Give dialogs accessible titles and use `ToastProvider` with `useToast`.     |
+
+Verify the rendered behavior using the [quality checklist](#quality-bar).
 
 ## Chat
 

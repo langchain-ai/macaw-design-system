@@ -54,6 +54,12 @@
     "count": 2
   },
   {
+    "file": "packages/components/src/components/ChatThread/ChatThread.stories.tsx",
+    "rule": "raw-color",
+    "value": "#4512",
+    "count": 1
+  },
+  {
     "file": "packages/components/src/components/ChatThread/ChatThread.tsx",
     "rule": "spacing-scale",
     "value": "gap-0.5",

@@ -99,6 +99,38 @@ test('does not flag issue or order numbers in prose as hex colors', () => {
   ).toEqual(['#fff', '#4f7cff', '#11223344', '#0008']);
 });
 
+test.each([
+  ["const style = { color: '#0008' };", '#0008'],
+  ['const ui = <div style={{ background: "#abcd" }} />;', '#abcd'],
+  ['const ui = <path fill="#fffa" />;', '#fffa'],
+  ['const color = `#ABCD`;', '#ABCD'],
+  ['const color = "  #0008  ";', '#0008'],
+  ['const classes = "border-[#0008]";', '#0008'],
+  ['const css = "color: #abcd;";', '#abcd'],
+])('flags four-digit hex colors in TSX: %s', (source, value) => {
+  expect(designFindings('Control.tsx', source)).toEqual([
+    expect.objectContaining({ rule: 'raw-color', value }),
+  ]);
+});
+
+test('flags four-digit hex colors in CSS declarations and compound values', () => {
+  expect(
+    designFindings(
+      'Control.css',
+      '.control { color: #abcd; border: 1px solid #0008; background: linear-gradient(#fffa, #ABCD); }'
+    ).map(({ value }) => value)
+  ).toEqual(['#abcd', '#0008', '#fffa', '#ABCD']);
+});
+
+test('does not match partial hex values or longer identifiers', () => {
+  expect(
+    designFindings(
+      'Demo.stories.tsx',
+      `const copy = ['#12', '#12345', '#1234567', '#123456789', '#fffxyz', 'Ticket #4512'];`
+    )
+  ).toEqual([]);
+});
+
 test('invalid source cannot silently pass', () => {
   expect(() => designFindings('Control.tsx', 'const = ;')).toThrow(
     /invalid source/

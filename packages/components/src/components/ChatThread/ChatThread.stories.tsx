@@ -35,7 +35,13 @@ const meta = {
       // Pre-existing debt inherited from ChatPlan/ChatToolCall toggle aria-labels
       // when `a11y-test` became blocking by default.
       config: {
-        rules: [{ id: 'label-content-name-mismatch', enabled: false }],
+        rules: [
+          {
+            id: 'label-content-name-mismatch',
+            selector:
+              ':not(button[aria-controls][aria-label^="Plan:"], button[aria-controls][aria-label^="Details for "])',
+          },
+        ],
       },
     },
     docs: {

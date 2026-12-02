@@ -50,14 +50,9 @@ const meta = {
   parameters: {
     layout: 'padded',
     a11y: {
-      // Pre-existing debt surfaced when `a11y-test` became blocking by default:
-      // Macaw's light-mode `.text-link` (#0078f1) is 4.23:1 on white, and multi-block
-      // stories share language-named code regions.
+      // Light-mode links currently fall below 4.5:1 contrast on white.
       config: {
-        rules: [
-          { id: 'color-contrast', selector: '*:not(.text-link)' },
-          { id: 'landmark-unique', enabled: false },
-        ],
+        rules: [{ id: 'color-contrast', selector: ':not(a.text-link)' }],
       },
     },
     docs: {
@@ -377,6 +372,18 @@ Use \`x => x < 2\` here and call \`a<b>\` too.
 export const XmlCompatibility: Story = {
   args: { content: XML_SOURCE, xmlTags: 'sections' },
   parameters: {
+    a11y: {
+      config: {
+        rules: [
+          { id: 'color-contrast', selector: ':not(a.text-link)' },
+          // The comparison repeats XML code blocks with language-based names.
+          {
+            id: 'landmark-unique',
+            selector: ':not([role="region"][aria-label="xml"])',
+          },
+        ],
+      },
+    },
     docs: {
       description: {
         story:
