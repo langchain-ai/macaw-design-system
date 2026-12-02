@@ -35,8 +35,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Check design rules
-        run: pnpm check:design
+      - name: Lint and check design rules
+        run: pnpm lint
 
       - name: Install Chromium for accessibility tests
         run: pnpm exec playwright install --with-deps chromium
@@ -60,6 +60,9 @@ jobs:
 
       - name: Build packages
         run: pnpm build-all
+
+      - name: Typecheck
+        run: pnpm typecheck
 
       - name: Verify package outputs
         run: pnpm verify:package
