@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { useState } from 'react';
 
 import { EnvelopeIcon } from '@phosphor-icons/react/dist/ssr/Envelope';
@@ -21,6 +22,25 @@ const variants: { value: 'default' | 'plain'; label: string }[] = [
   { value: 'default', label: 'Bordered' },
   { value: 'plain', label: 'Plain' },
 ];
+
+function TextareaExample({
+  value,
+  onChange,
+  ...props
+}: ComponentProps<typeof Textarea>) {
+  const [currentValue, setCurrentValue] = useState(value ?? '');
+
+  return (
+    <Textarea
+      {...props}
+      value={currentValue}
+      onChange={(nextValue) => {
+        setCurrentValue(nextValue);
+        onChange(nextValue);
+      }}
+    />
+  );
+}
 
 const meta: Meta<typeof Textarea> = {
   title: 'Components/Inputs/Textarea',
@@ -233,16 +253,16 @@ export const Resizing: Story = {
             autoResize={false}
             hintText="Three rows with manual resizing disabled."
           />
-          <Textarea
+          <TextareaExample
             {...args}
             variant={variant}
             label="Manual resize"
             rows={3}
             resize="both"
             autoResize={false}
-            hintText="Drag the bottom-right corner to resize in either direction."
+            hintText="Drag the bottom-right corner to resize in either direction. The size stays as you type."
           />
-          <Textarea
+          <TextareaExample
             {...args}
             variant={variant}
             label="Auto-resize"
