@@ -122,19 +122,22 @@ export const Textarea = forwardRef<
 
     useLayoutEffect(() => {
       const el = textareaRef.current;
-      if (!el) return;
-      if (!autoResize) {
-        el.style.height = '';
-        el.style.overflowY = '';
-        return;
-      }
-
-      runAutoResize();
+      if (!el || !autoResize) return;
 
       const ro = new ResizeObserver(runAutoResize);
       ro.observe(el);
-      return () => ro.disconnect();
-    }, [autoResize, value, internalValue, runAutoResize]);
+      // Clear the auto height only when auto-resize stops, so a height the
+      // user dragged on a manually resizable textarea survives edits.
+      return () => {
+        ro.disconnect();
+        el.style.height = '';
+        el.style.overflowY = '';
+      };
+    }, [autoResize, runAutoResize]);
+
+    useLayoutEffect(() => {
+      runAutoResize();
+    }, [value, internalValue, runAutoResize]);
 
     const handleTextareaChange = (
       e: React.ChangeEvent<HTMLTextAreaElement>
