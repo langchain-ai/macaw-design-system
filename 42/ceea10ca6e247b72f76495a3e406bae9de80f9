@@ -1,0 +1,21 @@
+packages/components/src/components/Textarea/__tests__/Textarea.test.tsx
+  s_84bc22a6cb38c0::t_7078350d5abf8f 119-141,143,145-148
+packages/components/src/components/Textarea/Textarea.stories.tsx
+  s_84bc22a6cb38c0::t_7078350d5abf8f 1,26-44,256,263,265
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "42ceea10ca6e247b72f76495a3e406bae9de80f9",
+  "prompts": {},
+  "sessions": {
+    "s_84bc22a6cb38c0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45574b6d-269d-44a6-8110-ee2840b0e6e9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Yashaswi Bathula <yashaswi.bathula@langchain.dev>"
+    }
+  }
+}
