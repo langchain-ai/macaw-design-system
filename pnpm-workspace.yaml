@@ -1,6 +1,9 @@
 packages:
   - packages/*
 
+# Don't install versions published less than 3 days ago (in minutes).
+minimumReleaseAge: 4320
+
 overrides:
   # Nx 23.2.1 pins a version affected by a malformed-TOML denial of service.
   nx>smol-toml: 1.9.0
