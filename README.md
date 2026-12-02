@@ -1,16 +1,15 @@
 <div align="center">
   <a href="https://www.langchain.com/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/langchain-logo-dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="docs/assets/langchain-logo-light.svg">
-      <img alt="LangChain" src="docs/assets/langchain-logo-light.svg" width="400">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/public/langchain-logo-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="docs/public/langchain-logo-light.svg">
+      <img alt="LangChain" src="docs/public/langchain-logo-light.svg" width="400">
     </picture>
   </a>
   <h1>Macaw Design System</h1>
   <p><strong>The shared UI & Design foundation for the LangChain product suite.</strong></p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License: MIT"></a>
-  <!-- Keep the version badge aligned with packages/components/package.json until the package is published to npm. -->
-  <a href="packages/components/package.json"><img src="https://img.shields.io/badge/version-1.0.0-blue" alt="Package version: 1.0.0"></a>
+  <a href="https://www.npmjs.com/package/@langchain/macaw-components"><img src="https://img.shields.io/npm/v/@langchain/macaw-components" alt="npm version"></a>
   <a href="https://x.com/langchain_oss"><img src="https://img.shields.io/twitter/url/https/twitter.com/langchain_oss.svg?style=social&amp;label=Follow%20%40LangChain" alt="Follow LangChain on X"></a>
   <p>
     <a href="https://langchain-ai.github.io/macaw-design-system/">Storybook</a> ·
