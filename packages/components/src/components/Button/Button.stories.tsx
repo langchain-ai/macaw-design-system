@@ -76,11 +76,33 @@ const meta = {
       control: { type: 'boolean' },
     },
   },
-  args: { onClick: fn() },
+  args: { onClick: fn(), round: false },
 } satisfies Meta<typeof Button>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+// Size variants
+export const ExtraSmallSize: Story = {
+  args: {
+    size: 'xs',
+    children: 'Extra Small Button',
+  },
+};
+
+export const SmallSize: Story = {
+  args: {
+    size: 'sm',
+    children: 'Small Button',
+  },
+};
+
+export const MediumSize: Story = {
+  args: {
+    size: 'md',
+    children: 'Medium Button',
+  },
+};
 
 export const Round: Story = {
   args: {
@@ -169,28 +191,6 @@ export const RoundSizesAndStates: Story = {
       ))}
     </div>
   ),
-};
-
-// Size variants
-export const ExtraSmallSize: Story = {
-  args: {
-    size: 'xs',
-    children: 'Extra Small Button',
-  },
-};
-
-export const SmallSize: Story = {
-  args: {
-    size: 'sm',
-    children: 'Small Button',
-  },
-};
-
-export const MediumSize: Story = {
-  args: {
-    size: 'md',
-    children: 'Medium Button',
-  },
 };
 
 // Basic variants
