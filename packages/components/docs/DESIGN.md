@@ -51,6 +51,7 @@ Keep capability keywords in the static component-level `tags` array of the story
 Use existing components for their interaction contracts, not just their appearance. They own focus handling, keyboard behavior, accessible names, loading states, and responsive details that a styled native element may miss.
 
 - Use `Button` for actions and `Link` for navigation.
+- Set `round` on `Button` for a pill shape or on `IconButton` for a circle. It composes with the existing sizes, colors, and variants; underlined buttons keep their text-only styling. Omit it to keep the default corners.
 - Use `IconButton` for an icon-only action and provide its `label`, which becomes its accessible name and tooltip. Requires `TooltipProvider`.
 - Use `Attachment` and `AttachmentList` for file rows and thumbnails; consumers own uploads, preview safety, and file operations. Set `disabled` to prevent opening, removal, and custom actions.
 - Use `ChatComposer` for a chat message input; see [Chat composer](#chat-composer).

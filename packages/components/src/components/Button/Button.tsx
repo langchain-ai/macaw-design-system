@@ -24,6 +24,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   color?: 'primary' | 'secondary' | 'error';
   /** Button visual variant */
   variant?: 'normal' | 'outlined' | 'plain' | 'underlined';
+  /** Use a pill shape. Underlined buttons keep their text-only styling. */
+  round?: boolean;
   /** Click handler */
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   /** Icon component to display on the left side */
@@ -49,6 +51,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     {
       color = 'primary',
       variant = 'normal',
+      round = false,
       size = 'sm',
       onClick,
       leftDecorator: LeftIcon,
@@ -83,9 +86,11 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       },
       variant === 'underlined'
         ? 'rounded-none'
-        : size === 'xs'
-          ? 'rounded-[3px]'
-          : `rounded-${size}`
+        : round
+          ? 'rounded-full'
+          : size === 'xs'
+            ? 'rounded-[3px]'
+            : `rounded-${size}`
     );
 
     // Generate unique class combinations for each color/variant combination

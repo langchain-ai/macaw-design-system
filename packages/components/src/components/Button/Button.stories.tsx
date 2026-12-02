@@ -1,6 +1,8 @@
 import { fn } from 'storybook/test';
 
+import { ChatCircleIcon } from '@phosphor-icons/react/dist/ssr/ChatCircle';
 import { DownloadSimpleIcon } from '@phosphor-icons/react/dist/ssr/DownloadSimple';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/ssr/MagnifyingGlass';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import {
@@ -8,6 +10,7 @@ import {
   CaretDownIcon,
   PlusIcon,
 } from '../../icons/PaddedPhosphorIcons';
+import { IconButton } from '../IconButton';
 import { Button } from './Button';
 
 const meta = {
@@ -18,11 +21,11 @@ const meta = {
     docs: {
       description: {
         component:
-          'Triggers an immediate action. Use Link for navigation and IconButton for icon-only actions.',
+          'Triggers an immediate action. Set round for a pill shape, or use IconButton with round for circular icon-only actions. Underlined buttons keep their text-only styling. Use Link for navigation.',
       },
     },
   },
-  tags: ['autodocs', 'action', 'submit', 'click', 'cta'],
+  tags: ['autodocs', 'action', 'submit', 'click', 'cta', 'pill', 'round'],
   argTypes: {
     size: {
       control: { type: 'select' },
@@ -37,6 +40,9 @@ const meta = {
       options: ['normal', 'outlined', 'plain', 'underlined'],
     },
     disabled: {
+      control: { type: 'boolean' },
+    },
+    round: {
       control: { type: 'boolean' },
     },
     tagText: {
@@ -75,6 +81,95 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+export const Round: Story = {
+  args: {
+    round: true,
+    color: 'secondary',
+    variant: 'outlined',
+    leftDecorator: ChatCircleIcon,
+    children: 'Chat',
+  },
+};
+
+export const RoundComparison: Story = {
+  args: { children: 'Chat' },
+  render: () => (
+    <div className="flex flex-col gap-space-5">
+      {[false, true].map((round) => (
+        <div key={String(round)} className="flex flex-col gap-space-3">
+          <span className="text-sm text-secondary">
+            {round ? 'Round' : 'Default'}
+          </span>
+          <div className="flex flex-wrap items-center gap-space-3">
+            <Button round={round}>Create</Button>
+            <Button round={round} color="secondary">
+              Workspace
+            </Button>
+            <IconButton
+              round={round}
+              color="secondary"
+              icon={MagnifyingGlassIcon}
+              label="Search"
+            />
+            <Button
+              round={round}
+              color="secondary"
+              variant="outlined"
+              leftDecorator={ChatCircleIcon}
+            >
+              Chat
+            </Button>
+          </div>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+export const RoundSizesAndStates: Story = {
+  args: { children: 'Chat', round: true },
+  render: () => (
+    <div className="flex flex-col gap-space-5">
+      {(['xs', 'sm', 'md'] as const).map((size) => (
+        <div key={size} className="flex flex-wrap items-center gap-space-3">
+          <span className="text-sm text-secondary">{size}</span>
+          <Button round size={size}>
+            Create
+          </Button>
+          <Button
+            round
+            size={size}
+            color="secondary"
+            variant="outlined"
+            leftDecorator={ChatCircleIcon}
+          >
+            Chat
+          </Button>
+          <Button round size={size} color="secondary" variant="plain">
+            Plain
+          </Button>
+          <Button round size={size} color="error">
+            Delete
+          </Button>
+          <Button round size={size} loading>
+            Saving
+          </Button>
+          <Button round size={size} disabled>
+            Disabled
+          </Button>
+          <IconButton
+            round
+            size={size}
+            color="secondary"
+            icon={MagnifyingGlassIcon}
+            label="Search"
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
 
 // Size variants
 export const ExtraSmallSize: Story = {
