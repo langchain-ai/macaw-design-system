@@ -144,13 +144,13 @@ const meta = {
     layout: 'centered',
     a11y: {
       config: {
-        // Row triggers are named "Details for <tool>" while their visible text
-        // also includes the argument summary. Consumers query that name, so
-        // renaming it needs a coordinated change outside this story.
+        // Existing detail/inspect names omit visible summaries or status text.
+        // Consumers query these names, so changing them needs coordination.
         rules: [
           {
             id: 'label-content-name-mismatch',
-            selector: ':not(button[aria-controls][aria-label^="Details for "])',
+            selector:
+              ':not(button[aria-controls][aria-label^="Details for "], button[aria-label*=" tool call: "])',
           },
         ],
       },

@@ -52,7 +52,7 @@ const meta = {
     a11y: {
       // Light-mode links currently fall below 4.5:1 contrast on white.
       config: {
-        rules: [{ id: 'color-contrast', selector: ':not(a.text-link)' }],
+        rules: [{ id: 'color-contrast', selector: ':not(.text-link)' }],
       },
     },
     docs: {
@@ -375,7 +375,7 @@ export const XmlCompatibility: Story = {
     a11y: {
       config: {
         rules: [
-          { id: 'color-contrast', selector: ':not(a.text-link)' },
+          { id: 'color-contrast', selector: ':not(.text-link)' },
           // The comparison repeats XML code blocks with language-based names.
           {
             id: 'landmark-unique',
@@ -493,6 +493,17 @@ agent.invoke({"messages": [{"role": "user", "content": "Step ${index + 1}"}]})
 
 export const RaisedMarkdownLimit: Story = {
   parameters: {
+    a11y: {
+      config: {
+        rules: [
+          // Each step repeats a Python code region with the same language label.
+          {
+            id: 'landmark-unique',
+            selector: ':not([role="region"][aria-label="python"])',
+          },
+        ],
+      },
+    },
     docs: {
       description: {
         story:
