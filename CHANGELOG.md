@@ -1,3 +1,13 @@
+## 1.9.4 (2026-12-02)
+
+### 🩹 Fixes
+
+- **cli:** prefer package imports in discovery guidance ([#41](https://github.com/langchain-ai/macaw-design-system/pull/41))
+
+### ❤️ Thank You
+
+- Nick
+
 ## 1.9.3 (2026-11-30)
 
 ### 🚀 Features
