@@ -1,3 +1,15 @@
+## 1.9.6 (2026-12-03)
+
+### 🩹 Fixes
+
+- reveal MacawTable resize dividers on header row hover ([#171](https://github.com/langchain-ai/macaw-design-system/pull/171))
+
+### ❤️ Thank You
+
+- Nick
+- Nick Kim @nick-kim-langchain
+- Robin @open-swe
+
 ## 1.9.5 (2026-12-02)
 
 ### 🩹 Fixes
