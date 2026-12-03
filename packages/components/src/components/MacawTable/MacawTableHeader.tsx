@@ -71,7 +71,7 @@ export function MacawTableHeader<TData>(
   return (
     <>
       {groups.map((group) => (
-        <tr key={group.id}>
+        <tr key={group.id} className="group/header-row">
           {group.headers.map((header) => {
             if (!header)
               return (
@@ -386,9 +386,11 @@ export function MacawTableHeader<TData>(
                       >
                         <span
                           className={cn(
-                            'h-full w-px border-l border-transparent group-hover/header:border-strong',
+                            'h-full w-px border-l border-transparent',
                             props.showColumnDividers && 'border-subtle',
-                            column.getIsResizing() && 'bg-brand'
+                            column.getIsResizing()
+                              ? 'border-brand'
+                              : 'group-hover/header-row:border-subtle'
                           )}
                         />
                       </div>
