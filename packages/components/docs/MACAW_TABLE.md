@@ -67,6 +67,8 @@ pagination, expansion, and live resizing; passing your own v8 instance is equiva
 | Rich cells        | `customTextOverflow` globally or per column; otherwise content truncates to one line. Custom headers need a readable string `id`.                                                                                                         |
 | Row emphasis      | `getRowTone`: `brand` or `subtle`. Selection and `highlightedRowIds` take precedence. Pair tint with meaningful text or controls.                                                                                                         |
 
+Hover anywhere in a header row to reveal the resize dividers for that row.
+
 ## State and navigation
 
 Pass TanStack options through `useMacawTable`, including controlled `state`,
