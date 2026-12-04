@@ -14,6 +14,9 @@ import { Text } from '../Text';
 
 export type BannerIntent = 'warning' | 'info' | 'success' | 'error' | 'neutral';
 
+/** `md` pads the row; `sm` is a 32px row that grows only when its text wraps. */
+export type BannerSize = 'sm' | 'md';
+
 export type BannerProps = {
   title?: string;
   children?: ReactNode;
@@ -25,6 +28,9 @@ export type BannerProps = {
   icon?: ReactNode;
   action?: ReactNode;
   flush?: boolean;
+  size?: BannerSize;
+  /** Draws a border in the intent's color, for banners on a tinted surface. */
+  outlined?: boolean;
 };
 
 export const Banner = ({
@@ -38,6 +44,8 @@ export const Banner = ({
   icon,
   action,
   flush = false,
+  size = 'md',
+  outlined = false,
 }: BannerProps) => {
   const [show, setShow] = useState(true);
 
@@ -147,14 +155,26 @@ export const Banner = ({
   return (
     <div
       className={cn(
-        'm-0 flex items-center gap-space-2 border border-transparent px-space-4 py-space-3 text-sm',
+        'm-0 flex items-center gap-space-2 border border-transparent text-sm',
+        size === 'md' && 'px-space-4 py-space-3',
+        size === 'sm' && 'min-h-8 px-space-3',
         shadow && 'shadow-lg',
         intent === 'warning' && 'bg-warning',
         intent === 'info' && 'bg-brand-subtle-gradient',
         intent === 'success' && 'bg-success',
         intent === 'error' && 'bg-error',
         intent === 'neutral' && 'bg-elevated',
-        intent === 'neutral' && !flush && 'border-default',
+        intent === 'neutral' && (outlined || !flush) && 'border-default',
+        outlined &&
+          intent === 'warning' &&
+          'border-warning/60 dark:border-warning/40',
+        outlined && intent === 'info' && 'border-brand-subtle',
+        outlined &&
+          intent === 'success' &&
+          'border-success/60 dark:border-success/40',
+        outlined &&
+          intent === 'error' &&
+          'border-error/60 dark:border-error/40',
         !flush && 'rounded-md',
         className
       )}
@@ -164,7 +184,11 @@ export const Banner = ({
           {iconElement}
         </div>
       )}
-      <Text as="div" variant="sm" className="min-w-0 flex-1">
+      <Text
+        as="div"
+        variant="sm"
+        className={cn('min-w-0 flex-1', size === 'sm' && 'py-space-1')}
+      >
         {titleElement}
         {contentElement}
       </Text>
