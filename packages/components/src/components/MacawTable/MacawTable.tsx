@@ -14,6 +14,7 @@ import { TableVirtuoso, type TableComponents } from 'react-virtuoso';
 import { flexRender } from '@tanstack/react-table';
 
 import { cn } from '../../utils/cn';
+import { pickDataAttributes } from '../../utils/dataAttributes';
 import { SPACE_SCALE_PX } from '../../utils/spacing';
 import zIndices from '../../utils/zIndices';
 import { Button } from '../Button';
@@ -438,6 +439,7 @@ export function MacawTable<TData>(props: MacawTableProps<TData>) {
     props.onLoadMore && (
       <div ref={sentinel} className="flex justify-center p-space-3">
         <Button
+          {...pickDataAttributes(props.loadMoreButtonProps ?? {})}
           size="sm"
           variant="outlined"
           color="secondary"

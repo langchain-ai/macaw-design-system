@@ -102,6 +102,10 @@ do not activate the row.
 | Empty / error      | `emptyState`, `errorState`, `noColumnsState`. Errors take precedence; hidden columns remain recoverable through the separate picker.                                                                                                                                                      |
 | Disabled           | Pass `disabled` to the table, toolbar, and pagination. Custom controls must also reflect their disabled state.                                                                                                                                                                            |
 
+Use `loadMoreButtonProps` to set `data-*` attributes on the native Load more
+button, for example `loadMoreButtonProps={{ 'data-testid': 'load-more-items' }}`.
+The table still owns the button label, disabled state, and click handler.
+
 Both scroll regions are keyboard-focusable and named “`label` scroll area”. Busy
 states and column movement are announced. Semantic tokens support light and dark themes.
 

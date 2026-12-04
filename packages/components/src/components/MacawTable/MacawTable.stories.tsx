@@ -593,6 +593,7 @@ function InfiniteExample({
         customScrollParent={external ? parent : undefined}
         height={400}
         hasMore={count < 100}
+        loadMoreButtonProps={{ 'data-testid': 'load-more-workflows' }}
         isValidating={loading}
         columnOptions={{ name: { customTextOverflow: true } }}
         onLoadMore={() => {
