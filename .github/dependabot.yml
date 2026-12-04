@@ -1,0 +1,60 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait before proposing new releases, so broken or compromised versions
+    # are usually caught first. Security updates are not delayed.
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    groups:
+      nx:
+        patterns: ['nx', '@nx/*']
+      storybook:
+        patterns: ['storybook', '@storybook/*']
+      vite-and-vitest:
+        patterns: ['vite', 'vitest', '@vitest/*', '@vitejs/*', 'playwright']
+      tailwind:
+        patterns: ['tailwindcss', '@tailwindcss/*']
+      radix:
+        patterns: ['@radix-ui/*']
+      oxc:
+        patterns: ['oxlint', 'oxlint-*', 'oxfmt', 'oxc-*']
+      minor-and-patch:
+        update-types: ['minor', 'patch']
+    # Majors that need a migration or change what consumers get: update by hand.
+    ignore:
+      - dependency-name: 'nx'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@nx/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'storybook'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@storybook/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'react'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'react-dom'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'tailwindcss'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@tailwindcss/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@headlessui/react'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
