@@ -1,3 +1,15 @@
+## 1.9.7 (2026-12-04)
+
+### 🚀 Features
+
+- **MacawTable:** forward Load more button data attributes ([#172](https://github.com/langchain-ai/macaw-design-system/pull/172))
+
+### ❤️ Thank You
+
+- Nick
+- Nick Kim @nick-kim-langchain
+- Robin @open-swe
+
 ## 1.9.6 (2026-12-03)
 
 ### 🩹 Fixes
