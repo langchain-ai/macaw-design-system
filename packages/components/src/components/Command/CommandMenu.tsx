@@ -196,7 +196,8 @@ export function CommandMenu({
                   <Text
                     as="span"
                     variant="xs"
-                    className="truncate text-tertiary"
+                    // Text xs leading clips descenders once truncate hides overflow.
+                    className="truncate leading-4 text-tertiary"
                   >
                     {item.description}
                   </Text>
