@@ -2,6 +2,8 @@ import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 
 import type { Column, Row, Table } from '@tanstack/react-table';
 
+import type { DataAttributes } from '../../utils/dataAttributes';
+
 export type MacawTableRowTone = 'brand' | 'subtle';
 
 export interface MacawTableColumnOptions<TData> {
@@ -58,4 +60,6 @@ export interface MacawTableProps<TData> {
   /** Called near the end, once per loaded row count until a loading cycle completes. */
   onLoadMore?: () => void;
   loadMoreLabel?: string;
+  /** Data attributes forwarded to the native Load more button. */
+  loadMoreButtonProps?: DataAttributes;
 }

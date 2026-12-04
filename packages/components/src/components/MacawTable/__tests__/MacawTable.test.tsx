@@ -736,7 +736,19 @@ describe('MacawTable', () => {
     const { user, rerender } = render(
       <Harness hasMore onLoadMore={onLoadMore} />
     );
-    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    expect(
+      screen.getByRole('button', { name: 'Load more' })
+    ).not.toHaveAttribute('data-test-action');
+    rerender(
+      <Harness
+        hasMore
+        onLoadMore={onLoadMore}
+        loadMoreButtonProps={{ 'data-test-action': true }}
+      />
+    );
+    const button = screen.getByRole('button', { name: 'Load more' });
+    expect(button).toHaveAttribute('data-test-action', 'true');
+    await user.click(button);
     expect(onLoadMore).toHaveBeenCalledTimes(1);
     rerender(<Harness hasMore onLoadMore={onLoadMore} isValidating />);
     expect(screen.getByRole('button', { name: 'Loading…' })).toBeDisabled();
