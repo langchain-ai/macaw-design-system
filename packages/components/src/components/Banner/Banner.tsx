@@ -155,9 +155,9 @@ export const Banner = ({
   return (
     <div
       className={cn(
-        'm-0 flex items-center gap-space-2 border border-transparent px-space-4 text-sm',
-        size === 'md' && 'py-space-3',
-        size === 'sm' && 'min-h-8',
+        'm-0 flex items-center gap-space-2 border border-transparent text-sm',
+        size === 'md' && 'px-space-4 py-space-3',
+        size === 'sm' && 'min-h-8 px-space-3',
         shadow && 'shadow-lg',
         intent === 'warning' && 'bg-warning',
         intent === 'info' && 'bg-brand-subtle-gradient',
@@ -165,10 +165,16 @@ export const Banner = ({
         intent === 'error' && 'bg-error',
         intent === 'neutral' && 'bg-elevated',
         intent === 'neutral' && (outlined || !flush) && 'border-default',
-        outlined && intent === 'warning' && 'border-warning',
+        outlined &&
+          intent === 'warning' &&
+          'border-warning/60 dark:border-warning/40',
         outlined && intent === 'info' && 'border-brand-subtle',
-        outlined && intent === 'success' && 'border-success',
-        outlined && intent === 'error' && 'border-error',
+        outlined &&
+          intent === 'success' &&
+          'border-success/60 dark:border-success/40',
+        outlined &&
+          intent === 'error' &&
+          'border-error/60 dark:border-error/40',
         !flush && 'rounded-md',
         className
       )}

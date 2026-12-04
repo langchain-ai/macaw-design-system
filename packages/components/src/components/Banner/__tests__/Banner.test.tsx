@@ -46,14 +46,15 @@ describe('Banner', () => {
 
     expect(md.className).toContain('py-space-3');
     expect(sm.className).toContain('min-h-8');
+    expect(sm.className).toContain('px-space-3');
     expect(sm.className).not.toContain('py-space-3');
   });
 
   it.each([
-    ['warning', 'border-warning'],
+    ['warning', 'border-warning/60'],
     ['info', 'border-brand-subtle'],
-    ['success', 'border-success'],
-    ['error', 'border-error'],
+    ['success', 'border-success/60'],
+    ['error', 'border-error/60'],
     ['neutral', 'border-default'],
   ] as const)('outlines a %s banner with %s', (intent, border) => {
     const { container } = render(
