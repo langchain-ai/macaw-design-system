@@ -40,6 +40,36 @@ describe('Banner', () => {
     expect(root.className).toContain('border-transparent');
   });
 
+  it('pads the md row and gives the sm row a 32px minimum height', () => {
+    const md = getRoot(render(<Banner title="Heads up" />).container);
+    const sm = getRoot(render(<Banner size="sm" title="Heads up" />).container);
+
+    expect(md.className).toContain('py-space-3');
+    expect(sm.className).toContain('min-h-8');
+    expect(sm.className).toContain('px-space-3');
+    expect(sm.className).not.toContain('py-space-3');
+  });
+
+  it.each([
+    ['warning', 'bg-warning-subtle/70'],
+    ['info', 'bg-brand-subtle-hover/70'],
+    ['success', 'bg-success-subtle/70'],
+    ['error', 'bg-error-subtle/70'],
+    ['neutral', 'bg-elevated'],
+  ] as const)(
+    'gives a %s banner on a tinted surface a borderless %s fill',
+    (intent, fill) => {
+      const { container } = render(
+        <Banner surface="tinted" intent={intent} title="Heads up" />
+      );
+      const root = getRoot(container);
+
+      expect(root.className).toContain(fill);
+      expect(root.className).toContain('border-transparent');
+      expect(root.className).not.toContain('border-default');
+    }
+  );
+
   it('uses warning styles by default', () => {
     const { container } = render(
       <Banner title="Heads up">Take care when continuing.</Banner>

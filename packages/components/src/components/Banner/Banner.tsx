@@ -14,6 +14,15 @@ import { Text } from '../Text';
 
 export type BannerIntent = 'warning' | 'info' | 'success' | 'error' | 'neutral';
 
+/** `md` pads the row; `sm` is a 32px row that grows only when its text wraps. */
+export type BannerSize = 'sm' | 'md';
+
+/**
+ * The surface the banner sits on. `tinted` drops the border and darkens the
+ * light-mode fill at reduced opacity, so the banner reads on a gray app shell.
+ */
+export type BannerSurface = 'plain' | 'tinted';
+
 export type BannerProps = {
   title?: string;
   children?: ReactNode;
@@ -25,6 +34,8 @@ export type BannerProps = {
   icon?: ReactNode;
   action?: ReactNode;
   flush?: boolean;
+  size?: BannerSize;
+  surface?: BannerSurface;
 };
 
 export const Banner = ({
@@ -38,7 +49,10 @@ export const Banner = ({
   icon,
   action,
   flush = false,
+  size = 'md',
+  surface = 'plain',
 }: BannerProps) => {
+  const tinted = surface === 'tinted';
   const [show, setShow] = useState(true);
 
   const renderIcon = () => {
@@ -147,14 +161,22 @@ export const Banner = ({
   return (
     <div
       className={cn(
-        'm-0 flex items-center gap-space-2 border border-transparent px-space-4 py-space-3 text-sm',
+        'm-0 flex items-center gap-space-2 border border-transparent text-sm',
+        size === 'md' && 'px-space-4 py-space-3',
+        size === 'sm' && 'min-h-8 px-space-3',
         shadow && 'shadow-lg',
-        intent === 'warning' && 'bg-warning',
-        intent === 'info' && 'bg-brand-subtle-gradient',
-        intent === 'success' && 'bg-success',
-        intent === 'error' && 'bg-error',
+        intent === 'warning' &&
+          (tinted ? 'bg-warning-subtle/70 dark:bg-warning' : 'bg-warning'),
+        intent === 'info' &&
+          (tinted
+            ? 'bg-brand-subtle-hover/70 dark:bg-brand-subtle'
+            : 'bg-brand-subtle-gradient'),
+        intent === 'success' &&
+          (tinted ? 'bg-success-subtle/70 dark:bg-success' : 'bg-success'),
+        intent === 'error' &&
+          (tinted ? 'bg-error-subtle/70 dark:bg-error' : 'bg-error'),
         intent === 'neutral' && 'bg-elevated',
-        intent === 'neutral' && !flush && 'border-default',
+        intent === 'neutral' && !tinted && !flush && 'border-default',
         !flush && 'rounded-md',
         className
       )}
@@ -164,7 +186,11 @@ export const Banner = ({
           {iconElement}
         </div>
       )}
-      <Text as="div" variant="sm" className="min-w-0 flex-1">
+      <Text
+        as="div"
+        variant="sm"
+        className={cn('min-w-0 flex-1', size === 'sm' && 'py-space-1')}
+      >
         {titleElement}
         {contentElement}
       </Text>

@@ -55,6 +55,14 @@ const meta = {
     flush: {
       control: { type: 'boolean' },
     },
+    size: {
+      control: { type: 'select' },
+      options: ['md', 'sm'],
+    },
+    surface: {
+      control: { type: 'select' },
+      options: ['plain', 'tinted'],
+    },
   },
   args: {
     onDismiss: fn(),
@@ -154,6 +162,39 @@ export const Flush: Story = {
       <div className="flex-1 bg-surface-level-1 p-space-4 text-sm text-tertiary">
         main content
       </div>
+    </div>
+  ),
+};
+
+export const CompactOnTintedSurface: Story = {
+  parameters: {
+    layout: 'padded',
+    docs: {
+      description: {
+        story:
+          'A 32px row on a gray app shell: no border, and a darker light-mode fill at reduced opacity so it still reads against the surface. It grows only when its text wraps.',
+      },
+    },
+  },
+  args: {
+    size: 'sm',
+    surface: 'tinted',
+    intent: 'warning',
+    title: 'Migrate off deprecated API endpoints',
+    children: 'This workspace called 1 deprecated endpoint in the last 7 days.',
+    dismissible: true,
+    action: (
+      <Button variant="plain" size="xs" color="primary" onClick={fn()}>
+        View usage
+      </Button>
+    ),
+  },
+  render: (args) => (
+    <div className="flex w-[52rem] flex-col gap-space-2 bg-surface-level-2 p-space-2">
+      <Banner {...args} />
+      <Banner {...args} intent="error" />
+      <Banner {...args} intent="info" />
+      <Banner {...args} intent="success" />
     </div>
   ),
 };
