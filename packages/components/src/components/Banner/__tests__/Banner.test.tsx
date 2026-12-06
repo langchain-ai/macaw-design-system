@@ -51,20 +51,24 @@ describe('Banner', () => {
   });
 
   it.each([
-    ['warning', 'border-warning/60'],
-    ['info', 'border-brand-subtle'],
-    ['success', 'border-success/60'],
-    ['error', 'border-error/60'],
-    ['neutral', 'border-default'],
-  ] as const)('outlines a %s banner with %s', (intent, border) => {
-    const { container } = render(
-      <Banner outlined flush intent={intent} title="Heads up" />
-    );
-    const root = getRoot(container);
+    ['warning', 'bg-warning-subtle/70'],
+    ['info', 'bg-brand-subtle-hover/70'],
+    ['success', 'bg-success-subtle/70'],
+    ['error', 'bg-error-subtle/70'],
+    ['neutral', 'bg-elevated'],
+  ] as const)(
+    'gives a %s banner on a tinted surface a borderless %s fill',
+    (intent, fill) => {
+      const { container } = render(
+        <Banner surface="tinted" intent={intent} title="Heads up" />
+      );
+      const root = getRoot(container);
 
-    expect(root.className).toContain(border);
-    expect(root.className).not.toContain('border-transparent');
-  });
+      expect(root.className).toContain(fill);
+      expect(root.className).toContain('border-transparent');
+      expect(root.className).not.toContain('border-default');
+    }
+  );
 
   it('uses warning styles by default', () => {
     const { container } = render(

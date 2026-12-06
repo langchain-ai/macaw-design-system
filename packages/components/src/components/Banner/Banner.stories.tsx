@@ -59,8 +59,9 @@ const meta = {
       control: { type: 'select' },
       options: ['md', 'sm'],
     },
-    outlined: {
-      control: { type: 'boolean' },
+    surface: {
+      control: { type: 'select' },
+      options: ['plain', 'tinted'],
     },
   },
   args: {
@@ -165,19 +166,19 @@ export const Flush: Story = {
   ),
 };
 
-export const CompactOutlined: Story = {
+export const CompactOnTintedSurface: Story = {
   parameters: {
     layout: 'padded',
     docs: {
       description: {
         story:
-          'A 32px row with an intent-colored border, for a banner that sits on a tinted surface such as an app shell. It grows only when its text wraps.',
+          'A 32px row on a gray app shell: no border, and a darker light-mode fill at reduced opacity so it still reads against the surface. It grows only when its text wraps.',
       },
     },
   },
   args: {
     size: 'sm',
-    outlined: true,
+    surface: 'tinted',
     intent: 'warning',
     title: 'Migrate off deprecated API endpoints',
     children: 'This workspace called 1 deprecated endpoint in the last 7 days.',
@@ -193,6 +194,7 @@ export const CompactOutlined: Story = {
       <Banner {...args} />
       <Banner {...args} intent="error" />
       <Banner {...args} intent="info" />
+      <Banner {...args} intent="success" />
     </div>
   ),
 };

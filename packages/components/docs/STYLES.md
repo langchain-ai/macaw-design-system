@@ -168,9 +168,9 @@ warnings, and announcements.
 - State the important information in one short sentence. Add a specific `action`
   when the user has a next step.
 - Keep `flush` banners to one line and avoid stacking banners on one page.
-- On a tinted surface, such as an app shell around the page, use `outlined` so
-  the banner's fill doesn't blend in. Use `size="sm"` for a compact 32px row
-  that lines up with navigation rows.
+- On a tinted surface, such as a gray app shell around the page, use
+  `surface="tinted"` so the banner's fill doesn't blend in; don't add a border.
+  Use `size="sm"` for a compact 32px row that lines up with navigation rows.
 
 See `packages/components/src/components/Banner/Banner.stories.tsx` for examples.
 

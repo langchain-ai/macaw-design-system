@@ -17,6 +17,12 @@ export type BannerIntent = 'warning' | 'info' | 'success' | 'error' | 'neutral';
 /** `md` pads the row; `sm` is a 32px row that grows only when its text wraps. */
 export type BannerSize = 'sm' | 'md';
 
+/**
+ * The surface the banner sits on. `tinted` drops the border and darkens the
+ * light-mode fill at reduced opacity, so the banner reads on a gray app shell.
+ */
+export type BannerSurface = 'plain' | 'tinted';
+
 export type BannerProps = {
   title?: string;
   children?: ReactNode;
@@ -29,8 +35,7 @@ export type BannerProps = {
   action?: ReactNode;
   flush?: boolean;
   size?: BannerSize;
-  /** Draws a border in the intent's color, for banners on a tinted surface. */
-  outlined?: boolean;
+  surface?: BannerSurface;
 };
 
 export const Banner = ({
@@ -45,8 +50,9 @@ export const Banner = ({
   action,
   flush = false,
   size = 'md',
-  outlined = false,
+  surface = 'plain',
 }: BannerProps) => {
+  const tinted = surface === 'tinted';
   const [show, setShow] = useState(true);
 
   const renderIcon = () => {
@@ -159,22 +165,18 @@ export const Banner = ({
         size === 'md' && 'px-space-4 py-space-3',
         size === 'sm' && 'min-h-8 px-space-3',
         shadow && 'shadow-lg',
-        intent === 'warning' && 'bg-warning',
-        intent === 'info' && 'bg-brand-subtle-gradient',
-        intent === 'success' && 'bg-success',
-        intent === 'error' && 'bg-error',
+        intent === 'warning' &&
+          (tinted ? 'bg-warning-subtle/70 dark:bg-warning' : 'bg-warning'),
+        intent === 'info' &&
+          (tinted
+            ? 'bg-brand-subtle-hover/70 dark:bg-brand-subtle'
+            : 'bg-brand-subtle-gradient'),
+        intent === 'success' &&
+          (tinted ? 'bg-success-subtle/70 dark:bg-success' : 'bg-success'),
+        intent === 'error' &&
+          (tinted ? 'bg-error-subtle/70 dark:bg-error' : 'bg-error'),
         intent === 'neutral' && 'bg-elevated',
-        intent === 'neutral' && (outlined || !flush) && 'border-default',
-        outlined &&
-          intent === 'warning' &&
-          'border-warning/60 dark:border-warning/40',
-        outlined && intent === 'info' && 'border-brand-subtle',
-        outlined &&
-          intent === 'success' &&
-          'border-success/60 dark:border-success/40',
-        outlined &&
-          intent === 'error' &&
-          'border-error/60 dark:border-error/40',
+        intent === 'neutral' && !tinted && !flush && 'border-default',
         !flush && 'rounded-md',
         className
       )}
