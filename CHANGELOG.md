@@ -1,3 +1,13 @@
+## 1.9.8 (2026-12-07)
+
+### 🩹 Fixes
+
+- wrap actions below the text in narrow containers [FEP-743] ([#178](https://github.com/langchain-ai/macaw-design-system/pull/178))
+
+### ❤️ Thank You
+
+- Jeeyoon Hyun @jeeyoonhyun
+
 ## 1.9.7 (2026-12-04)
 
 ### 🚀 Features
