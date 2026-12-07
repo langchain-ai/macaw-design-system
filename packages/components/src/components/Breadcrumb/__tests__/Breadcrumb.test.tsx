@@ -244,22 +244,15 @@ describe('Breadcrumb', () => {
   it('updates clipping when label content changes and honors an explicit current-page tabIndex', async () => {
     const label = 'A long trace name';
     labelWidths.set(label, 250);
-    const { rerender } = render(
-      <Breadcrumb>
-        <BreadcrumbPage>{label}</BreadcrumbPage>
-      </Breadcrumb>,
-      { wrapper: Providers }
-    );
+    const { rerender } = render(<BreadcrumbPage>{label}</BreadcrumbPage>, {
+      wrapper: Providers,
+    });
     const page = screen.getByText(label).closest('[aria-current]');
     const user = userEvent.setup();
     await user.tab();
     expect(await screen.findByRole('tooltip')).toHaveTextContent(label);
 
-    rerender(
-      <Breadcrumb>
-        <BreadcrumbPage>Short</BreadcrumbPage>
-      </Breadcrumb>
-    );
+    rerender(<BreadcrumbPage>Short</BreadcrumbPage>);
     await waitFor(() =>
       expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
     );
@@ -267,11 +260,7 @@ describe('Breadcrumb', () => {
     expect(page).toHaveFocus();
     expect(page).not.toHaveAttribute('tabindex', '0');
 
-    rerender(
-      <Breadcrumb>
-        <BreadcrumbPage tabIndex={-1}>{label}</BreadcrumbPage>
-      </Breadcrumb>
-    );
+    rerender(<BreadcrumbPage tabIndex={-1}>{label}</BreadcrumbPage>);
     expect(page).toHaveAttribute('tabindex', '-1');
   });
 
@@ -380,7 +369,7 @@ describe('Breadcrumb', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent(label);
   });
 
-  it('renders no navigation for empty items and no separator for a single page', () => {
+  it('hides empty trails and shows single-level and multi-level trails', () => {
     const { rerender } = render(
       <Breadcrumb>{[null, false, undefined, '']}</Breadcrumb>,
       { wrapper: Providers }
@@ -388,10 +377,30 @@ describe('Breadcrumb', () => {
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
     rerender(
       <Breadcrumb separator=">">
+        {false}
+        {''}
         <BreadcrumbPage>Projects</BreadcrumbPage>
       </Breadcrumb>
     );
-    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByRole('navigation')).toBeVisible();
+    expect(screen.getByText('Projects')).toBeVisible();
     expect(screen.queryByText('>')).not.toBeInTheDocument();
+    rerender(
+      <Breadcrumb separator=">">
+        <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
+        <BreadcrumbPage>Support Agent</BreadcrumbPage>
+      </Breadcrumb>
+    );
+    expect(screen.getByRole('navigation')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getByRole('link', { name: 'Projects' })).toBeInTheDocument();
+    expect(screen.getByText('>')).toHaveAttribute('aria-hidden', 'true');
+    rerender(
+      <Breadcrumb>
+        <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
+      </Breadcrumb>
+    );
+    expect(screen.getByRole('navigation')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Projects' })).toBeVisible();
   });
 });
