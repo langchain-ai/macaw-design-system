@@ -164,13 +164,17 @@ export const Banner = ({
           {iconElement}
         </div>
       )}
-      <Text as="div" variant="sm" className="min-w-0 flex-1">
-        {titleElement}
-        {contentElement}
-      </Text>
-      {action ? (
-        <div className="flex shrink-0 items-center">{action}</div>
-      ) : null}
+      {/* The action wraps below the text once 16rem of text no longer fits
+          beside it. */}
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-space-2">
+        <Text as="div" variant="sm" className="min-w-0 grow basis-64">
+          {titleElement}
+          {contentElement}
+        </Text>
+        {action ? (
+          <div className="flex flex-wrap items-center">{action}</div>
+        ) : null}
+      </div>
       {dismissButton}
     </div>
   );

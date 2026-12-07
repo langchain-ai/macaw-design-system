@@ -91,6 +91,22 @@ describe('Banner', () => {
     expect(iconWrapper?.parentElement).not.toBe(title.parentElement);
   });
 
+  it('keeps the action in a row that can wrap below the text', () => {
+    const { getByText, getByRole } = render(
+      <Banner title="Heads up" action={<button>Review</button>}>
+        Take care when continuing.
+      </Banner>
+    );
+
+    const text = getByText('Heads up').parentElement;
+    const row = getByRole('button', { name: 'Review' }).parentElement
+      ?.parentElement;
+
+    expect(text?.parentElement).toBe(row);
+    expect(row?.className).toContain('flex-wrap');
+    expect(text?.className).toContain('basis-64');
+  });
+
   it('dismisses and invokes onDismiss', () => {
     const onDismiss = vi.fn();
     const { getByRole, queryByText } = render(
