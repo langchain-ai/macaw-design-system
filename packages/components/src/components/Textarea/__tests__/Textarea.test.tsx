@@ -115,4 +115,55 @@ describe('Textarea', () => {
       'workspace-description'
     );
   });
+
+  it.each([
+    {
+      name: 'controlled',
+      Harness: () => {
+        const [value, setValue] = useState('');
+        return (
+          <Textarea label="Description" value={value} onChange={setValue} />
+        );
+      },
+    },
+    {
+      name: 'uncontrolled',
+      Harness: () => (
+        <Textarea label="Description" defaultValue="" onChange={() => {}} />
+      ),
+    },
+  ])(
+    'does not clear an inline height when a $name value changes',
+    async ({ Harness }) => {
+      const { user } = render(<Harness />);
+      const textarea = screen.getByRole('textbox', { name: 'Description' });
+      // A manual resize is stored as an inline height.
+      textarea.style.height = '400px';
+
+      await user.type(textarea, 'x');
+
+      expect(textarea).toHaveValue('x');
+      expect(textarea).toHaveStyle({ height: '400px' });
+    }
+  );
+
+  it('sizes to its content while autoResize is on and clears that height when it turns off', () => {
+    const scrollHeight = vi
+      .spyOn(HTMLTextAreaElement.prototype, 'scrollHeight', 'get')
+      .mockReturnValue(120);
+    const props = { label: 'Description', onChange: () => {} };
+    const { rerender } = render(<Textarea {...props} value="a" autoResize />);
+    const textarea = screen.getByRole('textbox', { name: 'Description' });
+    expect(textarea).toHaveStyle({ height: '120px' });
+
+    scrollHeight.mockReturnValue(500);
+    rerender(<Textarea {...props} value="a much longer value" autoResize />);
+    expect(textarea).toHaveStyle({ height: '200px', overflowY: 'auto' });
+
+    rerender(<Textarea {...props} value="a much longer value" />);
+    expect(textarea.style.height).toBe('');
+    expect(textarea.style.overflowY).toBe('');
+
+    scrollHeight.mockRestore();
+  });
 });

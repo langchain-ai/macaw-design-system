@@ -64,16 +64,16 @@ export const Default: Story = {
     const previous = canvas.getByRole('button', { name: 'Previous page' });
     const next = canvas.getByRole('button', { name: 'Next page' });
     await expect(previous).toHaveAttribute('aria-disabled', 'true');
-    next.focus();
-    await userEvent.keyboard('{Enter}');
+    await userEvent.tab();
     await expect(next).toHaveFocus();
-    await expect(canvas.getByText('Page 2 of 3')).toBeVisible();
-    await userEvent.hover(next);
     const tooltip = await within(canvasElement.ownerDocument.body).findByRole(
       'tooltip'
     );
     await expect(tooltip).toHaveTextContent('Next page');
-    await userEvent.unhover(next);
+    await expect(next).toHaveAccessibleDescription('Next page');
+    await userEvent.keyboard('{Enter}');
+    await expect(next).toHaveFocus();
+    await expect(canvas.getByText('Page 2 of 3')).toBeVisible();
     for (const [boundary, presses] of [
       [next, 1],
       [previous, 2],

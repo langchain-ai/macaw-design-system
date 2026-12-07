@@ -2,6 +2,7 @@ import {
   forwardRef,
   type ComponentPropsWithoutRef,
   type MouseEvent,
+  type ReactNode,
 } from 'react';
 
 import { CaretLeftIcon } from '@phosphor-icons/react/dist/ssr/CaretLeft';
@@ -33,6 +34,8 @@ type PaginationBaseProps = Omit<ComponentPropsWithoutRef<'nav'>, 'children'> & {
   disabled?: boolean;
   /** Translate visible labels and accessible page names together. */
   labels?: PaginationLabels;
+  /** Replace the unavailable next control with a cursor-loading or limit action. */
+  nextPageAction?: ReactNode;
 };
 
 export type PaginationProps = PaginationBaseProps &
@@ -97,6 +100,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
       size = 'sm',
       disabled = false,
       labels,
+      nextPageAction,
       className,
       'aria-label': ariaLabel = 'Pagination',
       ...props
@@ -200,7 +204,16 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
               {renderControl(page - 1, previousLabel, CaretLeftIcon)}
             </li>
             <li className="flex shrink-0">
-              {renderControl(page + 1, nextLabel, CaretRightIcon)}
+              {nextPageAction != null && !hasMorePages ? (
+                <div
+                  inert={disabled || undefined}
+                  aria-disabled={disabled || undefined}
+                >
+                  {nextPageAction}
+                </div>
+              ) : (
+                renderControl(page + 1, nextLabel, CaretRightIcon)
+              )}
             </li>
           </ul>
         </nav>

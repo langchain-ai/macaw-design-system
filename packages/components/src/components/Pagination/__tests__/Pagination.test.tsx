@@ -164,6 +164,29 @@ describe('Pagination', () => {
     expect(onPageChange).toHaveBeenCalledTimes(2);
   });
 
+  it('replaces only an unavailable next control with a custom action', async () => {
+    const onLoadMore = vi.fn();
+    const nextPageAction = <button onClick={onLoadMore}>Load more</button>;
+    const props = { onPageChange: vi.fn(), nextPageAction };
+    const { rerender } = render(
+      <Pagination {...props} page={1} pageCount={2} />
+    );
+    expect(
+      screen.queryByRole('button', { name: 'Load more' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeVisible();
+    rerender(<Pagination {...props} page={2} hasNextPage={false} />);
+    expect(
+      screen.queryByRole('button', { name: 'Next page' })
+    ).not.toBeInTheDocument();
+    const action = screen.getByRole('button', { name: 'Load more' });
+    await userEvent.setup().click(action);
+    expect(onLoadMore).toHaveBeenCalledOnce();
+    rerender(<Pagination {...props} page={2} hasNextPage={false} disabled />);
+    expect(action.parentElement).toHaveAttribute('inert');
+    expect(action.parentElement).toHaveAttribute('aria-disabled', 'true');
+  });
+
   it('handles empty and shrinking results with a localized summary', async () => {
     const onPageChange = vi.fn();
     const { rerender } = render(
