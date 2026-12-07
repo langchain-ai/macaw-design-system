@@ -120,17 +120,27 @@ export const Responsive: Story = {
     intent: 'info',
     title: 'Responsive example',
     children:
-      'Resize the story to see the title and content wrap together without truncation while the icon and action remain in place.',
+      'Resize the story to see the title and content wrap together without truncation. When the banner is too narrow for the text and actions side by side, the actions move below the text.',
     action: (
-      <Button variant="plain" size="xs" color="secondary" onClick={fn()}>
-        Learn more
-      </Button>
+      <div className="flex flex-wrap items-center gap-space-2">
+        <Button variant="normal" size="xs" color="secondary" onClick={fn()}>
+          Review changes
+        </Button>
+        <Button variant="plain" size="xs" color="secondary" onClick={fn()}>
+          Learn more
+        </Button>
+      </div>
     ),
     dismissible: true,
   },
   render: (args) => (
-    <div className="w-full max-w-[52rem]">
-      <Banner {...args} />
+    <div className="flex w-full flex-col gap-space-4">
+      <div className="w-full max-w-[52rem]">
+        <Banner {...args} />
+      </div>
+      <div className="w-[18rem]">
+        <Banner {...args} />
+      </div>
     </div>
   ),
 };
