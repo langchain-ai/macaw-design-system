@@ -164,8 +164,8 @@ export const Banner = ({
           {iconElement}
         </div>
       )}
-      {/* The text keeps at least 16rem before the action wraps below it, so a
-          narrow container never squeezes the copy to a sliver. */}
+      {/* The action wraps below the text once 16rem of text no longer fits
+          beside it. */}
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-space-2">
         <Text as="div" variant="sm" className="min-w-0 grow basis-64">
           {titleElement}
