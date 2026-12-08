@@ -412,6 +412,13 @@ export const Collapse: Story = {
       );
     }
 
+    await userEvent.hover(menuButton('Truncating trail')!);
+    await expect(
+      await within(document.body).findByRole('tooltip')
+    ).toHaveTextContent('Datasets & Experiments / openfee-planted-bugs');
+    await userEvent.unhover(menuButton('Truncating trail')!);
+    await userEvent.keyboard('{Escape}');
+
     await userEvent.click(menuButton('Folding trail')!);
     const menu = await within(document.body).findByRole('menu');
     await expect(

@@ -3,12 +3,15 @@ import {
   cloneElement,
   createContext,
   forwardRef,
+  Fragment,
+  isValidElement,
   useCallback,
   useContext,
   useLayoutEffect,
   useRef,
   useState,
   type ComponentPropsWithoutRef,
+  type FocusEvent,
   type ReactNode,
 } from 'react';
 
@@ -49,7 +52,10 @@ type BreadcrumbProps = ComponentPropsWithoutRef<'nav'> & {
    */
   collapse?: boolean;
   labels?: {
-    /** Label for the "…" button. Defaults to "Hidden pages". */
+    /**
+     * Accessible name for the "…" button, whose tooltip lists the folded
+     * pages. Defaults to "Hidden pages".
+     */
     hiddenPages?: string;
   };
 };
@@ -66,7 +72,7 @@ const BreadcrumbContext = createContext({
   collapse: false,
 });
 
-/** Set inside the "…" menu, where links render as menu items. */
+/** Set inside the "…" menu, where folded pages render as menu rows. */
 const BreadcrumbMenuContext = createContext(false);
 
 type CollapseState = TrailFold & {
@@ -119,10 +125,8 @@ const measureCollapse = (
     return { ...state, truncate: false, hidden: false };
   }
   const widths = items.map((item) => item.getBoundingClientRect().width);
-  const currentWidth = state.truncate
-    ? state.currentWidth
-    : (widths.at(-1) ?? 0);
-  widths[widths.length - 1] = currentWidth;
+  if (state.truncate) widths[widths.length - 1] = state.currentWidth;
+  const currentWidth = widths[widths.length - 1];
   const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
   const separator =
     list.querySelector('[data-breadcrumb-separator]')?.getBoundingClientRect()
@@ -207,21 +211,36 @@ const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
       setCollapseState(next);
     }, []);
 
-    // Settles in layout effects, so the trail never paints a fold that overflows.
+    // A new fold changes widths, so the trail measures again until it settles,
+    // all before paint.
     useLayoutEffect(() => {
       if (collapse) refit();
-    });
+    }, [collapse, collapseState, refit]);
 
     useLayoutEffect(() => {
       const nav = navRef.current;
-      if (!collapse || !nav) return;
-      // Applies the new fold before the frame paints.
-      const observer = new ResizeObserver(() => flushSync(refit));
-      observer.observe(nav);
-      for (const item of nav.querySelectorAll(
-        '[data-breadcrumb-item], [data-breadcrumb-ellipsis]'
-      ))
-        observer.observe(item);
+      const list = listRef.current;
+      if (!collapse || !nav || !list) return;
+      const observeItems = () => {
+        for (const item of list.querySelectorAll(
+          '[data-breadcrumb-item], [data-breadcrumb-ellipsis]'
+        ))
+          resizeObserver.observe(item);
+      };
+      const resizeObserver = new ResizeObserver(() => flushSync(refit));
+      resizeObserver.observe(nav);
+      observeItems();
+      // Pages can come and go, or the current page can be renamed while it
+      // truncates, without anything resizing.
+      const mutationObserver = new MutationObserver(() => {
+        observeItems();
+        flushSync(refit);
+      });
+      mutationObserver.observe(list, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
       // A font change can change widths without resizing the nav.
       const fonts = nav.ownerDocument.fonts;
       let active = true;
@@ -232,10 +251,11 @@ const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
       fonts?.addEventListener('loadingdone', refitOnFonts);
       return () => {
         active = false;
-        observer.disconnect();
+        resizeObserver.disconnect();
+        mutationObserver.disconnect();
         fonts?.removeEventListener('loadingdone', refitOnFonts);
       };
-    }, [children, collapse, refit]);
+    }, [collapse, refit]);
 
     if (!items.length) return null;
 
@@ -243,6 +263,7 @@ const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
       ? collapseState
       : NO_COLLAPSE;
     const lastIndex = items.length - 1;
+    const foldedItems = items.slice(0, folded);
     const itemKey = (item: (typeof items)[number], index: number) =>
       typeof item === 'object' && 'key' in item ? item.key : index;
     const separatorElement = (
@@ -271,7 +292,7 @@ const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
               role="list"
               tabIndex={scrollable ? 0 : -1}
               className={cn(
-                'flex flex-nowrap items-center gap-space-2 rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus',
+                'flex flex-nowrap items-center gap-space-1 rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus',
                 collapse
                   ? [
                       'relative w-max max-w-full overflow-hidden',
@@ -296,36 +317,54 @@ const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
                         size="xs"
                         variant="plain"
                         color="secondary"
-                        tooltipProps={{ side: 'bottom' }}
+                        tooltipProps={{
+                          side: 'bottom',
+                          title: (
+                            <Text variant="sm" className="text-primary">
+                              {foldedItems.map((item, index) => (
+                                <Fragment key={itemKey(item, index)}>
+                                  {index > 0 && ' / '}
+                                  {isValidElement<{ children?: ReactNode }>(
+                                    item
+                                  )
+                                    ? item.props.children
+                                    : item}
+                                </Fragment>
+                              ))}
+                            </Text>
+                          ),
+                        }}
                       />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" className="max-w-72">
                       <BreadcrumbMenuContext.Provider value>
-                        {items.slice(0, folded)}
+                        {foldedItems.map((item, index) =>
+                          isValidElement(item) &&
+                          item.type === BreadcrumbLink ? (
+                            item
+                          ) : (
+                            <DropdownMenuItem
+                              key={itemKey(item, index)}
+                              disabled
+                              size="sm"
+                            >
+                              {item}
+                            </DropdownMenuItem>
+                          )
+                        )}
                       </BreadcrumbMenuContext.Provider>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </li>
               )}
               {items.map((item, index) => {
-                if (!collapse) {
-                  return (
-                    <li
-                      key={itemKey(item, index)}
-                      className="flex min-w-0 max-w-full shrink-0 items-center gap-space-2"
-                    >
-                      {index > 0 && separatorElement}
-                      {item}
-                    </li>
-                  );
-                }
                 const isFolded = index < folded;
                 const isTruncating = truncate && index === lastIndex;
                 return (
                   <li
                     key={itemKey(item, index)}
                     className={cn(
-                      'flex min-w-0 max-w-full shrink-0 items-center gap-space-2',
+                      'flex min-w-0 max-w-full shrink-0 items-center gap-space-1',
                       isFolded && 'invisible absolute w-max max-w-none',
                       isTruncating && 'shrink'
                     )}
@@ -403,7 +442,8 @@ function useBreadcrumbLabel(children: ReactNode, { fromStart = false } = {}) {
     labelClassName: cn(
       'min-w-0 max-w-50 truncate',
       condensed && 'max-w-37',
-      // Right to left puts the ellipsis first, and the inner span keeps the text left to right.
+      // Right to left puts the ellipsis first, and the inner span keeps the
+      // text left to right.
       fromStart && '[direction:rtl] text-left'
     ),
     labelChildren: fromStart ? <span dir="ltr">{children}</span> : children,
@@ -463,7 +503,7 @@ const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
             {LeftIcon && (
               <LeftIcon
                 aria-hidden
-                size={16}
+                size={14}
                 weight={iconWeight}
                 className="shrink-0 text-icon-secondary"
               />
@@ -473,7 +513,7 @@ const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
         ),
       };
       return (
-        <DropdownMenuItem asChild>
+        <DropdownMenuItem asChild size="sm">
           {as ? cloneElement(as, rowProps) : <a {...rowProps} />}
         </DropdownMenuItem>
       );
@@ -482,6 +522,19 @@ const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
     const linkProps = {
       ...props,
       ref,
+      // Browsers skip the focus scroll while any sliver of a link shows, so a
+      // mostly clipped link would stay clipped.
+      onFocus: (event: FocusEvent<HTMLAnchorElement>) => {
+        const asOnFocus = as?.props.onFocus;
+        if (typeof asOnFocus === 'function') asOnFocus(event);
+        props.onFocus?.(event);
+        if (!event.defaultPrevented) {
+          event.currentTarget.scrollIntoView({
+            block: 'nearest',
+            inline: 'nearest',
+          });
+        }
+      },
       className: cn(
         'inline-flex min-w-0 items-center gap-space-1 rounded-sm text-quaternary hover:underline underline-offset-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus',
         as?.props.className,
@@ -540,8 +593,17 @@ const BreadcrumbPage = forwardRef<HTMLSpanElement, BreadcrumbPageProps>(
     ref
   ) => {
     const { collapse } = useContext(BreadcrumbContext);
+    const inMenu = useContext(BreadcrumbMenuContext);
     const { labelRef, labelClassName, labelChildren, clipped, tooltipProps } =
       useBreadcrumbLabel(children, { fromStart: collapse });
+    // A folded page in the menu is an unavailable ancestor, not the current page.
+    if (inMenu) {
+      return (
+        <span ref={ref} className="line-clamp-2 wrap-anywhere">
+          {children}
+        </span>
+      );
+    }
     return (
       <BreadcrumbTooltip {...tooltipProps}>
         <span

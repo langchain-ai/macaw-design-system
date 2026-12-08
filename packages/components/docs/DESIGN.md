@@ -114,7 +114,8 @@ switchers. Compose `Skeleton` for loading and static text for unavailable ancest
 
 Pass `collapse` when the trail must stay on one line without scrolling, such as
 in a top bar. The trail measures its own width. Earlier pages fold first, from
-the top of the hierarchy, into one "…" button whose menu links to them. Once
+the top of the hierarchy, into one "…" button whose tooltip lists them and whose
+menu links to them. Once
 only the current page is left, it truncates from its start ("…tag-67253c") so
 the end of the name stays readable. When even 64px of it doesn't fit, the trail
 hides but stays mounted, so it comes back without a layout shift. Give the

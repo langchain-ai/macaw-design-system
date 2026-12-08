@@ -361,6 +361,7 @@ describe('Breadcrumb', () => {
       const page = screen.getByText(label).closest('[aria-current]');
       const user = userEvent.setup();
       await user.tab();
+      scrollIntoView.mockClear();
       await user.tab();
       expect(page).toHaveFocus();
       expect(onFocus).toHaveBeenCalledOnce();
@@ -375,6 +376,35 @@ describe('Breadcrumb', () => {
       }
     }
   );
+
+  it('scrolls a focused link into view in a scrolling trail', async () => {
+    const scrollIntoView = vi
+      .spyOn(Element.prototype, 'scrollIntoView')
+      .mockImplementation(() => {});
+    const onFocus = vi.fn();
+    render(
+      <MemoryRouter>
+        <Breadcrumb>
+          <BreadcrumbLink as={<RouterLink to="/projects" onFocus={onFocus} />}>
+            Projects
+          </BreadcrumbLink>
+          <BreadcrumbPage>Trace Details</BreadcrumbPage>
+        </Breadcrumb>
+      </MemoryRouter>,
+      { wrapper: Providers }
+    );
+    scrollIntoView.mockClear();
+    const user = userEvent.setup();
+    await user.tab();
+    const link = screen.getByRole('link', { name: 'Projects' });
+    expect(link).toHaveFocus();
+    expect(onFocus).toHaveBeenCalledOnce();
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({
+      block: 'nearest',
+      inline: 'nearest',
+    });
+    expect(scrollIntoView.mock.contexts[0]).toBe(link);
+  });
 
   it('supports standalone breadcrumb parts without requiring an external tooltip provider', async () => {
     const label = 'A long current page';
@@ -445,6 +475,27 @@ describe('Breadcrumb', () => {
       await user.click(screen.getByRole('button', { name: 'Earlier pages' }));
       const item = await screen.findByRole('menuitem', { name: 'Projects' });
       expect(item).toHaveAttribute('href', '/projects');
+    });
+
+    it('lists folded ancestors that are not links as disabled menu rows', async () => {
+      itemWidths['Unavailable project'] = 140;
+      labelWidths.set('__nav__', 360);
+      render(
+        <Breadcrumb collapse labels={{ hiddenPages: 'Earlier pages' }}>
+          Unavailable project
+          <BreadcrumbLink href="/projects/support">
+            Support Agent
+          </BreadcrumbLink>
+          <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
+        </Breadcrumb>,
+        { wrapper: Providers }
+      );
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('button', { name: 'Earlier pages' }));
+      const item = await screen.findByRole('menuitem', {
+        name: 'Unavailable project',
+      });
+      expect(item).toHaveAttribute('aria-disabled', 'true');
     });
 
     it('truncates the current page from its start and then hides the trail', () => {
