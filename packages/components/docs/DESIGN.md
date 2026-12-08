@@ -113,15 +113,20 @@ condense and own routing, saved URLs, page titles, loading/error states, and
 switchers. Compose `Skeleton` for loading and static text for unavailable ancestors.
 
 Pass `collapse` when the trail must stay on one line without scrolling, such as
-in a top bar. The trail measures its own width. Earlier pages fold first, from
-the top of the hierarchy, into one "…" button whose tooltip lists them and whose
-menu links to them. Once
-only the current page is left, it truncates from its start ("…tag-67253c") so
-the end of the name stays readable. When even 64px of it doesn't fit, the trail
-hides but stays mounted, so it comes back without a layout shift. Give the
-trail a width that doesn't depend on its own content, such as a flex child with
-`min-w-0 flex-1`, or it never needs to fold. Rename the menu button with
-`labels.hiddenPages`.
+in a top bar. The trail measures its own width and collapses in this order.
+
+1. Earlier pages fold into one "…" button, from the top of the hierarchy, so the
+   parent page stays visible longest. The button's tooltip lists the folded
+   pages, and its menu links to them.
+2. Once only the current page is left, it truncates from its start
+   ("…tag-67253c"), because IDs and run names differ at the end.
+3. When the current page can't keep 64px, the trail hides but stays mounted, so
+   it comes back without a layout shift.
+
+Earlier pages never truncate in this mode. They show whole or fold, and the
+200px and `condensed` caps don't apply. Give the trail a width that doesn't
+depend on its own content, such as a flex child with `min-w-0 flex-1`, or it
+never needs to fold. Rename the menu button with `labels.hiddenPages`.
 
 ## Pagination
 

@@ -349,10 +349,10 @@ export const KeyboardFocus: Story = {
   },
 };
 
-const collapseTrail = (label: string) => (
+const collapseTrail = (label: string, dataset = 'openfee-planted-bugs') => (
   <Breadcrumb collapse aria-label={label}>
     <BreadcrumbLink href="#datasets">Datasets & Experiments</BreadcrumbLink>
-    <BreadcrumbLink href="#dataset">openfee-planted-bugs</BreadcrumbLink>
+    <BreadcrumbLink href="#dataset">{dataset}</BreadcrumbLink>
     <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
   </Breadcrumb>
 );
@@ -376,6 +376,19 @@ export const Collapse: Story = {
       ])
     );
     await expect(menuButton('Wide trail')).toBeNull();
+
+    // A page name longer than the old 200px cap shows whole instead of clipping.
+    await waitFor(() =>
+      expect(visibleLinks('Long page trail')).toEqual([
+        'openfee-planted-bugs-with-a-much-longer-dataset-name',
+      ])
+    );
+    const longLabel = within(trail('Long page trail')).getByText(
+      'openfee-planted-bugs-with-a-much-longer-dataset-name'
+    );
+    await expect(longLabel.scrollWidth).toBeLessThanOrEqual(
+      longLabel.clientWidth
+    );
 
     await waitFor(() =>
       expect(visibleLinks('Folding trail')).toEqual(['openfee-planted-bugs'])
@@ -402,6 +415,7 @@ export const Collapse: Story = {
 
     for (const name of [
       'Wide trail',
+      'Long page trail',
       'Folding trail',
       'Truncating trail',
       'Hidden trail',
@@ -434,6 +448,12 @@ export const Collapse: Story = {
   render: () => (
     <div className="flex flex-col gap-space-4">
       <div className="w-[36rem] max-w-full">{collapseTrail('Wide trail')}</div>
+      <div className="w-[36rem] max-w-full">
+        {collapseTrail(
+          'Long page trail',
+          'openfee-planted-bugs-with-a-much-longer-dataset-name'
+        )}
+      </div>
       <div className="w-96 max-w-full">{collapseTrail('Folding trail')}</div>
       <div className="w-48">{collapseTrail('Truncating trail')}</div>
       <div className="w-12">{collapseTrail('Hidden trail')}</div>

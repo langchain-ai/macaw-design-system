@@ -47,8 +47,9 @@ type BreadcrumbProps = ComponentPropsWithoutRef<'nav'> & {
   /**
    * Fit one line by collapsing instead of scrolling. Earlier pages fold into a
    * "…" menu from the start, then the current page truncates from its start,
-   * then the trail hides while staying mounted. The trail measures the width
-   * its container gives it, so that width can't depend on the trail.
+   * then the trail hides while staying mounted. Earlier pages never truncate.
+   * The trail measures the width its container gives it, so that width can't
+   * depend on the trail.
    */
   collapse?: boolean;
   labels?: {
@@ -364,8 +365,10 @@ const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
                   <li
                     key={itemKey(item, index)}
                     className={cn(
-                      'flex min-w-0 max-w-full shrink-0 items-center gap-space-1',
-                      isFolded && 'invisible absolute w-max max-w-none',
+                      'flex min-w-0 shrink-0 items-center gap-space-1',
+                      // Collapsing measures each page at its full width.
+                      !collapse && 'max-w-full',
+                      isFolded && 'invisible absolute w-max',
                       isTruncating && 'shrink'
                     )}
                     style={
@@ -397,7 +400,7 @@ const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
 Breadcrumb.displayName = 'Breadcrumb';
 
 function useBreadcrumbLabel(children: ReactNode, { fromStart = false } = {}) {
-  const { condensed } = useContext(BreadcrumbContext);
+  const { condensed, collapse } = useContext(BreadcrumbContext);
   const labelRef = useRef<HTMLElement>(null);
   const [text, setText] = useState('');
   const [clipped, setClipped] = useState(false);
@@ -434,14 +437,15 @@ function useBreadcrumbLabel(children: ReactNode, { fromStart = false } = {}) {
       mutationObserver.disconnect();
       fonts?.removeEventListener('loadingdone', measure);
     };
-  }, [children, condensed]);
+  }, [children, condensed, collapse]);
 
   return {
     labelRef,
     clipped,
     labelClassName: cn(
-      'min-w-0 max-w-50 truncate',
-      condensed && 'max-w-37',
+      'min-w-0 truncate',
+      // Collapsing folds whole pages instead of capping their names.
+      !collapse && (condensed ? 'max-w-37' : 'max-w-50'),
       // Right to left puts the ellipsis first, and the inner span keeps the
       // text left to right.
       fromStart && '[direction:rtl] text-left'
