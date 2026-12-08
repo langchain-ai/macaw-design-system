@@ -125,7 +125,8 @@ in a top bar. The trail measures its own width and collapses in this order.
    it comes back without a layout shift.
 
 Each `BreadcrumbLink` and `BreadcrumbPage` counts as its own page, even when
-your own component renders it or renders several of them. A child that renders
+your own component renders it or renders several of them. Anything else that
+component renders, such as a badge, folds with its last link or page. A child that renders
 neither, such as static text or a `Skeleton`, counts as one page and shows as a
 disabled row in the menu. When the current page stays a link, for example
 to reload it, pass `aria-current="page"` to `BreadcrumbLink` so it reads and

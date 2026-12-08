@@ -108,27 +108,29 @@ type FoldedRows = ReturnType<typeof createFoldedRows>;
 type TrailState = TrailFold & {
   /** Page ids in the order they render. */
   order: string[];
-  /** The current page's natural width, kept while it truncates. */
+  /** The id of the child each page renders in, in the same order. */
+  slots: string[];
+  /** The current page's natural width. */
   currentWidth: number;
-  /** The text of the current page that width belongs to. */
-  currentText: string;
 };
 
 const NO_TRAIL: TrailState = {
   ...NO_FOLD,
   order: [],
+  slots: [],
   currentWidth: 0,
-  currentText: '',
 };
+
+const sameIds = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((id, index) => id === b[index]);
 
 const sameTrail = (a: TrailState, b: TrailState) =>
   a.folded === b.folded &&
   a.truncate === b.truncate &&
   a.hidden === b.hidden &&
   a.currentWidth === b.currentWidth &&
-  a.currentText === b.currentText &&
-  a.order.length === b.order.length &&
-  a.order.every((id, index) => id === b.order[index]);
+  sameIds(a.order, b.order) &&
+  sameIds(a.slots, b.slots);
 
 const BreadcrumbContext = createContext<{
   condensed: boolean;
@@ -170,15 +172,28 @@ const readPages = (list: HTMLElement) =>
       const label = frame.querySelector<HTMLElement>(
         ':scope > [data-breadcrumb-label]'
       );
-      return id && label ? [{ id, frame, label }] : [];
+      return id && label ? [{ id, slot, frame, label }] : [];
     });
   });
 
 /**
+ * A truncating label's natural width, from what its clipped content
+ * overflows. The extra pixel covers rounding in the integer scroll widths, so
+ * a fit that truncated doesn't measure as fitting and flip back and forth.
+ */
+const naturalWidth = (label: HTMLElement) => {
+  let overflow = 0;
+  for (const element of [label, ...label.querySelectorAll('*')]) {
+    overflow = Math.max(overflow, element.scrollWidth - element.clientWidth);
+  }
+  return label.getBoundingClientRect().width + overflow + 1;
+};
+
+/**
  * Picks the fold from the trail's width and each page's natural width. A
  * folded page stays laid out, invisible and out of flow, so it still measures.
- * While the current page truncates, its natural width comes from the last
- * measure, and a new current page first renders untruncated to be measured.
+ * Content a child renders beside its pages, such as a badge, counts toward the
+ * child's last page, so they fold together.
  */
 const measureTrail = (
   nav: HTMLElement,
@@ -188,14 +203,32 @@ const measureTrail = (
 ): TrailState => {
   const pages = readPages(list);
   const order = pages.map((page) => page.id);
+  const slots = pages.map((page) => page.slot.dataset.breadcrumbSlot ?? '');
   const current = pages.at(-1);
-  if (!collapse || !current) return { ...NO_TRAIL, order };
-  const currentText = current.label.textContent ?? '';
-  if (state.truncate && currentText !== state.currentText) {
-    return { ...state, order, truncate: false, hidden: false };
-  }
+  if (!collapse || !current) return { ...NO_TRAIL, order, slots };
   const widths = pages.map((page) => page.label.getBoundingClientRect().width);
-  if (state.truncate) widths[widths.length - 1] = state.currentWidth;
+  const currentWidth = state.truncate
+    ? naturalWidth(current.label)
+    : widths[widths.length - 1];
+  widths[widths.length - 1] = currentWidth;
+  pages.forEach((page, index) => {
+    if (page.frame === page.slot || pages[index + 1]?.slot === page.slot) {
+      return;
+    }
+    // Folded pages are out of flow, so only shown ones take up the child.
+    const shown = pages.reduce(
+      (sum, other, otherIndex) =>
+        other.slot === page.slot && otherIndex >= state.folded
+          ? sum + other.frame.getBoundingClientRect().width
+          : sum,
+      0
+    );
+    const content = page.slot.querySelector(':scope > [data-breadcrumb-label]');
+    widths[index] += Math.max(
+      0,
+      (content?.getBoundingClientRect().width ?? 0) - shown
+    );
+  });
   // Every page after the first carries the separator before it.
   const joined = pages[1];
   const joint = joined
@@ -214,8 +247,8 @@ const measureTrail = (
       joint,
     }),
     order,
-    currentWidth: widths[widths.length - 1],
-    currentText,
+    slots,
+    currentWidth,
   };
 };
 
@@ -314,6 +347,9 @@ function TrailSlot({ child, last }: { child: ReactNode; last: boolean }) {
     title: child,
   });
   const isPage = trail.order.includes(id);
+  // Content beside the child's pages folds away with the last of them.
+  const lastPage = trail.slots.lastIndexOf(id);
+  const folded = lastPage >= 0 && lastPage < trail.folded;
   return (
     <li
       data-breadcrumb-slot={id}
@@ -325,6 +361,7 @@ function TrailSlot({ child, last }: { child: ReactNode; last: boolean }) {
               !collapse && 'max-w-full',
               // The current page truncates inside the last child.
               last && trail.truncate ? 'shrink' : 'shrink-0',
+              folded && 'invisible absolute w-max',
             ]
       )}
       style={isPage ? page.style : undefined}

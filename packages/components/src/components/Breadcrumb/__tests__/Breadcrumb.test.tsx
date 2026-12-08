@@ -576,6 +576,54 @@ describe('Breadcrumb', () => {
       );
     });
 
+    it('stops truncating when the current page gets narrow enough to fit', () => {
+      renderTrail(180);
+      const frame = () =>
+        screen
+          .getByText('repro-experiments-tag-67253c')
+          .closest('[data-breadcrumb-page]');
+      expect(frame()).toHaveClass('shrink');
+
+      // A font or style change narrows the label without renaming it.
+      itemWidths['repro-experiments-tag-67253c'] = 100;
+      act(() => resizeLabels());
+      expect(frame()).not.toHaveClass('shrink');
+      itemWidths['repro-experiments-tag-67253c'] = 200;
+    });
+
+    it('folds content a component renders beside its link along with the link', () => {
+      itemWidths.Tools = 60;
+      // The Tools frame with its separator, then a 40px badge.
+      itemWidths.ToolsBeta = 118;
+      const ToolsPage = () => (
+        <>
+          <BreadcrumbLink href="/tools">Tools</BreadcrumbLink>
+          <span>Beta</span>
+        </>
+      );
+      const trail = (
+        <Breadcrumb collapse labels={{ hiddenPages: 'Earlier pages' }}>
+          <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
+          <ToolsPage />
+          <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
+        </Breadcrumb>
+      );
+      const badgeHidden = () =>
+        screen.getByText('Beta').closest('li')?.classList.contains('invisible');
+
+      labelWidths.set('__nav__', 380);
+      const { unmount } = render(trail, { wrapper: Providers });
+      expect(shownLinks()).toEqual(['Tools']);
+      expect(badgeHidden()).toBe(false);
+      unmount();
+
+      // Tools alone would fit in 340px, but not with its badge.
+      labelWidths.set('__nav__', 340);
+      render(trail, { wrapper: Providers });
+      expect(shownLinks()).toEqual([]);
+      expect(badgeHidden()).toBe(true);
+    });
+
     it('truncates a current-page link from its start', () => {
       labelWidths.set('__nav__', 180);
       render(

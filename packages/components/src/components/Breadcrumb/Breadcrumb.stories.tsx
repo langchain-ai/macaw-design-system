@@ -5,6 +5,7 @@ import { CaretRightIcon } from '@phosphor-icons/react/dist/ssr/CaretRight';
 import { FolderIcon } from '@phosphor-icons/react/dist/ssr/Folder';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { Badge } from '../Badge';
 import { Button } from '../Button';
 import { Skeleton } from '../Skeleton';
 import { Text } from '../Text';
@@ -365,6 +366,16 @@ const DatasetPages = () => (
   </>
 );
 
+/** Renders a badge beside its link, which folds along with the link. */
+const ToolsPage = () => (
+  <>
+    <BreadcrumbLink href="#tools">Tools</BreadcrumbLink>
+    <Badge size="sm" color="primary" className="ml-space-2">
+      Beta
+    </Badge>
+  </>
+);
+
 /** Fits one line by folding earlier pages into "…", then truncating the current page from its start, then hiding. */
 export const Collapse: Story = {
   play: async ({ canvas, userEvent }) => {
@@ -408,6 +419,20 @@ export const Collapse: Story = {
     );
     await waitFor(() => expect(menuButton('Wrapped trail')).toBeVisible());
 
+    await waitFor(() =>
+      expect(visibleLinks('Badge trail')).toEqual([
+        'Datasets & Experiments',
+        'Tools',
+      ])
+    );
+    await expect(within(trail('Badge trail')).getByText('Beta')).toBeVisible();
+    await waitFor(() =>
+      expect(visibleLinks('Folded badge trail')).not.toContain('Tools')
+    );
+    await expect(
+      within(trail('Folded badge trail')).getByText('Beta')
+    ).not.toBeVisible();
+
     await waitFor(() => expect(visibleLinks('Truncating trail')).toEqual([]));
     const current = within(trail('Truncating trail')).getByText(
       'repro-experiments-tag-67253c'
@@ -431,6 +456,8 @@ export const Collapse: Story = {
       'Long page trail',
       'Folding trail',
       'Wrapped trail',
+      'Badge trail',
+      'Folded badge trail',
       'Truncating trail',
       'Hidden trail',
     ]) {
@@ -475,6 +502,24 @@ export const Collapse: Story = {
             Datasets & Experiments
           </BreadcrumbLink>
           <DatasetPages />
+        </Breadcrumb>
+      </div>
+      <div className="w-[36rem] max-w-full">
+        <Breadcrumb collapse aria-label="Badge trail">
+          <BreadcrumbLink href="#datasets">
+            Datasets & Experiments
+          </BreadcrumbLink>
+          <ToolsPage />
+          <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
+        </Breadcrumb>
+      </div>
+      <div className="w-72 max-w-full">
+        <Breadcrumb collapse aria-label="Folded badge trail">
+          <BreadcrumbLink href="#datasets">
+            Datasets & Experiments
+          </BreadcrumbLink>
+          <ToolsPage />
+          <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
         </Breadcrumb>
       </div>
       <div className="w-48">{collapseTrail('Truncating trail')}</div>
