@@ -495,7 +495,9 @@ export const Collapse: Story = {
           'openfee-planted-bugs-with-a-much-longer-dataset-name'
         )}
       </div>
-      <div className="w-[27rem] max-w-full">{collapseTrail('Folding trail')}</div>
+      <div className="w-[27rem] max-w-full">
+        {collapseTrail('Folding trail')}
+      </div>
       <div className="w-[27rem] max-w-full">
         <Breadcrumb collapse aria-label="Wrapped trail">
           <BreadcrumbLink href="#datasets">
