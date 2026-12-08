@@ -617,7 +617,7 @@ const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
       leftDecorator: LeftIcon,
       rightDecorator: RightIcon,
       iconWeight = 'regular',
-      variant = 'xs',
+      variant = 'sm',
       ...props
     },
     ref
@@ -661,7 +661,7 @@ const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
             ref={labelRef}
             as="span"
             variant={variant}
-            weight="medium"
+            weight="semibold"
             className={labelClassName}
           >
             {children}
@@ -766,8 +766,8 @@ const BreadcrumbPage = forwardRef<HTMLSpanElement, BreadcrumbPageProps>(
           <Text
             ref={labelRef}
             as="span"
-            variant="xs"
-            weight="medium"
+            variant="sm"
+            weight="semibold"
             className={labelClassName}
           >
             {labelChildren}

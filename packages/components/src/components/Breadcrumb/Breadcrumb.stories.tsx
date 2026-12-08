@@ -462,7 +462,7 @@ export const Collapse: Story = {
   render: () => (
     <div className="flex flex-col gap-space-4">
       <div className="w-[36rem] max-w-full">{collapseTrail('Wide trail')}</div>
-      <div className="w-[36rem] max-w-full">
+      <div className="w-[44rem] max-w-full">
         {collapseTrail(
           'Long page trail',
           'openfee-planted-bugs-with-a-much-longer-dataset-name'

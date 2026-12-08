@@ -103,7 +103,8 @@ Import `Breadcrumb`, `BreadcrumbLink`, and `BreadcrumbPage` from
 current page directly inside `Breadcrumb`; it supplies navigation/list semantics
 and slash separators. Use `href` for native links,
 `as={<RouterLink to="/projects" />}` for router links, and `separator` to customize
-the divider. `leftDecorator` adds an icon.
+the divider. `leftDecorator` adds an icon. Labels are sm semibold, to sit next to top bar
+navigation.
 
 Trails stay on one line and scroll horizontally when space runs out, with
 keyboard scrolling for overflowing trails. Labels cap at
