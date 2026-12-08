@@ -575,6 +575,30 @@ describe('Breadcrumb', () => {
         'invisible'
       );
     });
+
+    it('truncates a current-page link from its start', () => {
+      labelWidths.set('__nav__', 180);
+      render(
+        <Breadcrumb collapse>
+          <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
+          <BreadcrumbLink href="/projects/support">
+            Support Agent
+          </BreadcrumbLink>
+          <BreadcrumbLink href="/projects/support/repro" aria-current="page">
+            repro-experiments-tag-67253c
+          </BreadcrumbLink>
+        </Breadcrumb>,
+        { wrapper: Providers }
+      );
+      const link = screen.getByRole('link', {
+        name: 'repro-experiments-tag-67253c',
+      });
+      expect(link).toHaveAttribute('aria-current', 'page');
+      expect(shownLinks()).toEqual(['repro-experiments-tag-67253c']);
+      expect(
+        within(link).getByText('repro-experiments-tag-67253c').parentElement
+      ).toHaveClass('[direction:rtl]');
+    });
   });
 
   it('renders no navigation for empty items and no separator for a single page', () => {

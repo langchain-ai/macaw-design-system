@@ -622,9 +622,12 @@ const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
     },
     ref
   ) => {
-    const { rows } = useContext(BreadcrumbContext);
-    const { labelRef, labelClassName, tooltipProps } =
-      useBreadcrumbLabel(children);
+    const { collapse, rows } = useContext(BreadcrumbContext);
+    // A link to the current page, such as one that reloads it, reads and
+    // truncates like `BreadcrumbPage`.
+    const current = props['aria-current'] === 'page';
+    const { labelRef, labelClassName, labelChildren, tooltipProps } =
+      useBreadcrumbLabel(children, { fromStart: collapse && current });
 
     const linkProps = {
       ...props,
@@ -643,7 +646,8 @@ const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
         }
       },
       className: cn(
-        'inline-flex min-w-0 items-center gap-space-1 rounded-sm text-quaternary hover:underline underline-offset-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus',
+        'inline-flex min-w-0 items-center gap-space-1 rounded-sm hover:underline underline-offset-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus',
+        current ? 'text-secondary' : 'text-quaternary',
         as?.props.className,
         className
       ),
@@ -664,7 +668,7 @@ const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
             weight="semibold"
             className={labelClassName}
           >
-            {children}
+            {labelChildren}
           </Text>
           {RightIcon && (
             <RightIcon
