@@ -366,6 +366,50 @@ const DatasetPages = () => (
   </>
 );
 
+/** Stands in for an app crumb that renders nothing on some pages. */
+const NoCrumb = () => null;
+
+/** Children that render nothing get no page, and the last page shown reads as current. */
+export const EmptyChildren: Story = {
+  play: async ({ canvas }) => {
+    const trail = (label: string) =>
+      canvas.getByRole('navigation', { name: label });
+    const separators = (label: string) =>
+      trail(label).querySelectorAll(
+        '[data-breadcrumb-page] > [aria-hidden="true"]'
+      ).length;
+
+    await waitFor(() => expect(separators('Leading empty child')).toBe(0));
+    await waitFor(() => expect(separators('Trailing empty child')).toBe(1));
+    const current = within(trail('Current page')).getByText('Tracing');
+    const lastLink = within(trail('Trailing empty child')).getByText('Tracing');
+    await waitFor(() =>
+      expect(getComputedStyle(lastLink).color).toBe(
+        getComputedStyle(current).color
+      )
+    );
+  },
+  render: () => (
+    <div className="flex flex-col gap-space-4">
+      <Breadcrumb collapse aria-label="Leading empty child">
+        <NoCrumb />
+        <BreadcrumbLink href="#insights" aria-current="page">
+          Insights
+        </BreadcrumbLink>
+      </Breadcrumb>
+      <Breadcrumb collapse aria-label="Trailing empty child">
+        <BreadcrumbLink href="#agents">Agents</BreadcrumbLink>
+        <BreadcrumbLink href="#tracing">Tracing</BreadcrumbLink>
+        <NoCrumb />
+      </Breadcrumb>
+      <Breadcrumb collapse aria-label="Current page">
+        <BreadcrumbLink href="#agents">Agents</BreadcrumbLink>
+        <BreadcrumbPage>Tracing</BreadcrumbPage>
+      </Breadcrumb>
+    </div>
+  ),
+};
+
 /** Renders a badge beside its link, which folds along with the link. */
 const ToolsPage = () => (
   <>

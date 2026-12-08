@@ -672,6 +672,27 @@ describe('Breadcrumb', () => {
     }
   );
 
+  it.each([false, true])(
+    'styles the last page as the current page when collapse is %s',
+    (collapse) => {
+      const Nothing = () => null;
+      render(
+        <Breadcrumb collapse={collapse}>
+          <BreadcrumbLink href="/agents">Agents</BreadcrumbLink>
+          <BreadcrumbLink href="/tracing">Tracing</BreadcrumbLink>
+          <Nothing />
+        </Breadcrumb>,
+        { wrapper: Providers }
+      );
+      expect(screen.getByRole('link', { name: 'Agents' })).toHaveClass(
+        'text-quaternary'
+      );
+      const last = screen.getByRole('link', { name: 'Tracing' });
+      expect(last).toHaveClass('text-secondary');
+      expect(last).not.toHaveAttribute('aria-current');
+    }
+  );
+
   it('renders no navigation for empty items and no separator for a single page', () => {
     const { rerender } = render(
       <Breadcrumb>{[null, false, undefined, '']}</Breadcrumb>,

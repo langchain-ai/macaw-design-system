@@ -282,8 +282,10 @@ function useTrailPage(id: string) {
   const { collapse, trail, separator } = useContext(BreadcrumbContext);
   const index = trail.order.indexOf(id);
   const folded = index >= 0 && index < trail.folded;
-  const truncating = trail.truncate && index === trail.order.length - 1;
+  const last = index >= 0 && index === trail.order.length - 1;
+  const truncating = trail.truncate && last;
   return {
+    last,
     separator: index > 0 && (
       <span
         aria-hidden="true"
@@ -316,13 +318,14 @@ function useFoldedRow(id: string, row: FoldedRow) {
 
 /** Wraps a link or page in its trail frame inside a `Breadcrumb`. */
 function TrailFrame({
+  id,
   row,
   children,
 }: {
+  id: string;
   row: FoldedRow;
   children: ReactNode;
 }) {
-  const id = useId();
   const page = useTrailPage(id);
   useFoldedRow(id, row);
   return (
@@ -666,9 +669,11 @@ const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
     ref
   ) => {
     const { collapse, rows } = useContext(BreadcrumbContext);
-    // A link to the current page, such as one that reloads it, reads and
-    // truncates like `BreadcrumbPage`.
-    const current = props['aria-current'] === 'page';
+    const id = useId();
+    // The last page reads and truncates like `BreadcrumbPage`, even as a link,
+    // such as one that reloads the page or follows a crumb that renders nothing.
+    const { last } = useTrailPage(id);
+    const current = props['aria-current'] === 'page' || last;
     const { labelRef, labelClassName, labelChildren, tooltipProps } =
       useBreadcrumbLabel(children, { fromStart: collapse && current });
 
@@ -750,6 +755,7 @@ const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
     };
     return (
       <TrailFrame
+        id={id}
         row={{
           menu: (
             <DropdownMenuItem asChild size="sm">
@@ -779,6 +785,7 @@ const BreadcrumbPage = forwardRef<HTMLSpanElement, BreadcrumbPageProps>(
     ref
   ) => {
     const { collapse, rows } = useContext(BreadcrumbContext);
+    const id = useId();
     const { labelRef, labelClassName, labelChildren, clipped, tooltipProps } =
       useBreadcrumbLabel(children, { fromStart: collapse });
     const page = (
@@ -825,6 +832,7 @@ const BreadcrumbPage = forwardRef<HTMLSpanElement, BreadcrumbPageProps>(
     if (!rows) return page;
     return (
       <TrailFrame
+        id={id}
         row={{
           // A folded page is an unavailable ancestor, not the current page.
           menu: (
