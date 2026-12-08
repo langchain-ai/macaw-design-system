@@ -158,7 +158,7 @@ const horizontalPadding = (element: HTMLElement) => {
 
 /**
  * A page is each link or page frame, or a whole child that renders neither,
- * such as static text or a `Skeleton`.
+ * such as static text or a `Skeleton`. A child that renders nothing isn't one.
  */
 const readPages = (list: HTMLElement) =>
   [
@@ -167,6 +167,12 @@ const readPages = (list: HTMLElement) =>
     const frames = [
       ...slot.querySelectorAll<HTMLElement>('[data-breadcrumb-page]'),
     ];
+    if (
+      !frames.length &&
+      !slot.querySelector(':scope > [data-breadcrumb-label]')?.hasChildNodes()
+    ) {
+      return [];
+    }
     return (frames.length ? frames : [slot]).flatMap((frame) => {
       const id = frame.dataset.breadcrumbPage ?? frame.dataset.breadcrumbSlot;
       const label = frame.querySelector<HTMLElement>(

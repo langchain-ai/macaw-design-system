@@ -649,6 +649,29 @@ describe('Breadcrumb', () => {
     });
   });
 
+  it.each([false, true])(
+    'skips children that render nothing when collapse is %s',
+    (collapse) => {
+      const Nothing = () => null;
+      labelWidths.set('__nav__', 400);
+      render(
+        <Breadcrumb collapse={collapse}>
+          <Nothing />
+          <BreadcrumbPage>Insights</BreadcrumbPage>
+        </Breadcrumb>,
+        { wrapper: Providers }
+      );
+      expect(
+        screen
+          .getByRole('navigation')
+          .querySelectorAll('[aria-hidden="true"] svg')
+      ).toHaveLength(0);
+      // jsdom applies no stylesheet, so an unused menu is found by its invisible class.
+      const menu = screen.queryByRole('button', { name: 'Hidden pages' });
+      if (menu) expect(menu.closest('li')).toHaveClass('invisible');
+    }
+  );
+
   it('renders no navigation for empty items and no separator for a single page', () => {
     const { rerender } = render(
       <Breadcrumb>{[null, false, undefined, '']}</Breadcrumb>,
