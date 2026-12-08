@@ -3,7 +3,7 @@ import { createRef, type FocusEvent, type ReactNode } from 'react';
 import { Link as RouterLink, MemoryRouter } from 'react-router-dom';
 
 import { TooltipProvider } from '@radix-ui/react-tooltip';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { Breadcrumb, BreadcrumbLink, BreadcrumbPage } from '../Breadcrumb';
@@ -425,11 +425,18 @@ describe('Breadcrumb', () => {
     beforeEach(() => {
       vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
         function (this: Element) {
+          const textWidth = itemWidths[this.textContent ?? ''] ?? 0;
           let width = 0;
-          if (this.hasAttribute('data-breadcrumb-item'))
-            width = itemWidths[this.textContent ?? ''] ?? 0;
-          else if (this.hasAttribute('data-breadcrumb-separator')) width = 10;
-          else if (this.hasAttribute('data-breadcrumb-ellipsis')) width = 20;
+          if (this.hasAttribute('data-breadcrumb-label')) width = textWidth;
+          else if (
+            this.hasAttribute('data-breadcrumb-page') ||
+            this.hasAttribute('data-breadcrumb-slot')
+          ) {
+            // A page after the first carries an 18px separator.
+            const separated =
+              this.firstElementChild?.getAttribute('aria-hidden') === 'true';
+            width = textWidth + (separated ? 18 : 0);
+          } else if (this.hasAttribute('data-breadcrumb-ellipsis')) width = 20;
           return DOMRect.fromRect({ width, height: 16 });
         }
       );
@@ -453,7 +460,12 @@ describe('Breadcrumb', () => {
     const shownLinks = () =>
       screen
         .getAllByRole('link')
-        .filter((link) => !link.closest('li')?.classList.contains('invisible'))
+        .filter(
+          (link) =>
+            !link
+              .closest('[data-breadcrumb-page]')
+              ?.classList.contains('invisible')
+        )
         .map((link) => link.textContent);
     const menuShown = () =>
       !screen
@@ -468,13 +480,55 @@ describe('Breadcrumb', () => {
     });
 
     it('folds earlier pages into a menu that links to them', async () => {
-      renderTrail(360);
+      renderTrail(380);
       expect(shownLinks()).toEqual(['Support Agent']);
       expect(menuShown()).toBe(true);
       const user = userEvent.setup();
       await user.click(screen.getByRole('button', { name: 'Earlier pages' }));
       const item = await screen.findByRole('menuitem', { name: 'Projects' });
       expect(item).toHaveAttribute('href', '/projects');
+    });
+
+    it('folds pages one at a time when a component renders several of them', async () => {
+      itemWidths.Datasets = 90;
+      itemWidths['New dataset'] = 100;
+      const DatasetPages = () => (
+        <>
+          <BreadcrumbLink href="/datasets">Datasets</BreadcrumbLink>
+          <BreadcrumbPage>New dataset</BreadcrumbPage>
+        </>
+      );
+      labelWidths.set('__nav__', 260);
+      const { rerender } = render(
+        <Breadcrumb collapse labels={{ hiddenPages: 'Earlier pages' }}>
+          <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
+          <DatasetPages />
+        </Breadcrumb>,
+        { wrapper: Providers }
+      );
+      expect(shownLinks()).toEqual(['Datasets']);
+      const user = userEvent.setup();
+      const button = screen.getByRole('button', { name: 'Earlier pages' });
+      await user.hover(button);
+      expect(await screen.findByRole('tooltip')).toHaveTextContent('Projects');
+      await user.unhover(button);
+
+      labelWidths.set('__nav__', 200);
+      rerender(
+        <Breadcrumb collapse labels={{ hiddenPages: 'Earlier pages' }}>
+          <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
+          <DatasetPages />
+        </Breadcrumb>
+      );
+      resizeLabels();
+      expect(shownLinks()).toEqual([]);
+      await user.click(button);
+      const menu = await screen.findByRole('menu');
+      expect(
+        within(menu)
+          .getAllByRole('menuitem')
+          .map((item) => item.getAttribute('href'))
+      ).toEqual(['/projects', '/datasets']);
     });
 
     it('lists folded ancestors that are not links as disabled menu rows', async () => {

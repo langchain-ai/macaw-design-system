@@ -357,6 +357,14 @@ const collapseTrail = (label: string, dataset = 'openfee-planted-bugs') => (
   </Breadcrumb>
 );
 
+/** Renders two pages from one component, the way app route crumbs often do. */
+const DatasetPages = () => (
+  <>
+    <BreadcrumbLink href="#dataset">openfee-planted-bugs</BreadcrumbLink>
+    <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
+  </>
+);
+
 /** Fits one line by folding earlier pages into "…", then truncating the current page from its start, then hiding. */
 export const Collapse: Story = {
   play: async ({ canvas, userEvent }) => {
@@ -395,6 +403,11 @@ export const Collapse: Story = {
     );
     await waitFor(() => expect(menuButton('Folding trail')).toBeVisible());
 
+    await waitFor(() =>
+      expect(visibleLinks('Wrapped trail')).toEqual(['openfee-planted-bugs'])
+    );
+    await waitFor(() => expect(menuButton('Wrapped trail')).toBeVisible());
+
     await waitFor(() => expect(visibleLinks('Truncating trail')).toEqual([]));
     const current = within(trail('Truncating trail')).getByText(
       'repro-experiments-tag-67253c'
@@ -417,6 +430,7 @@ export const Collapse: Story = {
       'Wide trail',
       'Long page trail',
       'Folding trail',
+      'Wrapped trail',
       'Truncating trail',
       'Hidden trail',
     ]) {
@@ -455,6 +469,14 @@ export const Collapse: Story = {
         )}
       </div>
       <div className="w-96 max-w-full">{collapseTrail('Folding trail')}</div>
+      <div className="w-96 max-w-full">
+        <Breadcrumb collapse aria-label="Wrapped trail">
+          <BreadcrumbLink href="#datasets">
+            Datasets & Experiments
+          </BreadcrumbLink>
+          <DatasetPages />
+        </Breadcrumb>
+      </div>
       <div className="w-48">{collapseTrail('Truncating trail')}</div>
       <div className="w-12">{collapseTrail('Hidden trail')}</div>
     </div>

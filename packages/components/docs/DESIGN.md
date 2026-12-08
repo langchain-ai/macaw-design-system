@@ -123,6 +123,11 @@ in a top bar. The trail measures its own width and collapses in this order.
 3. When the current page can't keep 64px, the trail hides but stays mounted, so
    it comes back without a layout shift.
 
+Each `BreadcrumbLink` and `BreadcrumbPage` counts as its own page, even when
+your own component renders it or renders several of them. A child that renders
+neither, such as static text or a `Skeleton`, counts as one page and shows as a
+disabled row in the menu.
+
 Earlier pages never truncate in this mode. They show whole or fold, and the
 200px and `condensed` caps don't apply. Give the trail a width that doesn't
 depend on its own content, such as a flex child with `min-w-0 flex-1`, or it
