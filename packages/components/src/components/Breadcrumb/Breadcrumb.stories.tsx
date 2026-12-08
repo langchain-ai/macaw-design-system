@@ -5,6 +5,7 @@ import { CaretRightIcon } from '@phosphor-icons/react/dist/ssr/CaretRight';
 import { FolderIcon } from '@phosphor-icons/react/dist/ssr/Folder';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { Badge } from '../Badge';
 import { Button } from '../Button';
 import { Skeleton } from '../Skeleton';
 import { Text } from '../Text';
@@ -24,6 +25,9 @@ const meta: Meta<typeof Breadcrumb> = {
     'router link',
     'truncation',
     'single line',
+    'collapse',
+    'overflow menu',
+    'ellipsis',
   ],
   parameters: {
     layout: 'padded',
@@ -344,4 +348,184 @@ export const KeyboardFocus: Story = {
     await userEvent.tab();
     await expect(canvas.getByRole('link', { name: 'Projects' })).toHaveFocus();
   },
+};
+
+const collapseTrail = (label: string, dataset = 'openfee-planted-bugs') => (
+  <Breadcrumb collapse aria-label={label}>
+    <BreadcrumbLink href="#datasets">Datasets & Experiments</BreadcrumbLink>
+    <BreadcrumbLink href="#dataset">{dataset}</BreadcrumbLink>
+    <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
+  </Breadcrumb>
+);
+
+/** Renders two pages from one component, the way app route crumbs often do. */
+const DatasetPages = () => (
+  <>
+    <BreadcrumbLink href="#dataset">openfee-planted-bugs</BreadcrumbLink>
+    <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
+  </>
+);
+
+/** Renders a badge beside its link, which folds along with the link. */
+const ToolsPage = () => (
+  <>
+    <BreadcrumbLink href="#tools">Tools</BreadcrumbLink>
+    <Badge size="sm" color="primary" className="ml-space-2">
+      Beta
+    </Badge>
+  </>
+);
+
+/** Fits one line by folding earlier pages into "…", then truncating the current page from its start, then hiding. */
+export const Collapse: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const trail = (label: string) =>
+      canvas.getByRole('navigation', { name: label, hidden: true });
+    const visibleLinks = (label: string) =>
+      within(trail(label))
+        .queryAllByRole('link')
+        .map((link) => link.textContent);
+    const menuButton = (label: string) =>
+      within(trail(label)).queryByRole('button', { name: 'Hidden pages' });
+
+    await waitFor(() =>
+      expect(visibleLinks('Wide trail')).toEqual([
+        'Datasets & Experiments',
+        'openfee-planted-bugs',
+      ])
+    );
+    await expect(menuButton('Wide trail')).toBeNull();
+
+    // A page name longer than the old 200px cap shows whole instead of clipping.
+    await waitFor(() =>
+      expect(visibleLinks('Long page trail')).toEqual([
+        'openfee-planted-bugs-with-a-much-longer-dataset-name',
+      ])
+    );
+    const longLabel = within(trail('Long page trail')).getByText(
+      'openfee-planted-bugs-with-a-much-longer-dataset-name'
+    );
+    await expect(longLabel.scrollWidth).toBeLessThanOrEqual(
+      longLabel.clientWidth
+    );
+
+    await waitFor(() =>
+      expect(visibleLinks('Folding trail')).toEqual(['openfee-planted-bugs'])
+    );
+    await waitFor(() => expect(menuButton('Folding trail')).toBeVisible());
+
+    await waitFor(() =>
+      expect(visibleLinks('Wrapped trail')).toEqual(['openfee-planted-bugs'])
+    );
+    await waitFor(() => expect(menuButton('Wrapped trail')).toBeVisible());
+
+    await waitFor(() =>
+      expect(visibleLinks('Badge trail')).toEqual([
+        'Datasets & Experiments',
+        'Tools',
+      ])
+    );
+    await expect(within(trail('Badge trail')).getByText('Beta')).toBeVisible();
+    await waitFor(() =>
+      expect(visibleLinks('Folded badge trail')).not.toContain('Tools')
+    );
+    await expect(
+      within(trail('Folded badge trail')).getByText('Beta')
+    ).not.toBeVisible();
+
+    await waitFor(() => expect(visibleLinks('Truncating trail')).toEqual([]));
+    const current = within(trail('Truncating trail')).getByText(
+      'repro-experiments-tag-67253c'
+    );
+    const label = current.closest('[dir="ltr"]')?.parentElement;
+    await expect(label?.scrollWidth).toBeGreaterThan(label?.clientWidth ?? 0);
+    await expect(getComputedStyle(label ?? current).direction).toBe('rtl');
+
+    await waitFor(() =>
+      expect(
+        getComputedStyle(
+          within(trail('Hidden trail')).getByRole('list', {
+            hidden: true,
+          })
+        ).visibility
+      ).toBe('hidden')
+    );
+
+    for (const name of [
+      'Wide trail',
+      'Long page trail',
+      'Folding trail',
+      'Wrapped trail',
+      'Badge trail',
+      'Folded badge trail',
+      'Truncating trail',
+      'Hidden trail',
+    ]) {
+      const navigation = trail(name);
+      await expect(navigation.scrollWidth).toBeLessThanOrEqual(
+        navigation.clientWidth
+      );
+    }
+
+    await userEvent.hover(menuButton('Truncating trail')!);
+    await expect(
+      await within(document.body).findByRole('tooltip')
+    ).toHaveTextContent('Datasets & Experiments / openfee-planted-bugs');
+    await userEvent.unhover(menuButton('Truncating trail')!);
+    await userEvent.keyboard('{Escape}');
+
+    await userEvent.click(menuButton('Folding trail')!);
+    const menu = await within(document.body).findByRole('menu');
+    await expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent)
+    ).toEqual(['Datasets & Experiments']);
+    await expect(
+      within(menu).getByRole('menuitem', { name: 'Datasets & Experiments' })
+    ).toHaveAttribute('href', '#datasets');
+    await userEvent.keyboard('{Escape}');
+  },
+  render: () => (
+    <div className="flex flex-col gap-space-4">
+      <div className="w-[36rem] max-w-full">{collapseTrail('Wide trail')}</div>
+      <div className="w-[44rem] max-w-full">
+        {collapseTrail(
+          'Long page trail',
+          'openfee-planted-bugs-with-a-much-longer-dataset-name'
+        )}
+      </div>
+      <div className="w-[27rem] max-w-full">
+        {collapseTrail('Folding trail')}
+      </div>
+      <div className="w-[27rem] max-w-full">
+        <Breadcrumb collapse aria-label="Wrapped trail">
+          <BreadcrumbLink href="#datasets">
+            Datasets & Experiments
+          </BreadcrumbLink>
+          <DatasetPages />
+        </Breadcrumb>
+      </div>
+      <div className="w-[36rem] max-w-full">
+        <Breadcrumb collapse aria-label="Badge trail">
+          <BreadcrumbLink href="#datasets">
+            Datasets & Experiments
+          </BreadcrumbLink>
+          <ToolsPage />
+          <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
+        </Breadcrumb>
+      </div>
+      <div className="w-72 max-w-full">
+        <Breadcrumb collapse aria-label="Folded badge trail">
+          <BreadcrumbLink href="#datasets">
+            Datasets & Experiments
+          </BreadcrumbLink>
+          <ToolsPage />
+          <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
+        </Breadcrumb>
+      </div>
+      <div className="w-48">{collapseTrail('Truncating trail')}</div>
+      <div className="w-12">{collapseTrail('Hidden trail')}</div>
+    </div>
+  ),
 };

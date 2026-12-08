@@ -103,7 +103,8 @@ Import `Breadcrumb`, `BreadcrumbLink`, and `BreadcrumbPage` from
 current page directly inside `Breadcrumb`; it supplies navigation/list semantics
 and slash separators. Use `href` for native links,
 `as={<RouterLink to="/projects" />}` for router links, and `separator` to customize
-the divider. `leftDecorator` adds an icon.
+the divider. `leftDecorator` adds an icon. Labels are sm semibold, to sit next to top bar
+navigation.
 
 Trails stay on one line and scroll horizontally when space runs out, with
 keyboard scrolling for overflowing trails. Labels cap at
@@ -111,6 +112,30 @@ keyboard scrolling for overflowing trails. Labels cap at
 or focus; clipped current-page text becomes focusable. Consumers choose when to
 condense and own routing, saved URLs, page titles, loading/error states, and
 switchers. Compose `Skeleton` for loading and static text for unavailable ancestors.
+
+Pass `collapse` when the trail must stay on one line without scrolling, such as
+in a top bar. The trail measures its own width and collapses in this order.
+
+1. Earlier pages fold into one "…" button, from the top of the hierarchy, so the
+   parent page stays visible longest. The button's tooltip lists the folded
+   pages, and its menu links to them.
+2. Once only the current page is left, it truncates from its start
+   ("…tag-67253c"), because IDs and run names differ at the end.
+3. When the current page can't keep 64px, the trail hides but stays mounted, so
+   it comes back without a layout shift.
+
+Each `BreadcrumbLink` and `BreadcrumbPage` counts as its own page, even when
+your own component renders it or renders several of them. Anything else that
+component renders, such as a badge, folds with its last link or page. A child that renders
+neither, such as static text or a `Skeleton`, counts as one page and shows as a
+disabled row in the menu. When the current page stays a link, for example
+to reload it, pass `aria-current="page"` to `BreadcrumbLink` so it reads and
+truncates like `BreadcrumbPage`.
+
+Earlier pages never truncate in this mode. They show whole or fold, and the
+200px and `condensed` caps don't apply. Give the trail a width that doesn't
+depend on its own content, such as a flex child with `min-w-0 flex-1`, or it
+never needs to fold. Rename the menu button with `labels.hiddenPages`.
 
 ## Pagination
 

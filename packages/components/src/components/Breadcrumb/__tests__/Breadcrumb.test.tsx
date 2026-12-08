@@ -3,7 +3,7 @@ import { createRef, type FocusEvent, type ReactNode } from 'react';
 import { Link as RouterLink, MemoryRouter } from 'react-router-dom';
 
 import { TooltipProvider } from '@radix-ui/react-tooltip';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { Breadcrumb, BreadcrumbLink, BreadcrumbPage } from '../Breadcrumb';
@@ -25,7 +25,12 @@ describe('Breadcrumb', () => {
   beforeEach(() => {
     labelWidths.clear();
     resizeCallbacks.clear();
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(
+      function (this: HTMLElement) {
+        if (this.tagName === 'NAV') return labelWidths.get('__nav__') ?? 100;
+        return 100;
+      }
+    );
     vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(
       function (this: HTMLElement) {
         if (this.tagName === 'OL') return labelWidths.get('__trail__') ?? 100;
@@ -356,6 +361,7 @@ describe('Breadcrumb', () => {
       const page = screen.getByText(label).closest('[aria-current]');
       const user = userEvent.setup();
       await user.tab();
+      scrollIntoView.mockClear();
       await user.tab();
       expect(page).toHaveFocus();
       expect(onFocus).toHaveBeenCalledOnce();
@@ -371,6 +377,35 @@ describe('Breadcrumb', () => {
     }
   );
 
+  it('scrolls a focused link into view in a scrolling trail', async () => {
+    const scrollIntoView = vi
+      .spyOn(Element.prototype, 'scrollIntoView')
+      .mockImplementation(() => {});
+    const onFocus = vi.fn();
+    render(
+      <MemoryRouter>
+        <Breadcrumb>
+          <BreadcrumbLink as={<RouterLink to="/projects" onFocus={onFocus} />}>
+            Projects
+          </BreadcrumbLink>
+          <BreadcrumbPage>Trace Details</BreadcrumbPage>
+        </Breadcrumb>
+      </MemoryRouter>,
+      { wrapper: Providers }
+    );
+    scrollIntoView.mockClear();
+    const user = userEvent.setup();
+    await user.tab();
+    const link = screen.getByRole('link', { name: 'Projects' });
+    expect(link).toHaveFocus();
+    expect(onFocus).toHaveBeenCalledOnce();
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({
+      block: 'nearest',
+      inline: 'nearest',
+    });
+    expect(scrollIntoView.mock.contexts[0]).toBe(link);
+  });
+
   it('supports standalone breadcrumb parts without requiring an external tooltip provider', async () => {
     const label = 'A long current page';
     labelWidths.set(label, 250);
@@ -378,6 +413,240 @@ describe('Breadcrumb', () => {
     const user = userEvent.setup();
     await user.tab();
     expect(await screen.findByRole('tooltip')).toHaveTextContent(label);
+  });
+
+  describe('collapse', () => {
+    const itemWidths: Record<string, number> = {
+      Projects: 80,
+      'Support Agent': 120,
+      'repro-experiments-tag-67253c': 200,
+    };
+
+    beforeEach(() => {
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+        function (this: Element) {
+          const textWidth = itemWidths[this.textContent ?? ''] ?? 0;
+          let width = 0;
+          if (this.hasAttribute('data-breadcrumb-label')) width = textWidth;
+          else if (
+            this.hasAttribute('data-breadcrumb-page') ||
+            this.hasAttribute('data-breadcrumb-slot')
+          ) {
+            // A page after the first carries an 18px separator.
+            const separated =
+              this.firstElementChild?.getAttribute('aria-hidden') === 'true';
+            width = textWidth + (separated ? 18 : 0);
+          } else if (this.hasAttribute('data-breadcrumb-ellipsis')) width = 20;
+          return DOMRect.fromRect({ width, height: 16 });
+        }
+      );
+    });
+
+    const renderTrail = (navWidth: number) => {
+      labelWidths.set('__nav__', navWidth);
+      return render(
+        <Breadcrumb collapse labels={{ hiddenPages: 'Earlier pages' }}>
+          <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
+          <BreadcrumbLink href="/projects/support">
+            Support Agent
+          </BreadcrumbLink>
+          <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
+        </Breadcrumb>,
+        { wrapper: Providers }
+      );
+    };
+
+    // jsdom applies no stylesheet, so folded items are found by their invisible class.
+    const shownLinks = () =>
+      screen
+        .getAllByRole('link')
+        .filter(
+          (link) =>
+            !link
+              .closest('[data-breadcrumb-page]')
+              ?.classList.contains('invisible')
+        )
+        .map((link) => link.textContent);
+    const menuShown = () =>
+      !screen
+        .getByRole('button', { name: 'Earlier pages' })
+        .closest('li')
+        ?.classList.contains('invisible');
+
+    it('shows every page and no menu when the trail fits', () => {
+      renderTrail(440);
+      expect(shownLinks()).toEqual(['Projects', 'Support Agent']);
+      expect(menuShown()).toBe(false);
+    });
+
+    it('folds earlier pages into a menu that links to them', async () => {
+      renderTrail(380);
+      expect(shownLinks()).toEqual(['Support Agent']);
+      expect(menuShown()).toBe(true);
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('button', { name: 'Earlier pages' }));
+      const item = await screen.findByRole('menuitem', { name: 'Projects' });
+      expect(item).toHaveAttribute('href', '/projects');
+    });
+
+    it('folds pages one at a time when a component renders several of them', async () => {
+      itemWidths.Datasets = 90;
+      itemWidths['New dataset'] = 100;
+      const DatasetPages = () => (
+        <>
+          <BreadcrumbLink href="/datasets">Datasets</BreadcrumbLink>
+          <BreadcrumbPage>New dataset</BreadcrumbPage>
+        </>
+      );
+      labelWidths.set('__nav__', 260);
+      const { rerender } = render(
+        <Breadcrumb collapse labels={{ hiddenPages: 'Earlier pages' }}>
+          <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
+          <DatasetPages />
+        </Breadcrumb>,
+        { wrapper: Providers }
+      );
+      expect(shownLinks()).toEqual(['Datasets']);
+      const user = userEvent.setup();
+      const button = screen.getByRole('button', { name: 'Earlier pages' });
+      await user.hover(button);
+      expect(await screen.findByRole('tooltip')).toHaveTextContent('Projects');
+      await user.unhover(button);
+
+      labelWidths.set('__nav__', 200);
+      rerender(
+        <Breadcrumb collapse labels={{ hiddenPages: 'Earlier pages' }}>
+          <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
+          <DatasetPages />
+        </Breadcrumb>
+      );
+      resizeLabels();
+      expect(shownLinks()).toEqual([]);
+      await user.click(button);
+      const menu = await screen.findByRole('menu');
+      expect(
+        within(menu)
+          .getAllByRole('menuitem')
+          .map((item) => item.getAttribute('href'))
+      ).toEqual(['/projects', '/datasets']);
+    });
+
+    it('lists folded ancestors that are not links as disabled menu rows', async () => {
+      itemWidths['Unavailable project'] = 140;
+      labelWidths.set('__nav__', 360);
+      render(
+        <Breadcrumb collapse labels={{ hiddenPages: 'Earlier pages' }}>
+          Unavailable project
+          <BreadcrumbLink href="/projects/support">
+            Support Agent
+          </BreadcrumbLink>
+          <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
+        </Breadcrumb>,
+        { wrapper: Providers }
+      );
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('button', { name: 'Earlier pages' }));
+      const item = await screen.findByRole('menuitem', {
+        name: 'Unavailable project',
+      });
+      expect(item).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    it('truncates the current page from its start and then hides the trail', () => {
+      const { rerender } = renderTrail(180);
+      expect(shownLinks()).toEqual([]);
+      const label = screen
+        .getByText('repro-experiments-tag-67253c')
+        .closest('[dir="ltr"]')?.parentElement;
+      expect(label).toHaveClass('[direction:rtl]');
+
+      labelWidths.set('__nav__', 40);
+      resizeLabels();
+      rerender(
+        <Breadcrumb collapse>
+          <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
+          <BreadcrumbLink href="/projects/support">
+            Support Agent
+          </BreadcrumbLink>
+          <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
+        </Breadcrumb>
+      );
+      expect(screen.getByRole('list', { hidden: true })).toHaveClass(
+        'invisible'
+      );
+    });
+
+    it('stops truncating when the current page gets narrow enough to fit', () => {
+      renderTrail(180);
+      const frame = () =>
+        screen
+          .getByText('repro-experiments-tag-67253c')
+          .closest('[data-breadcrumb-page]');
+      expect(frame()).toHaveClass('shrink');
+
+      // A font or style change narrows the label without renaming it.
+      itemWidths['repro-experiments-tag-67253c'] = 100;
+      act(() => resizeLabels());
+      expect(frame()).not.toHaveClass('shrink');
+      itemWidths['repro-experiments-tag-67253c'] = 200;
+    });
+
+    it('folds content a component renders beside its link along with the link', () => {
+      itemWidths.Tools = 60;
+      // The Tools frame with its separator, then a 40px badge.
+      itemWidths.ToolsBeta = 118;
+      const ToolsPage = () => (
+        <>
+          <BreadcrumbLink href="/tools">Tools</BreadcrumbLink>
+          <span>Beta</span>
+        </>
+      );
+      const trail = (
+        <Breadcrumb collapse labels={{ hiddenPages: 'Earlier pages' }}>
+          <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
+          <ToolsPage />
+          <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
+        </Breadcrumb>
+      );
+      const badgeHidden = () =>
+        screen.getByText('Beta').closest('li')?.classList.contains('invisible');
+
+      labelWidths.set('__nav__', 380);
+      const { unmount } = render(trail, { wrapper: Providers });
+      expect(shownLinks()).toEqual(['Tools']);
+      expect(badgeHidden()).toBe(false);
+      unmount();
+
+      // Tools alone would fit in 340px, but not with its badge.
+      labelWidths.set('__nav__', 340);
+      render(trail, { wrapper: Providers });
+      expect(shownLinks()).toEqual([]);
+      expect(badgeHidden()).toBe(true);
+    });
+
+    it('truncates a current-page link from its start', () => {
+      labelWidths.set('__nav__', 180);
+      render(
+        <Breadcrumb collapse>
+          <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
+          <BreadcrumbLink href="/projects/support">
+            Support Agent
+          </BreadcrumbLink>
+          <BreadcrumbLink href="/projects/support/repro" aria-current="page">
+            repro-experiments-tag-67253c
+          </BreadcrumbLink>
+        </Breadcrumb>,
+        { wrapper: Providers }
+      );
+      const link = screen.getByRole('link', {
+        name: 'repro-experiments-tag-67253c',
+      });
+      expect(link).toHaveAttribute('aria-current', 'page');
+      expect(shownLinks()).toEqual(['repro-experiments-tag-67253c']);
+      expect(
+        within(link).getByText('repro-experiments-tag-67253c').parentElement
+      ).toHaveClass('[direction:rtl]');
+    });
   });
 
   it('renders no navigation for empty items and no separator for a single page', () => {
