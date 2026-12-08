@@ -1,3 +1,13 @@
+## 1.9.9 (2026-12-08)
+
+### 🩹 Fixes
+
+- **CodeLite:** keep blank lines in plaintext as rows ([#179](https://github.com/langchain-ai/macaw-design-system/pull/179))
+
+### ❤️ Thank You
+
+- Sera
+
 ## 1.9.8 (2026-12-07)
 
 ### 🩹 Fixes
