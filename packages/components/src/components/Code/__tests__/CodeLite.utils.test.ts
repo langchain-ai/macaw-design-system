@@ -52,6 +52,15 @@ describe('convertFile', () => {
     expect(result.file.map((l) => l.n)).toEqual([1, 2, 3]);
     expect(result.file[1].line[0]).toEqual({ from: 3, to: 5, classes: '' });
   });
+
+  it('gives blank lines no tokens, like parseFile, so they keep a row', () => {
+    const result = convertFile('a\n\nb');
+    expect(result.file.map((l) => l.line)).toEqual([
+      [{ from: 0, to: 1, classes: '' }],
+      [],
+      [{ from: 3, to: 4, classes: '' }],
+    ]);
+  });
 });
 
 describe('getVisibleLines', () => {

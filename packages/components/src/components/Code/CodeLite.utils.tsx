@@ -236,7 +236,7 @@ export function convertFile(code: string | undefined): ParsedFile {
   let curr = 0;
   for (const line of code.split('\n')) {
     file.push({
-      line: [{ from: curr, to: curr + line.length, classes: '' }],
+      line: line ? [{ from: curr, to: curr + line.length, classes: '' }] : [],
       n: file.length + 1,
       fold: null,
     });
