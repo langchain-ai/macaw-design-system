@@ -25,7 +25,12 @@ describe('Breadcrumb', () => {
   beforeEach(() => {
     labelWidths.clear();
     resizeCallbacks.clear();
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(
+      function (this: HTMLElement) {
+        if (this.tagName === 'NAV') return labelWidths.get('__nav__') ?? 100;
+        return 100;
+      }
+    );
     vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(
       function (this: HTMLElement) {
         if (this.tagName === 'OL') return labelWidths.get('__trail__') ?? 100;
@@ -378,6 +383,93 @@ describe('Breadcrumb', () => {
     const user = userEvent.setup();
     await user.tab();
     expect(await screen.findByRole('tooltip')).toHaveTextContent(label);
+  });
+
+  describe('collapse', () => {
+    const itemWidths: Record<string, number> = {
+      Projects: 80,
+      'Support Agent': 120,
+      'repro-experiments-tag-67253c': 200,
+    };
+
+    beforeEach(() => {
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+        function (this: Element) {
+          let width = 0;
+          if (this.hasAttribute('data-breadcrumb-item'))
+            width = itemWidths[this.textContent ?? ''] ?? 0;
+          else if (this.hasAttribute('data-breadcrumb-separator')) width = 10;
+          else if (this.hasAttribute('data-breadcrumb-ellipsis')) width = 20;
+          return DOMRect.fromRect({ width, height: 16 });
+        }
+      );
+    });
+
+    const renderTrail = (navWidth: number) => {
+      labelWidths.set('__nav__', navWidth);
+      return render(
+        <Breadcrumb collapse labels={{ hiddenPages: 'Earlier pages' }}>
+          <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
+          <BreadcrumbLink href="/projects/support">
+            Support Agent
+          </BreadcrumbLink>
+          <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
+        </Breadcrumb>,
+        { wrapper: Providers }
+      );
+    };
+
+    // jsdom applies no stylesheet, so folded items are found by their invisible class.
+    const shownLinks = () =>
+      screen
+        .getAllByRole('link')
+        .filter((link) => !link.closest('li')?.classList.contains('invisible'))
+        .map((link) => link.textContent);
+    const menuShown = () =>
+      !screen
+        .getByRole('button', { name: 'Earlier pages' })
+        .closest('li')
+        ?.classList.contains('invisible');
+
+    it('shows every page and no menu when the trail fits', () => {
+      renderTrail(440);
+      expect(shownLinks()).toEqual(['Projects', 'Support Agent']);
+      expect(menuShown()).toBe(false);
+    });
+
+    it('folds earlier pages into a menu that links to them', async () => {
+      renderTrail(360);
+      expect(shownLinks()).toEqual(['Support Agent']);
+      expect(menuShown()).toBe(true);
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('button', { name: 'Earlier pages' }));
+      const item = await screen.findByRole('menuitem', { name: 'Projects' });
+      expect(item).toHaveAttribute('href', '/projects');
+    });
+
+    it('truncates the current page from its start and then hides the trail', () => {
+      const { rerender } = renderTrail(180);
+      expect(shownLinks()).toEqual([]);
+      const label = screen
+        .getByText('repro-experiments-tag-67253c')
+        .closest('[dir="ltr"]')?.parentElement;
+      expect(label).toHaveClass('[direction:rtl]');
+
+      labelWidths.set('__nav__', 40);
+      resizeLabels();
+      rerender(
+        <Breadcrumb collapse>
+          <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
+          <BreadcrumbLink href="/projects/support">
+            Support Agent
+          </BreadcrumbLink>
+          <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
+        </Breadcrumb>
+      );
+      expect(screen.getByRole('list', { hidden: true })).toHaveClass(
+        'invisible'
+      );
+    });
   });
 
   it('renders no navigation for empty items and no separator for a single page', () => {

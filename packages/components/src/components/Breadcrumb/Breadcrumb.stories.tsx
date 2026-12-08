@@ -24,6 +24,9 @@ const meta: Meta<typeof Breadcrumb> = {
     'router link',
     'truncation',
     'single line',
+    'collapse',
+    'overflow menu',
+    'ellipsis',
   ],
   parameters: {
     layout: 'padded',
@@ -344,4 +347,89 @@ export const KeyboardFocus: Story = {
     await userEvent.tab();
     await expect(canvas.getByRole('link', { name: 'Projects' })).toHaveFocus();
   },
+};
+
+const collapseTrail = (label: string) => (
+  <Breadcrumb collapse aria-label={label}>
+    <BreadcrumbLink href="#datasets">Datasets & Experiments</BreadcrumbLink>
+    <BreadcrumbLink href="#dataset">openfee-planted-bugs</BreadcrumbLink>
+    <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
+  </Breadcrumb>
+);
+
+/** Fits one line by folding earlier pages into "…", then truncating the current page from its start, then hiding. */
+export const Collapse: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const trail = (label: string) =>
+      canvas.getByRole('navigation', { name: label, hidden: true });
+    const visibleLinks = (label: string) =>
+      within(trail(label))
+        .queryAllByRole('link')
+        .map((link) => link.textContent);
+    const menuButton = (label: string) =>
+      within(trail(label)).queryByRole('button', { name: 'Hidden pages' });
+
+    await waitFor(() =>
+      expect(visibleLinks('Wide trail')).toEqual([
+        'Datasets & Experiments',
+        'openfee-planted-bugs',
+      ])
+    );
+    await expect(menuButton('Wide trail')).toBeNull();
+
+    await waitFor(() =>
+      expect(visibleLinks('Folding trail')).toEqual(['openfee-planted-bugs'])
+    );
+    await waitFor(() => expect(menuButton('Folding trail')).toBeVisible());
+
+    await waitFor(() => expect(visibleLinks('Truncating trail')).toEqual([]));
+    const current = within(trail('Truncating trail')).getByText(
+      'repro-experiments-tag-67253c'
+    );
+    const label = current.closest('[dir="ltr"]')?.parentElement;
+    await expect(label?.scrollWidth).toBeGreaterThan(label?.clientWidth ?? 0);
+    await expect(getComputedStyle(label ?? current).direction).toBe('rtl');
+
+    await waitFor(() =>
+      expect(
+        getComputedStyle(
+          within(trail('Hidden trail')).getByRole('list', {
+            hidden: true,
+          })
+        ).visibility
+      ).toBe('hidden')
+    );
+
+    for (const name of [
+      'Wide trail',
+      'Folding trail',
+      'Truncating trail',
+      'Hidden trail',
+    ]) {
+      const navigation = trail(name);
+      await expect(navigation.scrollWidth).toBeLessThanOrEqual(
+        navigation.clientWidth
+      );
+    }
+
+    await userEvent.click(menuButton('Folding trail')!);
+    const menu = await within(document.body).findByRole('menu');
+    await expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent)
+    ).toEqual(['Datasets & Experiments']);
+    await expect(
+      within(menu).getByRole('menuitem', { name: 'Datasets & Experiments' })
+    ).toHaveAttribute('href', '#datasets');
+    await userEvent.keyboard('{Escape}');
+  },
+  render: () => (
+    <div className="flex flex-col gap-space-4">
+      <div className="w-[36rem] max-w-full">{collapseTrail('Wide trail')}</div>
+      <div className="w-96 max-w-full">{collapseTrail('Folding trail')}</div>
+      <div className="w-48">{collapseTrail('Truncating trail')}</div>
+      <div className="w-12">{collapseTrail('Hidden trail')}</div>
+    </div>
+  ),
 };
