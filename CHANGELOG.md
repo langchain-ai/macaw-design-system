@@ -1,3 +1,15 @@
+## 1.9.10 (2026-12-08)
+
+### 🚀 Features
+
+- **icons:** add fill and regular wrappers still kept by consumers ([#180](https://github.com/langchain-ai/macaw-design-system/pull/180))
+
+### ❤️ Thank You
+
+- Nick
+- Nick Kim @nick-kim-langchain
+- Robin @open-swe
+
 ## 1.9.9 (2026-12-08)
 
 ### 🩹 Fixes
