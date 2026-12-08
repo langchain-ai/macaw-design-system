@@ -1,15 +1,21 @@
 import { AlarmIcon } from '@phosphor-icons/react/dist/ssr/Alarm';
 import { ArticleIcon } from '@phosphor-icons/react/dist/ssr/Article';
+import { BuildingIcon } from '@phosphor-icons/react/dist/ssr/Building';
 import { ChartBarIcon } from '@phosphor-icons/react/dist/ssr/ChartBar';
 import { ChartLineUpIcon } from '@phosphor-icons/react/dist/ssr/ChartLineUp';
 import { ChatsIcon } from '@phosphor-icons/react/dist/ssr/Chats';
 import { CheckCircleIcon } from '@phosphor-icons/react/dist/ssr/CheckCircle';
+import { CreditCardIcon } from '@phosphor-icons/react/dist/ssr/CreditCard';
 import { DatabaseIcon } from '@phosphor-icons/react/dist/ssr/Database';
 import { EnvelopeIcon } from '@phosphor-icons/react/dist/ssr/Envelope';
 import { FileCodeIcon } from '@phosphor-icons/react/dist/ssr/FileCode';
+import { FlaskIcon } from '@phosphor-icons/react/dist/ssr/Flask';
 import { GridFourIcon } from '@phosphor-icons/react/dist/ssr/GridFour';
+import { HardDrivesIcon } from '@phosphor-icons/react/dist/ssr/HardDrives';
 import { HourglassIcon } from '@phosphor-icons/react/dist/ssr/Hourglass';
+import { HouseSimpleIcon } from '@phosphor-icons/react/dist/ssr/HouseSimple';
 import { KeyIcon } from '@phosphor-icons/react/dist/ssr/Key';
+import { LightbulbIcon } from '@phosphor-icons/react/dist/ssr/Lightbulb';
 import { LinkBreakIcon } from '@phosphor-icons/react/dist/ssr/LinkBreak';
 import { LockIcon } from '@phosphor-icons/react/dist/ssr/Lock';
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/ssr/MagnifyingGlass';
@@ -18,11 +24,15 @@ import { PencilLineIcon } from '@phosphor-icons/react/dist/ssr/PencilLine';
 import { PencilSimpleLineIcon } from '@phosphor-icons/react/dist/ssr/PencilSimpleLine';
 import { PlayIcon } from '@phosphor-icons/react/dist/ssr/Play';
 import { PlayCircleIcon } from '@phosphor-icons/react/dist/ssr/PlayCircle';
+import { PresentationChartIcon } from '@phosphor-icons/react/dist/ssr/PresentationChart';
+import { PuzzlePieceIcon } from '@phosphor-icons/react/dist/ssr/PuzzlePiece';
+import { ScalesIcon } from '@phosphor-icons/react/dist/ssr/Scales';
 import { ShieldStarIcon } from '@phosphor-icons/react/dist/ssr/ShieldStar';
 import { SidebarSimpleIcon } from '@phosphor-icons/react/dist/ssr/SidebarSimple';
 import { SparkleIcon } from '@phosphor-icons/react/dist/ssr/Sparkle';
 import { SquaresFourIcon } from '@phosphor-icons/react/dist/ssr/SquaresFour';
 import { StarIcon } from '@phosphor-icons/react/dist/ssr/Star';
+import { TreeViewIcon } from '@phosphor-icons/react/dist/ssr/TreeView';
 import { UserIcon } from '@phosphor-icons/react/dist/ssr/User';
 import { WarningIcon } from '@phosphor-icons/react/dist/ssr/Warning';
 import { WarningOctagonIcon } from '@phosphor-icons/react/dist/ssr/WarningOctagon';
@@ -270,6 +280,57 @@ export const SidebarSimpleRightRegularIcon =
     'SidebarSimpleRightRegularIcon'
   );
 
+export const BuildingFillIcon = /* @__PURE__ */ createWeightedIcon(
+  BuildingIcon,
+  'fill',
+  'BuildingFillIcon'
+);
+export const CreditCardFillIcon = /* @__PURE__ */ createWeightedIcon(
+  CreditCardIcon,
+  'fill',
+  'CreditCardFillIcon'
+);
+export const FlaskFillIcon = /* @__PURE__ */ createWeightedIcon(
+  FlaskIcon,
+  'fill',
+  'FlaskFillIcon'
+);
+export const HardDrivesFillIcon = /* @__PURE__ */ createWeightedIcon(
+  HardDrivesIcon,
+  'fill',
+  'HardDrivesFillIcon'
+);
+export const HouseSimpleFillIcon = /* @__PURE__ */ createWeightedIcon(
+  HouseSimpleIcon,
+  'fill',
+  'HouseSimpleFillIcon'
+);
+export const LightbulbFillIcon = /* @__PURE__ */ createWeightedIcon(
+  LightbulbIcon,
+  'fill',
+  'LightbulbFillIcon'
+);
+export const PresentationChartFillIcon = /* @__PURE__ */ createWeightedIcon(
+  PresentationChartIcon,
+  'fill',
+  'PresentationChartFillIcon'
+);
+export const PuzzlePieceFillIcon = /* @__PURE__ */ createWeightedIcon(
+  PuzzlePieceIcon,
+  'fill',
+  'PuzzlePieceFillIcon'
+);
+export const ScalesFillIcon = /* @__PURE__ */ createWeightedIcon(
+  ScalesIcon,
+  'fill',
+  'ScalesFillIcon'
+);
+export const TreeViewFillIcon = /* @__PURE__ */ createWeightedIcon(
+  TreeViewIcon,
+  'fill',
+  'TreeViewFillIcon'
+);
+
 export {
   CaretRightRegularIcon,
   BinaryRegularIcon,
@@ -315,6 +376,31 @@ export {
   TagRegularIcon,
   ToggleLeftRegularIcon,
   WrenchRegularIcon,
+  ArrowClockwiseRegularIcon,
+  ArrowCounterClockwiseRegularIcon,
+  ArrowsCounterClockwiseRegularIcon,
+  ArrowsDownUpRegularIcon,
+  ArrowsOutRegularIcon,
+  CalendarBlankRegularIcon,
+  CalendarPlusRegularIcon,
+  ChartBarRegularIcon,
+  CheckCircleRegularIcon,
+  CurrencyDollarRegularIcon,
+  DotsNineRegularIcon,
+  DownloadSimpleRegularIcon,
+  EyeRegularIcon,
+  FileTextRegularIcon,
+  ListRegularIcon,
+  LockOpenRegularIcon,
+  LockRegularIcon,
+  NotePencilRegularIcon,
+  PenNibRegularIcon,
+  QuestionRegularIcon,
+  RowsRegularIcon,
+  SealCheckRegularIcon,
+  TrashRegularIcon,
+  UserCheckRegularIcon,
+  UsersRegularIcon,
 } from './LongTailPhosphorIcons';
 
 /** @deprecated Prefer MagnifyingGlassRegularIcon for new UI. */
