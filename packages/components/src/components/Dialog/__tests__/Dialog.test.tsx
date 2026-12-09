@@ -3,8 +3,14 @@ import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { Dialog, DialogContent, ModalProvider } from '..';
-import { render, screen, within } from '../../../test-utils';
+import { render, screen, waitFor, within } from '../../../test-utils';
 import { Button } from '../../Button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../../DropdownMenu';
 import { Input } from '../../Input';
 import { Pane } from '../../Pane';
 
@@ -103,4 +109,84 @@ it('stacks a pane confirmation above its content without ModalProvider', async (
   );
   await user.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(screen.getByRole('dialog', { name: 'Profile' })).toBeVisible();
+});
+
+function ButtonOpenedDialog({
+  onCloseAutoFocus,
+}: {
+  onCloseAutoFocus?: (event: Event) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open settings</Button>
+      <Button>Elsewhere</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent title="Settings" onCloseAutoFocus={onCloseAutoFocus}>
+          Settings body
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+describe('Dialog focus return', () => {
+  it('returns focus to the button that opened it', async () => {
+    const { user } = render(<ButtonOpenedDialog />);
+    await user.click(screen.getByRole('button', { name: 'Open settings' }));
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Open settings' })
+      ).toHaveFocus()
+    );
+  });
+
+  it('lets onCloseAutoFocus choose another target', async () => {
+    const { user } = render(
+      <ButtonOpenedDialog
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          screen.getByRole('button', { name: 'Elsewhere' }).focus();
+        }}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: 'Open settings' }));
+    await user.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Elsewhere' })).toHaveFocus()
+    );
+  });
+
+  it('returns focus to the menu trigger when opened from a menu item', async () => {
+    function MenuOpenedDialog() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button>Actions</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onSelect={() => setOpen(true)}>
+                Rename
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent title="Rename">Rename body</DialogContent>
+          </Dialog>
+        </>
+      );
+    }
+
+    const { user } = render(<MenuOpenedDialog />);
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Rename' }));
+    await screen.findByRole('dialog', { name: 'Rename' });
+    await user.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Actions' })).toHaveFocus()
+    );
+  });
 });

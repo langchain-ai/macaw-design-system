@@ -15,6 +15,7 @@ import {
   useCurrentModalLayer,
   useModalLayer,
 } from '../../utils/ModalLayerContext';
+import { useReturnFocus } from '../../utils/returnFocus';
 import { useZIndex } from '../../utils/useZIndex';
 import { ScrollParentProvider } from '../../utils/VirtuosoCustomScrollParentContext';
 import {
@@ -77,6 +78,7 @@ function PlainPane({
   const layer = useCurrentModalLayer();
   const scrollParentRef = useScrollParent();
   const [contentNode, setContentNode] = useState<HTMLDivElement | null>(null);
+  const returnFocus = useReturnFocus(open);
 
   return (
     <>
@@ -127,6 +129,7 @@ function PlainPane({
                 target.focus();
               }
             }}
+            onCloseAutoFocus={returnFocus}
             onEscapeKeyDown={(e) => {
               onEscapeKeyDown?.(e);
               if (e.defaultPrevented) return;
