@@ -1,3 +1,15 @@
+## 1.10.2 (2026-12-09)
+
+### 🩹 Fixes
+
+- **deps:** remove vulnerable glob from Storybook ([#194](https://github.com/langchain-ai/macaw-design-system/pull/194))
+
+### ❤️ Thank You
+
+- castrog @castrog
+- Gabe Castro @castrog
+- Robin @open-swe
+
 ## 1.10.1 (2026-12-09)
 
 ### 🩹 Fixes

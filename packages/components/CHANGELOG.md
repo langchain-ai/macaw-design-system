@@ -1,3 +1,7 @@
+## 1.10.2 (2026-12-09)
+
+This was a version bump only for @langchain/macaw-components to align it with other projects, there were no code changes.
+
 ## 1.10.1 (2026-12-09)
 
 ### 🩹 Fixes
