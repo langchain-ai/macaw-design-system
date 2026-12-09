@@ -37,7 +37,7 @@ importers:
         version: 24.0.7(@babel/traverse@7.29.8(supports-color@7.2.0))(eslint@10.15.0(jiti@2.4.2)(supports-color@7.2.0))(nx@24.1.0(typescript@5.9.3))(oxlint@1.81.0)(supports-color@7.2.0)(typescript@5.9.3)
       '@nx/storybook':
         specifier: 24.0.7
-        version: 24.0.7(92e09669345e7857998d7735d87f0a31)
+        version: 24.0.7(4abe9aa4e86517f3cfe32f40bd076352)
       '@nx/vite':
         specifier: 24.0.7
         version: 24.0.7(@babel/traverse@7.29.8(supports-color@7.2.0))(@nx/eslint@24.0.7(@babel/traverse@7.29.8(supports-color@7.2.0))(@zkochan/js-yaml@0.0.7)(eslint@10.15.0(jiti@2.4.2)(supports-color@7.2.0))(nx@24.1.0(typescript@5.9.3))(supports-color@7.2.0))(nx@24.1.0(typescript@5.9.3))(supports-color@7.2.0)(typescript@5.9.3)(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))(vitest@4.1.12)
@@ -49,19 +49,19 @@ importers:
         version: 24.0.7(@babel/traverse@7.29.8(supports-color@7.2.0))(@nx/eslint@24.0.7(@babel/traverse@7.29.8(supports-color@7.2.0))(@zkochan/js-yaml@0.0.7)(eslint@10.15.0(jiti@2.4.2)(supports-color@7.2.0))(nx@24.1.0(typescript@5.9.3))(supports-color@7.2.0))(@nx/vite@24.0.7(@babel/traverse@7.29.8(supports-color@7.2.0))(@nx/eslint@24.0.7(@babel/traverse@7.29.8(supports-color@7.2.0))(@zkochan/js-yaml@0.0.7)(eslint@10.15.0(jiti@2.4.2)(supports-color@7.2.0))(nx@24.1.0(typescript@5.9.3))(supports-color@7.2.0))(nx@24.1.0(typescript@5.9.3))(supports-color@7.2.0)(typescript@5.9.3)(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))(vitest@4.1.12))(debug@4.4.3(supports-color@7.2.0))(nx@24.1.0(typescript@5.9.3))(supports-color@7.2.0)(typescript@5.9.3)
       '@storybook/addon-a11y':
         specifier: 10.6.2
-        version: 10.6.2(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))
+        version: 10.6.2(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))
       '@storybook/addon-docs':
         specifier: ^10.2.8
-        version: 10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(esbuild@0.28.2)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))
+        version: 10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(esbuild@0.28.2)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))
       '@storybook/addon-links':
         specifier: ^10.2.8
-        version: 10.5.10(@types/react@19.2.18)(react@19.2.8)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))
+        version: 10.5.10(@types/react@19.2.18)(react@19.2.8)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))
       '@storybook/addon-vitest':
         specifier: 10.6.2
-        version: 10.6.2(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))(vitest@4.1.12))(@vitest/runner@4.1.12)(react@19.2.8)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))(vitest@4.1.12)
+        version: 10.6.2(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))(vitest@4.1.12))(@vitest/runner@4.1.12)(react@19.2.8)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))(vitest@4.1.12)
       '@storybook/react-vite':
         specifier: ^10.2.8
-        version: 10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))(supports-color@7.2.0)(typescript@5.9.3)(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))
+        version: 10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))(supports-color@7.2.0)(typescript@5.9.3)(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))
       '@tailwindcss/cli':
         specifier: 4.3.3
         version: 4.3.3
@@ -132,8 +132,8 @@ importers:
         specifier: ^7.18.5
         version: 7.18.5(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       storybook:
-        specifier: ^10.6.2
-        version: 10.6.2(@types/react@19.2.18)(react@19.2.8)
+        specifier: ^10.6.10
+        version: 10.6.10(@types/react@19.2.18)(react@19.2.8)
       tailwindcss:
         specifier: 4.3.5
         version: 4.3.5
@@ -5824,8 +5824,8 @@ packages:
   std-env@4.2.0:
     resolution: {integrity: sha512-oCUKSupKTHX53EyjDtuZQ64pjLJ6yYCtpmEw0goYxtjG9KpbRe8KAsl2tBUGU9DyMcJ0RwJ8GqJAFzMXcXW1Rw==}
 
-  storybook@10.6.2:
-    resolution: {integrity: sha512-qHDINMiapxFUxYb+xC3j8u7Y+85X3u+/PlytE/wmnyg+bU0agCW3jUmWP4vIh2MioO2jTK/2B3Lcw6IpRFzQBA==}
+  storybook@10.6.10:
+    resolution: {integrity: sha512-WYwBuVXbSwCc4sGlF9UBQK5PUjhhMj6Ifp0LtgKpPwvVE5R/G/F0Z0KvnuH5pxKaeds52NeW6TuO2Qu4RYIdpQ==}
     hasBin: true
     peerDependencies:
       '@types/react': ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -7833,14 +7833,14 @@ snapshots:
       - typescript
       - verdaccio
 
-  '@nx/storybook@24.0.7(92e09669345e7857998d7735d87f0a31)':
+  '@nx/storybook@24.0.7(4abe9aa4e86517f3cfe32f40bd076352)':
     dependencies:
       '@nx/devkit': 24.0.7(nx@24.1.0(typescript@5.9.3))
       '@nx/eslint': 24.0.7(@babel/traverse@7.29.8(supports-color@7.2.0))(@zkochan/js-yaml@0.0.7)(eslint@10.15.0(jiti@2.4.2)(supports-color@7.2.0))(nx@24.1.0(typescript@5.9.3))(supports-color@7.2.0)
       '@nx/js': 24.0.7(@babel/traverse@7.29.8(supports-color@7.2.0))(nx@24.1.0(typescript@5.9.3))(supports-color@7.2.0)(typescript@5.9.3)
       '@phenomnomnominal/tsquery': 6.2.0(typescript@5.9.3)
       semver: 7.8.5
-      storybook: 10.6.2(@types/react@19.2.18)(react@19.2.8)
+      storybook: 10.6.10(@types/react@19.2.18)(react@19.2.8)
       tslib: 2.8.1
     optionalDependencies:
       '@nx/web': 24.0.7(@babel/traverse@7.29.8(supports-color@7.2.0))(@nx/eslint@24.0.7(@babel/traverse@7.29.8(supports-color@7.2.0))(@zkochan/js-yaml@0.0.7)(eslint@10.15.0(jiti@2.4.2)(supports-color@7.2.0))(nx@24.1.0(typescript@5.9.3))(supports-color@7.2.0))(@nx/vite@24.0.7(@babel/traverse@7.29.8(supports-color@7.2.0))(@nx/eslint@24.0.7(@babel/traverse@7.29.8(supports-color@7.2.0))(@zkochan/js-yaml@0.0.7)(eslint@10.15.0(jiti@2.4.2)(supports-color@7.2.0))(nx@24.1.0(typescript@5.9.3))(supports-color@7.2.0))(nx@24.1.0(typescript@5.9.3))(supports-color@7.2.0)(typescript@5.9.3)(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))(vitest@4.1.12))(debug@4.4.3(supports-color@7.2.0))(nx@24.1.0(typescript@5.9.3))(supports-color@7.2.0)(typescript@5.9.3)
@@ -8982,21 +8982,21 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@storybook/addon-a11y@10.6.2(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))':
+  '@storybook/addon-a11y@10.6.2(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))':
     dependencies:
       '@storybook/global': 5.0.0
       axe-core: 4.14.0
-      storybook: 10.6.2(@types/react@19.2.18)(react@19.2.8)
+      storybook: 10.6.10(@types/react@19.2.18)(react@19.2.8)
 
-  '@storybook/addon-docs@10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(esbuild@0.28.2)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))':
+  '@storybook/addon-docs@10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(esbuild@0.28.2)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))':
     dependencies:
       '@mdx-js/react': 3.1.1(@types/react@19.2.18)(react@19.2.8)
-      '@storybook/csf-plugin': 10.5.10(esbuild@0.28.2)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))
+      '@storybook/csf-plugin': 10.5.10(esbuild@0.28.2)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))
       '@storybook/icons': 2.1.0(react@19.2.8)
-      '@storybook/react-dom-shim': 10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))
+      '@storybook/react-dom-shim': 10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-      storybook: 10.6.2(@types/react@19.2.18)(react@19.2.8)
+      storybook: 10.6.10(@types/react@19.2.18)(react@19.2.8)
       ts-dedent: 2.3.0
     optionalDependencies:
       '@types/react': 19.2.18
@@ -9007,19 +9007,19 @@ snapshots:
       - vite
       - webpack
 
-  '@storybook/addon-links@10.5.10(@types/react@19.2.18)(react@19.2.8)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))':
+  '@storybook/addon-links@10.5.10(@types/react@19.2.18)(react@19.2.8)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))':
     dependencies:
       '@storybook/global': 5.0.0
-      storybook: 10.6.2(@types/react@19.2.18)(react@19.2.8)
+      storybook: 10.6.10(@types/react@19.2.18)(react@19.2.8)
     optionalDependencies:
       '@types/react': 19.2.18
       react: 19.2.8
 
-  '@storybook/addon-vitest@10.6.2(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))(vitest@4.1.12))(@vitest/runner@4.1.12)(react@19.2.8)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))(vitest@4.1.12)':
+  '@storybook/addon-vitest@10.6.2(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))(vitest@4.1.12))(@vitest/runner@4.1.12)(react@19.2.8)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))(vitest@4.1.12)':
     dependencies:
       '@storybook/global': 5.0.0
       '@storybook/icons': 2.1.0(react@19.2.8)
-      storybook: 10.6.2(@types/react@19.2.18)(react@19.2.8)
+      storybook: 10.6.10(@types/react@19.2.18)(react@19.2.8)
     optionalDependencies:
       '@vitest/browser': 4.1.12(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))(vitest@4.1.12)
       '@vitest/browser-playwright': 4.1.12(playwright@1.64.1)(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))(vitest@4.1.12)
@@ -9028,10 +9028,10 @@ snapshots:
     transitivePeerDependencies:
       - react
 
-  '@storybook/builder-vite@10.5.10(esbuild@0.28.2)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))':
+  '@storybook/builder-vite@10.5.10(esbuild@0.28.2)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))':
     dependencies:
-      '@storybook/csf-plugin': 10.5.10(esbuild@0.28.2)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))
-      storybook: 10.6.2(@types/react@19.2.18)(react@19.2.8)
+      '@storybook/csf-plugin': 10.5.10(esbuild@0.28.2)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))
+      storybook: 10.6.10(@types/react@19.2.18)(react@19.2.8)
       ts-dedent: 2.3.0
       vite: 8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0)
     transitivePeerDependencies:
@@ -9039,9 +9039,9 @@ snapshots:
       - rollup
       - webpack
 
-  '@storybook/csf-plugin@10.5.10(esbuild@0.28.2)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))':
+  '@storybook/csf-plugin@10.5.10(esbuild@0.28.2)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))':
     dependencies:
-      storybook: 10.6.2(@types/react@19.2.18)(react@19.2.8)
+      storybook: 10.6.10(@types/react@19.2.18)(react@19.2.8)
       unplugin: 2.3.11
     optionalDependencies:
       esbuild: 0.28.2
@@ -9053,28 +9053,28 @@ snapshots:
     dependencies:
       react: 19.2.8
 
-  '@storybook/react-dom-shim@10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))':
+  '@storybook/react-dom-shim@10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))':
     dependencies:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-      storybook: 10.6.2(@types/react@19.2.18)(react@19.2.8)
+      storybook: 10.6.10(@types/react@19.2.18)(react@19.2.8)
     optionalDependencies:
       '@types/react': 19.2.18
       '@types/react-dom': 19.2.4(@types/react@19.2.18)
 
-  '@storybook/react-vite@10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))(supports-color@7.2.0)(typescript@5.9.3)(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))':
+  '@storybook/react-vite@10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))(supports-color@7.2.0)(typescript@5.9.3)(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))':
     dependencies:
       '@joshwooding/vite-plugin-react-docgen-typescript': 0.7.0(typescript@5.9.3)(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))
       '@rollup/pluginutils': 5.4.0
-      '@storybook/builder-vite': 10.5.10(esbuild@0.28.2)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))
-      '@storybook/react': 10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))(supports-color@7.2.0)(typescript@5.9.3)
+      '@storybook/builder-vite': 10.5.10(esbuild@0.28.2)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))(vite@8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0))
+      '@storybook/react': 10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))(supports-color@7.2.0)(typescript@5.9.3)
       empathic: 2.0.1
       magic-string: 0.30.21
       react: 19.2.8
       react-docgen: 8.0.3(supports-color@7.2.0)
       react-dom: 19.2.8(react@19.2.8)
       resolve: 1.22.12
-      storybook: 10.6.2(@types/react@19.2.18)(react@19.2.8)
+      storybook: 10.6.10(@types/react@19.2.18)(react@19.2.8)
       tsconfig-paths: 4.2.0
       vite: 8.2.4(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.4.2)(yaml@2.9.0)
     optionalDependencies:
@@ -9087,15 +9087,15 @@ snapshots:
       - supports-color
       - webpack
 
-  '@storybook/react@10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))(supports-color@7.2.0)(typescript@5.9.3)':
+  '@storybook/react@10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))(supports-color@7.2.0)(typescript@5.9.3)':
     dependencies:
       '@storybook/global': 5.0.0
-      '@storybook/react-dom-shim': 10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(storybook@10.6.2(@types/react@19.2.18)(react@19.2.8))
+      '@storybook/react-dom-shim': 10.5.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(storybook@10.6.10(@types/react@19.2.18)(react@19.2.8))
       react: 19.2.8
       react-docgen: 8.0.3(supports-color@7.2.0)
       react-docgen-typescript: 2.4.0(typescript@5.9.3)
       react-dom: 19.2.8(react@19.2.8)
-      storybook: 10.6.2(@types/react@19.2.18)(react@19.2.8)
+      storybook: 10.6.10(@types/react@19.2.18)(react@19.2.8)
     optionalDependencies:
       '@types/react': 19.2.18
       '@types/react-dom': 19.2.4(@types/react@19.2.18)
@@ -12502,7 +12502,7 @@ snapshots:
 
   std-env@4.2.0: {}
 
-  storybook@10.6.2(@types/react@19.2.18)(react@19.2.8):
+  storybook@10.6.10(@types/react@19.2.18)(react@19.2.8):
     dependencies:
       '@storybook/global': 5.0.0
       '@storybook/icons': 2.1.0(react@19.2.8)
