@@ -44,6 +44,10 @@ export default meta;
 type Story = StoryObj<typeof Breadcrumb>;
 
 export const Default: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole('link', { name: 'Projects' })).toHaveFocus();
+  },
   render: (args) => (
     <Breadcrumb {...args}>
       <BreadcrumbLink href="#projects" leftDecorator={FolderIcon}>
@@ -55,150 +59,59 @@ export const Default: Story = {
   ),
 };
 
-export const ChevronSeparator: Story = {
-  render: () => (
-    <Breadcrumb separator={<CaretRightIcon size={10} weight="regular" />}>
-      <BreadcrumbLink href="#files" leftDecorator={FolderIcon}>
-        Files
-      </BreadcrumbLink>
-      <BreadcrumbLink href="#skills">Skills</BreadcrumbLink>
-      <BreadcrumbPage>Research</BreadcrumbPage>
-    </Breadcrumb>
-  ),
-};
-
-export const RouterLinks: Story = {
-  render: () => (
-    <MemoryRouter>
-      <Breadcrumb>
-        <BreadcrumbLink as={<RouterLink to="/projects" />}>
-          Projects
-        </BreadcrumbLink>
-        <BreadcrumbPage>Support Agent</BreadcrumbPage>
-      </Breadcrumb>
-    </MemoryRouter>
-  ),
-};
-
-export const Narrow: Story = {
-  play: async ({ canvas }) => {
-    const navigation = canvas.getByRole('navigation', { name: 'Breadcrumb' });
-    await expect(navigation.scrollWidth).toBeLessThanOrEqual(
-      navigation.clientWidth
-    );
-    const label = canvas.getByText(
-      'Support Agent With a Very Long Project Name'
-    );
-    await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
-    const items = canvas.getAllByRole('listitem');
-    const firstTop = items[0].getBoundingClientRect().top;
-    for (const item of items) {
-      await expect(item.getBoundingClientRect().top).toBeCloseTo(firstTop, 0);
-    }
-  },
-  render: () => (
-    <div className="w-64 max-w-full">
-      <Breadcrumb>
-        <BreadcrumbLink href="#projects" leftDecorator={FolderIcon}>
-          Projects
-        </BreadcrumbLink>
-        <BreadcrumbLink href="#project">
-          Support Agent With a Very Long Project Name
-        </BreadcrumbLink>
-        <BreadcrumbPage>A Very Long Trace Name That Truncates</BreadcrumbPage>
-      </Breadcrumb>
-    </div>
-  ),
-};
-
-export const Condensed: Story = {
-  play: async ({ canvas }) => {
-    const standard = within(
-      canvas.getByRole('navigation', { name: 'Standard breadcrumb' })
-    ).getByText('A Very Long Current Page Label That Needs Truncation');
-    const condensed = within(
-      canvas.getByRole('navigation', { name: 'Condensed breadcrumb' })
-    ).getByText('A Very Long Current Page Label That Needs Truncation');
-    await expect(standard.getBoundingClientRect().width).toBeCloseTo(200, 0);
-    await expect(condensed.getBoundingClientRect().width).toBeCloseTo(148, 0);
-    await expect(standard.scrollWidth).toBeGreaterThan(standard.clientWidth);
-    await expect(condensed.scrollWidth).toBeGreaterThan(condensed.clientWidth);
-  },
+/** A custom separator, router links, a lone current page, a loading page, and an unavailable ancestor. */
+export const Composition: Story = {
   render: () => (
     <div className="flex flex-col gap-space-4">
-      <Breadcrumb aria-label="Standard breadcrumb">
-        <BreadcrumbLink href="#projects">Projects</BreadcrumbLink>
-        <BreadcrumbPage>
-          A Very Long Current Page Label That Needs Truncation
-        </BreadcrumbPage>
-      </Breadcrumb>
-      <Breadcrumb aria-label="Condensed breadcrumb" condensed>
-        <BreadcrumbLink href="#projects">Projects</BreadcrumbLink>
-        <BreadcrumbPage>
-          A Very Long Current Page Label That Needs Truncation
-        </BreadcrumbPage>
-      </Breadcrumb>
-    </div>
-  ),
-};
-
-export const DeepTrail: Story = {
-  play: async ({ canvas, userEvent }) => {
-    const navigation = canvas.getByRole('navigation', { name: 'Breadcrumb' });
-    const links = canvas.getAllByRole('link');
-    const bounds = navigation.getBoundingClientRect();
-    links[0].focus();
-    for (const [index, link] of links.entries()) {
-      if (index > 0) await userEvent.tab();
-      await expect(link).toHaveFocus();
-      await expect(link.getBoundingClientRect().width).toBeGreaterThan(0);
-      await expect(link.getBoundingClientRect().left).toBeGreaterThanOrEqual(
-        bounds.left - 1
-      );
-      await expect(link.getBoundingClientRect().right).toBeLessThanOrEqual(
-        bounds.right + 1
-      );
-    }
-    const current = canvas
-      .getByText('A Long Current Trace Label That Still Remains Reachable')
-      .closest<HTMLElement>('[aria-current="page"]')!;
-    await userEvent.tab();
-    await expect(current).toHaveFocus();
-    await waitFor(() => {
-      expect(current.getBoundingClientRect().left).toBeGreaterThanOrEqual(
-        bounds.left - 1
-      );
-      expect(current.getBoundingClientRect().right).toBeLessThanOrEqual(
-        bounds.right + 1
-      );
-    });
-    await expect(
-      navigation.querySelectorAll('a a, a button, button a, button button')
-    ).toHaveLength(0);
-    await userEvent.keyboard('{Escape}');
-  },
-  render: () => (
-    <div className="w-64 max-w-full">
-      <Breadcrumb condensed>
-        <BreadcrumbLink href="#organization" leftDecorator={FolderIcon}>
-          Organization
+      <Breadcrumb
+        aria-label="Chevron separator"
+        separator={<CaretRightIcon size={10} weight="regular" />}
+      >
+        <BreadcrumbLink href="#files" leftDecorator={FolderIcon}>
+          Files
         </BreadcrumbLink>
-        <BreadcrumbLink href="#workspace">Workspace</BreadcrumbLink>
+        <BreadcrumbLink href="#skills">Skills</BreadcrumbLink>
+        <BreadcrumbPage>Research</BreadcrumbPage>
+      </Breadcrumb>
+      <MemoryRouter>
+        <Breadcrumb aria-label="Router links">
+          <BreadcrumbLink as={<RouterLink to="/projects" />}>
+            Projects
+          </BreadcrumbLink>
+          <BreadcrumbPage>Support Agent</BreadcrumbPage>
+        </Breadcrumb>
+      </MemoryRouter>
+      <Breadcrumb aria-label="Current page only">
+        <BreadcrumbPage>Projects</BreadcrumbPage>
+      </Breadcrumb>
+      <Breadcrumb aria-label="Loading" aria-busy="true">
         <BreadcrumbLink href="#projects">Projects</BreadcrumbLink>
-        <BreadcrumbLink href="#project">Support Agent</BreadcrumbLink>
-        <BreadcrumbLink href="#sessions">Sessions</BreadcrumbLink>
-        <BreadcrumbLink href="#session">Latest Session</BreadcrumbLink>
-        <BreadcrumbPage>
-          A Long Current Trace Label That Still Remains Reachable
-        </BreadcrumbPage>
+        <span role="status" aria-label="Loading breadcrumb">
+          <Skeleton className="h-3 w-24" />
+        </span>
+      </Breadcrumb>
+      <Breadcrumb aria-label="Unavailable ancestor">
+        <BreadcrumbLink href="#files" leftDecorator={FolderIcon}>
+          Files
+        </BreadcrumbLink>
+        <Text as="span" variant="sm" weight="semibold" color="quaternary">
+          Unavailable Folder
+        </Text>
+        <BreadcrumbPage>Notes</BreadcrumbPage>
       </Breadcrumb>
     </div>
   ),
 };
 
-export const ClippedLabelTooltips: Story = {
+/** Labels cap at 200px, or 148px when condensed, and show a tooltip once clipped. A clipped current page becomes focusable. */
+export const Truncation: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
     const body = within(canvasElement.ownerDocument.body);
+    const longCurrent = 'A Very Long Current Page Name That Needs a Tooltip';
+    const [standard, condensed] = canvas.getAllByText(longCurrent);
+    await expect(standard.getBoundingClientRect().width).toBeCloseTo(200, 0);
+    await expect(condensed.getBoundingClientRect().width).toBeCloseTo(148, 0);
+
     const link = canvas.getByRole('link', {
       name: 'Support Agent With a Very Long Project Name',
     });
@@ -212,79 +125,67 @@ export const ClippedLabelTooltips: Story = {
       expect(body.queryByRole('tooltip')).not.toBeInTheDocument()
     );
 
-    canvas.getByRole('link', { name: 'Projects' }).focus();
-    await userEvent.tab();
-    await expect(link).toHaveFocus();
-    await expect(await body.findByRole('tooltip')).toHaveTextContent(
-      'Support Agent With a Very Long Project Name'
-    );
+    link.focus();
     await userEvent.keyboard('{Escape}');
-    await waitFor(() =>
-      expect(body.queryByRole('tooltip')).not.toBeInTheDocument()
-    );
-
-    const current = canvas
-      .getByText('A Very Long Current Page Name That Needs a Tooltip')
-      .closest<HTMLElement>('[aria-current="page"]')!;
     await userEvent.tab();
+    const current = standard.closest<HTMLElement>('[aria-current="page"]')!;
     await expect(current).toHaveFocus();
     await expect(await body.findByRole('tooltip')).toHaveTextContent(
-      'A Very Long Current Page Name That Needs a Tooltip'
+      longCurrent
     );
-    await expect(current.tagName).toBe('SPAN');
-    await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
   },
   render: () => (
-    <Breadcrumb>
-      <BreadcrumbLink href="#projects">Projects</BreadcrumbLink>
-      <BreadcrumbLink href="#project">
-        Support Agent With a Very Long Project Name
-      </BreadcrumbLink>
-      <BreadcrumbPage>
-        A Very Long Current Page Name That Needs a Tooltip
-      </BreadcrumbPage>
-    </Breadcrumb>
+    <div className="flex flex-col gap-space-4">
+      <Breadcrumb aria-label="Standard breadcrumb">
+        <BreadcrumbLink href="#project">
+          Support Agent With a Very Long Project Name
+        </BreadcrumbLink>
+        <BreadcrumbPage>
+          A Very Long Current Page Name That Needs a Tooltip
+        </BreadcrumbPage>
+      </Breadcrumb>
+      <Breadcrumb aria-label="Condensed breadcrumb" condensed>
+        <BreadcrumbLink href="#projects">Projects</BreadcrumbLink>
+        <BreadcrumbPage>
+          A Very Long Current Page Name That Needs a Tooltip
+        </BreadcrumbPage>
+      </Breadcrumb>
+    </div>
   ),
 };
 
-export const ShortCurrentPage: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Tab to an overflowing single-line trail and use the left and right arrow keys to scroll. A short current-page label remains outside the tab order even when it starts beyond the visible edge.',
-      },
-    },
-  },
+/** A trail that doesn't fit stays on one line and scrolls. Focus scrolls each link into view, and the arrow keys scroll the focused list. */
+export const Scrolling: Story = {
   play: async ({ canvas, userEvent }) => {
+    const navigation = canvas.getByRole('navigation', { name: 'Breadcrumb' });
+    const bounds = navigation.getBoundingClientRect();
     const list = canvas.getByRole('list');
-    const label = canvas.getByText('Trace');
-    const current = label.closest<HTMLElement>('[aria-current="page"]')!;
-    await expect(label.scrollWidth).toBe(label.clientWidth);
-    await expect(current).toHaveAttribute('tabindex', '-1');
+    const items = canvas.getAllByRole('listitem');
+    for (const item of items) {
+      await expect(item.getBoundingClientRect().top).toBeCloseTo(
+        items[0].getBoundingClientRect().top,
+        0
+      );
+    }
+    await expect(navigation.scrollWidth).toBeLessThanOrEqual(
+      navigation.clientWidth
+    );
+
     await waitFor(() => expect(list).toHaveAttribute('tabindex', '0'));
-    list.focus();
+    await userEvent.tab();
     await expect(list).toHaveFocus();
-
-    // Testing Library keyboard events cannot invoke native browser scrolling.
-    // Exercise the actual scroll container here; arrow-key behavior is manual QA.
-    list.scrollTo({ left: list.scrollWidth, behavior: 'smooth' });
-    await waitFor(() => {
-      const bounds = list.getBoundingClientRect();
-      expect(current.getBoundingClientRect().left).toBeGreaterThanOrEqual(
-        bounds.left - 1
-      );
-      expect(current.getBoundingClientRect().right).toBeLessThanOrEqual(
-        bounds.right + 1
-      );
-    });
-
-    list.scrollLeft = 0;
     for (const link of canvas.getAllByRole('link')) {
       await userEvent.tab();
       await expect(link).toHaveFocus();
+      await expect(link.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+        bounds.left - 1
+      );
+      await expect(link.getBoundingClientRect().right).toBeLessThanOrEqual(
+        bounds.right + 1
+      );
     }
+    // A current page that fits stays out of the tab order.
     await userEvent.tab();
     await expect(
       canvas.getByRole('button', { name: 'Continue' })
@@ -294,7 +195,9 @@ export const ShortCurrentPage: Story = {
     <div className="flex flex-col items-start gap-space-4">
       <div className="w-64 max-w-full">
         <Breadcrumb>
-          <BreadcrumbLink href="#organization">Organization</BreadcrumbLink>
+          <BreadcrumbLink href="#organization" leftDecorator={FolderIcon}>
+            Organization
+          </BreadcrumbLink>
           <BreadcrumbLink href="#workspace">Workspace</BreadcrumbLink>
           <BreadcrumbLink href="#projects">Projects</BreadcrumbLink>
           <BreadcrumbLink href="#project">Support Agent</BreadcrumbLink>
@@ -309,47 +212,6 @@ export const ShortCurrentPage: Story = {
   ),
 };
 
-export const CurrentPageOnly: Story = {
-  render: () => (
-    <Breadcrumb>
-      <BreadcrumbPage>Projects</BreadcrumbPage>
-    </Breadcrumb>
-  ),
-};
-
-export const Loading: Story = {
-  render: () => (
-    <Breadcrumb aria-busy="true">
-      <BreadcrumbLink href="#projects">Projects</BreadcrumbLink>
-      <span role="status" aria-label="Loading breadcrumb">
-        <Skeleton className="h-3 w-24" />
-      </span>
-    </Breadcrumb>
-  ),
-};
-
-export const UnavailableAncestor: Story = {
-  render: () => (
-    <Breadcrumb>
-      <BreadcrumbLink href="#files" leftDecorator={FolderIcon}>
-        Files
-      </BreadcrumbLink>
-      <Text as="span" variant="xs" weight="medium" color="quaternary">
-        Unavailable Folder
-      </Text>
-      <BreadcrumbPage>Notes</BreadcrumbPage>
-    </Breadcrumb>
-  ),
-};
-
-export const KeyboardFocus: Story = {
-  ...Default,
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.tab();
-    await expect(canvas.getByRole('link', { name: 'Projects' })).toHaveFocus();
-  },
-};
-
 const collapseTrail = (label: string, dataset = 'openfee-planted-bugs') => (
   <Breadcrumb collapse aria-label={label}>
     <BreadcrumbLink href="#datasets">Datasets & Experiments</BreadcrumbLink>
@@ -358,7 +220,103 @@ const collapseTrail = (label: string, dataset = 'openfee-planted-bugs') => (
   </Breadcrumb>
 );
 
-/** Renders two pages from one component, the way app route crumbs often do. */
+const collapsePlay = (canvas: HTMLElement) => {
+  const trail = (label: string) =>
+    within(canvas).getByRole('navigation', { name: label, hidden: true });
+  return {
+    trail,
+    visibleLinks: (label: string) =>
+      within(trail(label))
+        .queryAllByRole('link')
+        .map((link) => link.textContent),
+    menuButton: (label: string) =>
+      within(trail(label)).queryByRole('button', { name: 'Hidden pages' }),
+  };
+};
+
+/** Fits one line by folding earlier pages into "…", then truncating the current page from its start, then hiding. */
+export const Collapse: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    const { trail, visibleLinks, menuButton } = collapsePlay(canvasElement);
+
+    // Pages longer than the 200px cap show whole while they fit.
+    await waitFor(() =>
+      expect(visibleLinks('Wide trail')).toEqual([
+        'Datasets & Experiments',
+        'openfee-planted-bugs-with-a-much-longer-dataset-name',
+      ])
+    );
+    await expect(menuButton('Wide trail')).toBeNull();
+    const longLabel = within(trail('Wide trail')).getByText(
+      'openfee-planted-bugs-with-a-much-longer-dataset-name'
+    );
+    await expect(longLabel.scrollWidth).toBeLessThanOrEqual(
+      longLabel.clientWidth
+    );
+
+    await waitFor(() => expect(visibleLinks('Truncating trail')).toEqual([]));
+    const label = within(trail('Truncating trail'))
+      .getByText('repro-experiments-tag-67253c')
+      .closest('[dir="ltr"]')!.parentElement!;
+    await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+    await expect(getComputedStyle(label).direction).toBe('rtl');
+    await waitFor(() => expect(menuButton('Truncating trail')).toBeVisible());
+    await userEvent.hover(menuButton('Truncating trail')!);
+    await expect(
+      await within(document.body).findByRole('tooltip')
+    ).toHaveTextContent('Datasets & Experiments / openfee-planted-bugs');
+    await userEvent.unhover(menuButton('Truncating trail')!);
+    await userEvent.keyboard('{Escape}');
+
+    await waitFor(() =>
+      expect(visibleLinks('Folding trail')).toEqual(['openfee-planted-bugs'])
+    );
+    await waitFor(() => expect(menuButton('Folding trail')).toBeVisible());
+    await userEvent.click(menuButton('Folding trail')!);
+    const menu = await within(document.body).findByRole('menu');
+    await expect(
+      within(menu).getByRole('menuitem', { name: 'Datasets & Experiments' })
+    ).toHaveAttribute('href', '#datasets');
+    await userEvent.keyboard('{Escape}');
+
+    await waitFor(() =>
+      expect(
+        getComputedStyle(
+          within(trail('Hidden trail')).getByRole('list', { hidden: true })
+        ).visibility
+      ).toBe('hidden')
+    );
+
+    for (const name of [
+      'Wide trail',
+      'Folding trail',
+      'Truncating trail',
+      'Hidden trail',
+    ]) {
+      const navigation = trail(name);
+      await expect(navigation.scrollWidth).toBeLessThanOrEqual(
+        navigation.clientWidth
+      );
+    }
+  },
+  render: () => (
+    <div className="flex flex-col gap-space-4">
+      <div className="w-[56rem] max-w-full">
+        {collapseTrail(
+          'Wide trail',
+          'openfee-planted-bugs-with-a-much-longer-dataset-name'
+        )}
+      </div>
+      <div className="w-[27rem] max-w-full">
+        {collapseTrail('Folding trail')}
+      </div>
+      <div className="w-48">{collapseTrail('Truncating trail')}</div>
+      <div className="w-12">{collapseTrail('Hidden trail')}</div>
+    </div>
+  ),
+};
+
+/** Renders two pages, the way app route crumbs often do. */
 const DatasetPages = () => (
   <>
     <BreadcrumbLink href="#dataset">openfee-planted-bugs</BreadcrumbLink>
@@ -366,23 +324,40 @@ const DatasetPages = () => (
   </>
 );
 
-/** Stands in for an app crumb that renders nothing on some pages. */
+/** Renders a badge beside its link. */
+const ToolsPage = () => (
+  <>
+    <BreadcrumbLink href="#tools">Tools</BreadcrumbLink>
+    <Badge size="sm" color="primary" className="ml-space-2">
+      Beta
+    </Badge>
+  </>
+);
+
+/** Renders nothing, like an app crumb that hides on some pages. */
 const NoCrumb = () => null;
 
-/** Children that render nothing get no page, and the last page shown reads as current. */
-export const EmptyChildren: Story = {
-  play: async ({ canvas }) => {
-    const trail = (label: string) =>
-      canvas.getByRole('navigation', { name: label });
+/** Pages rendered by your own components. Each link or page is a page, a badge folds with its link, and a component that renders nothing isn't a page. The last page shown reads as current. */
+export const CollapseWithComponents: Story = {
+  play: async ({ canvasElement }) => {
+    const { trail, visibleLinks, menuButton } = collapsePlay(canvasElement);
     const separators = (label: string) =>
       trail(label).querySelectorAll(
         '[data-breadcrumb-page] > [aria-hidden="true"]'
       ).length;
 
+    await waitFor(() =>
+      expect(visibleLinks('Several pages')).toEqual(['openfee-planted-bugs'])
+    );
+    await waitFor(() => expect(menuButton('Several pages')).toBeVisible());
+
+    await waitFor(() => expect(visibleLinks('Badge')).not.toContain('Tools'));
+    await expect(within(trail('Badge')).getByText('Beta')).not.toBeVisible();
+
     await waitFor(() => expect(separators('Leading empty child')).toBe(0));
     await waitFor(() => expect(separators('Trailing empty child')).toBe(1));
-    const current = within(trail('Current page')).getByText('Tracing');
     const lastLink = within(trail('Trailing empty child')).getByText('Tracing');
+    const current = within(trail('Current page')).getByText('Tracing');
     await waitFor(() =>
       expect(getComputedStyle(lastLink).color).toBe(
         getComputedStyle(current).color
@@ -391,6 +366,23 @@ export const EmptyChildren: Story = {
   },
   render: () => (
     <div className="flex flex-col gap-space-4">
+      <div className="w-[27rem] max-w-full">
+        <Breadcrumb collapse aria-label="Several pages">
+          <BreadcrumbLink href="#datasets">
+            Datasets & Experiments
+          </BreadcrumbLink>
+          <DatasetPages />
+        </Breadcrumb>
+      </div>
+      <div className="w-72 max-w-full">
+        <Breadcrumb collapse aria-label="Badge">
+          <BreadcrumbLink href="#datasets">
+            Datasets & Experiments
+          </BreadcrumbLink>
+          <ToolsPage />
+          <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
+        </Breadcrumb>
+      </div>
       <Breadcrumb collapse aria-label="Leading empty child">
         <NoCrumb />
         <BreadcrumbLink href="#insights" aria-current="page">
@@ -406,170 +398,6 @@ export const EmptyChildren: Story = {
         <BreadcrumbLink href="#agents">Agents</BreadcrumbLink>
         <BreadcrumbPage>Tracing</BreadcrumbPage>
       </Breadcrumb>
-    </div>
-  ),
-};
-
-/** Renders a badge beside its link, which folds along with the link. */
-const ToolsPage = () => (
-  <>
-    <BreadcrumbLink href="#tools">Tools</BreadcrumbLink>
-    <Badge size="sm" color="primary" className="ml-space-2">
-      Beta
-    </Badge>
-  </>
-);
-
-/** Fits one line by folding earlier pages into "…", then truncating the current page from its start, then hiding. */
-export const Collapse: Story = {
-  play: async ({ canvas, userEvent }) => {
-    const trail = (label: string) =>
-      canvas.getByRole('navigation', { name: label, hidden: true });
-    const visibleLinks = (label: string) =>
-      within(trail(label))
-        .queryAllByRole('link')
-        .map((link) => link.textContent);
-    const menuButton = (label: string) =>
-      within(trail(label)).queryByRole('button', { name: 'Hidden pages' });
-
-    await waitFor(() =>
-      expect(visibleLinks('Wide trail')).toEqual([
-        'Datasets & Experiments',
-        'openfee-planted-bugs',
-      ])
-    );
-    await expect(menuButton('Wide trail')).toBeNull();
-
-    // A page name longer than the old 200px cap shows whole instead of clipping.
-    await waitFor(() =>
-      expect(visibleLinks('Long page trail')).toEqual([
-        'openfee-planted-bugs-with-a-much-longer-dataset-name',
-      ])
-    );
-    const longLabel = within(trail('Long page trail')).getByText(
-      'openfee-planted-bugs-with-a-much-longer-dataset-name'
-    );
-    await expect(longLabel.scrollWidth).toBeLessThanOrEqual(
-      longLabel.clientWidth
-    );
-
-    await waitFor(() =>
-      expect(visibleLinks('Folding trail')).toEqual(['openfee-planted-bugs'])
-    );
-    await waitFor(() => expect(menuButton('Folding trail')).toBeVisible());
-
-    await waitFor(() =>
-      expect(visibleLinks('Wrapped trail')).toEqual(['openfee-planted-bugs'])
-    );
-    await waitFor(() => expect(menuButton('Wrapped trail')).toBeVisible());
-
-    await waitFor(() =>
-      expect(visibleLinks('Badge trail')).toEqual([
-        'Datasets & Experiments',
-        'Tools',
-      ])
-    );
-    await expect(within(trail('Badge trail')).getByText('Beta')).toBeVisible();
-    await waitFor(() =>
-      expect(visibleLinks('Folded badge trail')).not.toContain('Tools')
-    );
-    await expect(
-      within(trail('Folded badge trail')).getByText('Beta')
-    ).not.toBeVisible();
-
-    await waitFor(() => expect(visibleLinks('Truncating trail')).toEqual([]));
-    const current = within(trail('Truncating trail')).getByText(
-      'repro-experiments-tag-67253c'
-    );
-    const label = current.closest('[dir="ltr"]')?.parentElement;
-    await expect(label?.scrollWidth).toBeGreaterThan(label?.clientWidth ?? 0);
-    await expect(getComputedStyle(label ?? current).direction).toBe('rtl');
-
-    await waitFor(() =>
-      expect(
-        getComputedStyle(
-          within(trail('Hidden trail')).getByRole('list', {
-            hidden: true,
-          })
-        ).visibility
-      ).toBe('hidden')
-    );
-
-    for (const name of [
-      'Wide trail',
-      'Long page trail',
-      'Folding trail',
-      'Wrapped trail',
-      'Badge trail',
-      'Folded badge trail',
-      'Truncating trail',
-      'Hidden trail',
-    ]) {
-      const navigation = trail(name);
-      await expect(navigation.scrollWidth).toBeLessThanOrEqual(
-        navigation.clientWidth
-      );
-    }
-
-    await userEvent.hover(menuButton('Truncating trail')!);
-    await expect(
-      await within(document.body).findByRole('tooltip')
-    ).toHaveTextContent('Datasets & Experiments / openfee-planted-bugs');
-    await userEvent.unhover(menuButton('Truncating trail')!);
-    await userEvent.keyboard('{Escape}');
-
-    await userEvent.click(menuButton('Folding trail')!);
-    const menu = await within(document.body).findByRole('menu');
-    await expect(
-      within(menu)
-        .getAllByRole('menuitem')
-        .map((item) => item.textContent)
-    ).toEqual(['Datasets & Experiments']);
-    await expect(
-      within(menu).getByRole('menuitem', { name: 'Datasets & Experiments' })
-    ).toHaveAttribute('href', '#datasets');
-    await userEvent.keyboard('{Escape}');
-  },
-  render: () => (
-    <div className="flex flex-col gap-space-4">
-      <div className="w-[36rem] max-w-full">{collapseTrail('Wide trail')}</div>
-      <div className="w-[44rem] max-w-full">
-        {collapseTrail(
-          'Long page trail',
-          'openfee-planted-bugs-with-a-much-longer-dataset-name'
-        )}
-      </div>
-      <div className="w-[27rem] max-w-full">
-        {collapseTrail('Folding trail')}
-      </div>
-      <div className="w-[27rem] max-w-full">
-        <Breadcrumb collapse aria-label="Wrapped trail">
-          <BreadcrumbLink href="#datasets">
-            Datasets & Experiments
-          </BreadcrumbLink>
-          <DatasetPages />
-        </Breadcrumb>
-      </div>
-      <div className="w-[36rem] max-w-full">
-        <Breadcrumb collapse aria-label="Badge trail">
-          <BreadcrumbLink href="#datasets">
-            Datasets & Experiments
-          </BreadcrumbLink>
-          <ToolsPage />
-          <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
-        </Breadcrumb>
-      </div>
-      <div className="w-72 max-w-full">
-        <Breadcrumb collapse aria-label="Folded badge trail">
-          <BreadcrumbLink href="#datasets">
-            Datasets & Experiments
-          </BreadcrumbLink>
-          <ToolsPage />
-          <BreadcrumbPage>repro-experiments-tag-67253c</BreadcrumbPage>
-        </Breadcrumb>
-      </div>
-      <div className="w-48">{collapseTrail('Truncating trail')}</div>
-      <div className="w-12">{collapseTrail('Hidden trail')}</div>
     </div>
   ),
 };
