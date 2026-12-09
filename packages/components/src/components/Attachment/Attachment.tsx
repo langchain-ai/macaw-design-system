@@ -204,6 +204,7 @@ export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(
             variant={size === 'sm' ? 'xs' : size === 'md' ? 'sm' : 'md'}
             className={cn(
               'min-w-0 max-w-48 truncate text-left text-primary',
+              size === 'sm' && 'leading-normal',
               isThumbnail && 'w-full max-w-full'
             )}
             title={name}
@@ -217,6 +218,7 @@ export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(
               color="quaternary"
               className={cn(
                 'min-w-0 max-w-48 truncate',
+                size === 'sm' && 'leading-normal',
                 isThumbnail && 'w-full max-w-full'
               )}
               title={typeof metadata === 'string' ? metadata : undefined}
