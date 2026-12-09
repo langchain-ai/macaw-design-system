@@ -9,6 +9,7 @@ import userEvent from '@testing-library/user-event';
 import { Breadcrumb, BreadcrumbLink, BreadcrumbPage } from '../Breadcrumb';
 
 const labelWidths = new Map<string, number>();
+const Nothing = () => null;
 const resizeCallbacks = new Set<() => void>();
 
 function Providers({ children }: { children: ReactNode }) {
@@ -648,6 +649,48 @@ describe('Breadcrumb', () => {
       ).toHaveClass('[direction:rtl]');
     });
   });
+
+  it.each([false, true])(
+    'skips children that render nothing when collapse is %s',
+    (collapse) => {
+      labelWidths.set('__nav__', 400);
+      render(
+        <Breadcrumb collapse={collapse}>
+          <Nothing />
+          <BreadcrumbPage>Insights</BreadcrumbPage>
+        </Breadcrumb>,
+        { wrapper: Providers }
+      );
+      expect(
+        screen
+          .getByRole('navigation')
+          .querySelectorAll('[aria-hidden="true"] svg')
+      ).toHaveLength(0);
+      const menu = screen.queryByRole('button', { name: 'Hidden pages' });
+      if (collapse) expect(menu?.closest('li')).toHaveClass('invisible');
+      else expect(menu).toBeNull();
+    }
+  );
+
+  it.each([false, true])(
+    'styles the last page as the current page when collapse is %s',
+    (collapse) => {
+      render(
+        <Breadcrumb collapse={collapse}>
+          <BreadcrumbLink href="/agents">Agents</BreadcrumbLink>
+          <BreadcrumbLink href="/tracing">Tracing</BreadcrumbLink>
+          <Nothing />
+        </Breadcrumb>,
+        { wrapper: Providers }
+      );
+      expect(screen.getByRole('link', { name: 'Agents' })).toHaveClass(
+        'text-quaternary'
+      );
+      const last = screen.getByRole('link', { name: 'Tracing' });
+      expect(last).toHaveClass('text-secondary');
+      expect(last).not.toHaveAttribute('aria-current');
+    }
+  );
 
   it('renders no navigation for empty items and no separator for a single page', () => {
     const { rerender } = render(

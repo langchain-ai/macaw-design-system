@@ -112,13 +112,14 @@ keyboard scrolling for overflowing trails. Labels cap at
 or focus; clipped current-page text becomes focusable. Consumers choose when to
 condense and own routing, saved URLs, page titles, loading/error states, and
 switchers. Compose `Skeleton` for loading and static text for unavailable ancestors.
+The last page reads as the current page even when it's a link, and a child that
+renders nothing isn't a page.
 
 Pass `collapse` to keep the trail on one line without scrolling, such as in a
 top bar. Earlier pages fold into a "…" menu from the top of the hierarchy, then
 the current page truncates from its start, since IDs and run names differ at the
 end. Below 64px the trail hides. Links and pages count as pages even inside your
-own components, and anything else those components render folds with them. Pass
-`aria-current="page"` to a `BreadcrumbLink` that stands in for the current page.
+own components, and anything else those components render folds with them.
 
 ## Pagination
 
