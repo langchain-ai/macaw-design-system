@@ -58,7 +58,7 @@
     "@vitest/browser-playwright": "4.1.12",
     "jiti": "2.4.2",
     "jsdom": "30.0.1",
-    "nx": "24.0.7",
+    "nx": "24.1.0",
     "oxc-parser": "0.137.0",
     "oxfmt": "^0.41.0",
     "oxlint": "^1.56.0",
