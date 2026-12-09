@@ -1,3 +1,15 @@
+## 1.10.3 (2026-12-09)
+
+### 🩹 Fixes
+
+- **components:** prevent compact attachment labels from clipping ([#190](https://github.com/langchain-ai/macaw-design-system/pull/190))
+
+### ❤️ Thank You
+
+- Nick
+- Nick Kim @nick-kim-langchain
+- Robin @open-swe
+
 ## 1.10.2 (2026-12-09)
 
 This was a version bump only for @langchain/macaw-components to align it with other projects, there were no code changes.
