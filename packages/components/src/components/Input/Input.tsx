@@ -491,7 +491,7 @@ export const Input = forwardRef<
           <Text
             id={hintTextId}
             className={cn(
-              'mt-space-1 text-xs',
+              'mt-space-1 block text-xs',
               isError ? 'text-error-secondary' : 'text-tertiary'
             )}
             variant="xs"
