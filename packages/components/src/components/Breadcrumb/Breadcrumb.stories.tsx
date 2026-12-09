@@ -220,7 +220,7 @@ const collapseTrail = (label: string, dataset = 'openfee-planted-bugs') => (
   </Breadcrumb>
 );
 
-const collapsePlay = (canvas: HTMLElement) => {
+const trailQueries = (canvas: HTMLElement) => {
   const trail = (label: string) =>
     within(canvas).getByRole('navigation', { name: label, hidden: true });
   return {
@@ -230,14 +230,14 @@ const collapsePlay = (canvas: HTMLElement) => {
         .queryAllByRole('link')
         .map((link) => link.textContent),
     menuButton: (label: string) =>
-      within(trail(label)).queryByRole('button', { name: 'Hidden pages' }),
+      within(trail(label)).getByRole('button', { name: 'Hidden pages' }),
   };
 };
 
 /** Fits one line by folding earlier pages into "…", then truncating the current page from its start, then hiding. */
 export const Collapse: Story = {
   play: async ({ canvasElement, userEvent }) => {
-    const { trail, visibleLinks, menuButton } = collapsePlay(canvasElement);
+    const { trail, visibleLinks, menuButton } = trailQueries(canvasElement);
 
     // Pages longer than the 200px cap show whole while they fit.
     await waitFor(() =>
@@ -246,7 +246,11 @@ export const Collapse: Story = {
         'openfee-planted-bugs-with-a-much-longer-dataset-name',
       ])
     );
-    await expect(menuButton('Wide trail')).toBeNull();
+    await expect(
+      within(trail('Wide trail')).queryByRole('button', {
+        name: 'Hidden pages',
+      })
+    ).toBeNull();
     const longLabel = within(trail('Wide trail')).getByText(
       'openfee-planted-bugs-with-a-much-longer-dataset-name'
     );
@@ -261,18 +265,18 @@ export const Collapse: Story = {
     await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
     await expect(getComputedStyle(label).direction).toBe('rtl');
     await waitFor(() => expect(menuButton('Truncating trail')).toBeVisible());
-    await userEvent.hover(menuButton('Truncating trail')!);
+    await userEvent.hover(menuButton('Truncating trail'));
     await expect(
       await within(document.body).findByRole('tooltip')
     ).toHaveTextContent('Datasets & Experiments / openfee-planted-bugs');
-    await userEvent.unhover(menuButton('Truncating trail')!);
+    await userEvent.unhover(menuButton('Truncating trail'));
     await userEvent.keyboard('{Escape}');
 
     await waitFor(() =>
       expect(visibleLinks('Folding trail')).toEqual(['openfee-planted-bugs'])
     );
     await waitFor(() => expect(menuButton('Folding trail')).toBeVisible());
-    await userEvent.click(menuButton('Folding trail')!);
+    await userEvent.click(menuButton('Folding trail'));
     const menu = await within(document.body).findByRole('menu');
     await expect(
       within(menu).getByRole('menuitem', { name: 'Datasets & Experiments' })
@@ -316,7 +320,6 @@ export const Collapse: Story = {
   ),
 };
 
-/** Renders two pages, the way app route crumbs often do. */
 const DatasetPages = () => (
   <>
     <BreadcrumbLink href="#dataset">openfee-planted-bugs</BreadcrumbLink>
@@ -324,7 +327,6 @@ const DatasetPages = () => (
   </>
 );
 
-/** Renders a badge beside its link. */
 const ToolsPage = () => (
   <>
     <BreadcrumbLink href="#tools">Tools</BreadcrumbLink>
@@ -334,13 +336,13 @@ const ToolsPage = () => (
   </>
 );
 
-/** Renders nothing, like an app crumb that hides on some pages. */
+/** Like an app crumb that hides on some pages. */
 const NoCrumb = () => null;
 
 /** Pages rendered by your own components. Each link or page is a page, a badge folds with its link, and a component that renders nothing isn't a page. The last page shown reads as current. */
 export const CollapseWithComponents: Story = {
   play: async ({ canvasElement }) => {
-    const { trail, visibleLinks, menuButton } = collapsePlay(canvasElement);
+    const { trail, visibleLinks, menuButton } = trailQueries(canvasElement);
     const separators = (label: string) =>
       trail(label).querySelectorAll(
         '[data-breadcrumb-page] > [aria-hidden="true"]'

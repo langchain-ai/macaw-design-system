@@ -9,6 +9,7 @@ import userEvent from '@testing-library/user-event';
 import { Breadcrumb, BreadcrumbLink, BreadcrumbPage } from '../Breadcrumb';
 
 const labelWidths = new Map<string, number>();
+const Nothing = () => null;
 const resizeCallbacks = new Set<() => void>();
 
 function Providers({ children }: { children: ReactNode }) {
@@ -652,7 +653,6 @@ describe('Breadcrumb', () => {
   it.each([false, true])(
     'skips children that render nothing when collapse is %s',
     (collapse) => {
-      const Nothing = () => null;
       labelWidths.set('__nav__', 400);
       render(
         <Breadcrumb collapse={collapse}>
@@ -666,16 +666,15 @@ describe('Breadcrumb', () => {
           .getByRole('navigation')
           .querySelectorAll('[aria-hidden="true"] svg')
       ).toHaveLength(0);
-      // jsdom applies no stylesheet, so an unused menu is found by its invisible class.
       const menu = screen.queryByRole('button', { name: 'Hidden pages' });
-      if (menu) expect(menu.closest('li')).toHaveClass('invisible');
+      if (collapse) expect(menu?.closest('li')).toHaveClass('invisible');
+      else expect(menu).toBeNull();
     }
   );
 
   it.each([false, true])(
     'styles the last page as the current page when collapse is %s',
     (collapse) => {
-      const Nothing = () => null;
       render(
         <Breadcrumb collapse={collapse}>
           <BreadcrumbLink href="/agents">Agents</BreadcrumbLink>

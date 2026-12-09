@@ -158,7 +158,7 @@ const horizontalPadding = (element: HTMLElement) => {
 
 /**
  * A page is each link or page frame, or a whole child that renders neither,
- * such as static text or a `Skeleton`. A child that renders nothing isn't one.
+ * such as static text or a `Skeleton`, but not one that renders nothing.
  */
 const readPages = (list: HTMLElement) =>
   [
@@ -670,8 +670,8 @@ const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
   ) => {
     const { collapse, rows } = useContext(BreadcrumbContext);
     const id = useId();
-    // The last page reads and truncates like `BreadcrumbPage`, even as a link,
-    // such as one that reloads the page or follows a crumb that renders nothing.
+    // A link marked current or ending the trail reads and truncates like
+    // `BreadcrumbPage`.
     const { last } = useTrailPage(id);
     const current = props['aria-current'] === 'page' || last;
     const { labelRef, labelClassName, labelChildren, tooltipProps } =
