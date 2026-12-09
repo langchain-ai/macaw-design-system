@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/ssr/MagnifyingGlass';
@@ -60,6 +60,8 @@ interface CommandMenuBaseProps {
   showSelectedIndicator?: boolean;
   /** Disable client-side filtering by cmdk (default: false). Set true for server-side filtering. */
   disableFilter?: boolean;
+  /** Custom search scoring; ignored when filtering is disabled. */
+  filter?: ComponentProps<typeof Command>['filter'];
   /** Callback when the search input value changes. Useful for server-side filtering. */
   onSearchChange?: (query: string) => void;
   /** Custom render function for each item */
@@ -132,6 +134,7 @@ export function CommandMenu({
   hideSearch,
   showSelectedIndicator = true,
   disableFilter,
+  filter,
   onSearchChange,
   renderItem,
   inputSize = 'sm',
@@ -218,6 +221,7 @@ export function CommandMenu({
         className
       )}
       shouldFilter={disableFilter ? false : undefined}
+      filter={filter}
       defaultValue={canHighlightSelection ? value : undefined}
       label={placeholder}
       tabIndex={hideSearch ? 0 : -1}
