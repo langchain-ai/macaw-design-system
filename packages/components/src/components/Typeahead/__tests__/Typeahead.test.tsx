@@ -326,7 +326,7 @@ describe('Typeahead', () => {
 
     await user.keyboard('{Enter}');
 
-    expect(screen.getByTestId('value')).toHaveTextContent(/^base,production$/);
+    expect(screen.getByTestId('value').textContent).toBe('base,production');
   });
 
   it('prefers an active suggestion in single-select free-solo mode', async () => {
@@ -394,7 +394,7 @@ describe('Typeahead', () => {
     await user.type(input, 'base');
     await user.keyboard('{Enter}');
 
-    expect(screen.getByTestId('value')).toHaveTextContent(/^base$/);
+    expect(screen.getByTestId('value').textContent).toBe('base');
     expect(input).toHaveValue('');
   });
 

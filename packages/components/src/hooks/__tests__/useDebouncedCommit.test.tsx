@@ -73,8 +73,8 @@ describe('useDebouncedCommit', () => {
     });
     expect(persisted).toBe('abcd');
     expect(save).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('status', { name: 'Draft' })).toHaveTextContent(
-      /^abcde$/
+    expect(screen.getByRole('status', { name: 'Draft' }).textContent).toBe(
+      'abcde'
     );
     expect(screen.getByRole('textbox')).toHaveValue('abcde');
 
@@ -101,8 +101,8 @@ describe('useDebouncedCommit', () => {
     expect(save).toHaveBeenCalledExactlyOnceWith('abcd');
 
     await user.type(screen.getByRole('textbox'), 'e');
-    expect(screen.getByRole('status', { name: 'Draft' })).toHaveTextContent(
-      /^abcde$/
+    expect(screen.getByRole('status', { name: 'Draft' }).textContent).toBe(
+      'abcde'
     );
     await act(() => vi.advanceTimersByTimeAsync(300));
     await act(async () => {
@@ -114,8 +114,8 @@ describe('useDebouncedCommit', () => {
 
     rerender(<Editor save={save} show={false} />);
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-    expect(screen.getByRole('status', { name: 'Draft' })).toHaveTextContent(
-      /^abcde$/
+    expect(screen.getByRole('status', { name: 'Draft' }).textContent).toBe(
+      'abcde'
     );
     rerender(<Editor save={save} />);
     expect(screen.getByRole('textbox')).toHaveValue('abcde');
@@ -142,8 +142,8 @@ describe('useDebouncedCommit', () => {
     await user.type(screen.getByRole('textbox'), 'd');
     await act(() => vi.advanceTimersByTimeAsync(300));
     await user.type(screen.getByRole('textbox'), 'e');
-    expect(screen.getByRole('status', { name: 'Draft' })).toHaveTextContent(
-      /^abcde$/
+    expect(screen.getByRole('status', { name: 'Draft' }).textContent).toBe(
+      'abcde'
     );
     unmount();
     expect(save).toHaveBeenCalledExactlyOnceWith('abcd');

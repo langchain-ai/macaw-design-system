@@ -137,8 +137,8 @@ describe('ChatComposer paste and drop', () => {
     await user.paste(clipboard('caption'));
 
     expect(input).toHaveValue('Before caption');
-    expect(screen.getByLabelText('Attached files')).toHaveTextContent(
-      /^image.png$/
+    expect(screen.getByLabelText('Attached files').textContent).toBe(
+      'image.png'
     );
   });
 
@@ -221,9 +221,9 @@ describe('ChatComposer paste and drop', () => {
     await user.paste(clipboard('caption'));
 
     expect(input).toHaveTextContent('caption');
-    expect(screen.getByLabelText('Draft')).toHaveTextContent(/^caption$/);
-    expect(screen.getByLabelText('Attached files')).toHaveTextContent(
-      /^image.png$/
+    expect(screen.getByLabelText('Draft').textContent).toBe('caption');
+    expect(screen.getByLabelText('Attached files').textContent).toBe(
+      'image.png'
     );
   });
 
@@ -284,8 +284,8 @@ describe('ChatComposer paste and drop', () => {
       expect(formDragOver).toHaveProperty('dataTransfer.dropEffect', 'copy');
       fireEvent.drop(form, { dataTransfer });
 
-      expect(screen.getByLabelText('Attached files')).toHaveTextContent(
-        /^image.png$/
+      expect(screen.getByLabelText('Attached files').textContent).toBe(
+        'image.png'
       );
     }
   );
@@ -315,8 +315,8 @@ describe('ChatComposer paste and drop', () => {
     expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue(
       'Before after'
     );
-    expect(screen.getByLabelText('Attached files')).toHaveTextContent(
-      /^image.png$/
+    expect(screen.getByLabelText('Attached files').textContent).toBe(
+      'image.png'
     );
   });
 

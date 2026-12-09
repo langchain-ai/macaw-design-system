@@ -71,7 +71,7 @@ describe('LinearProgress', () => {
 
     expect(progressbar).toHaveClass('h-[var(--linear-progress-thickness)]');
     expect(progressbar).toHaveClass('bg-brand-subtle');
-    expect(progressbar).toHaveStyle({ '--linear-progress-thickness': '12px' });
+    expect(progressbar).toHaveStyle('--linear-progress-thickness: 12px');
     expect(indicator).toHaveClass('bg-brand');
     expect(progressbar).toHaveClass('rounded-none');
     expect(indicator).toHaveClass('rounded-none');
