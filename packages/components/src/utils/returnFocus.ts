@@ -33,7 +33,7 @@ function restoreFocus(targets: HTMLElement[]): boolean {
     (element) => element.isConnected && !element.matches(':disabled')
   );
   if (!target) return false;
-  target.focus();
+  target.focus({ preventScroll: true });
   return true;
 }
 
