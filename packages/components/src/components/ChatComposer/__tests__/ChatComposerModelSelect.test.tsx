@@ -56,6 +56,13 @@ it('filters literal search terms without losing the selected model mark', async 
           group: 'Anthropic',
           icon: <span data-testid="selected-model-mark" />,
         },
+        {
+          value: 'legacy',
+          label: 'Legacy model',
+          group: 'Fireworks AI',
+          keywords: ['astr'],
+        },
+        { value: 'castro', label: 'Castro', group: 'OpenAI' },
         { value: 'gpt-6.2', label: 'GPT-6.2 Astra', group: 'OpenAI' },
       ]}
       value="anthropic:sonnet"
@@ -69,12 +76,19 @@ it('filters literal search terms without losing the selected model mark', async 
   await user.type(search, 'astr');
   expect(screen.getAllByRole('option')).toEqual([
     screen.getByRole('option', { name: 'GPT-6.2 Astra' }),
+    screen.getByRole('option', { name: 'Castro' }),
+    screen.getByRole('option', { name: 'Legacy model' }),
   ]);
   expect(trigger).toHaveTextContent('Sonnet 5.5');
   expect(within(trigger).getByTestId('selected-model-mark')).toBeVisible();
 
   await user.type(search, '  OPENAI');
-  expect(screen.getByRole('option', { name: 'GPT-6.2 Astra' })).toBeVisible();
+  expect(screen.queryByRole('option', { name: 'Legacy model' })).toBeNull();
+  await user.clear(search);
+  expect(
+    screen.getAllByRole('option').map((option) => option.textContent)
+  ).toEqual(['Sonnet 5.5', 'Legacy model', 'Castro', 'GPT-6.2 Astra']);
+  await user.type(search, 'astr');
   await user.keyboard('{Enter}');
   expect(onChange).toHaveBeenCalledExactlyOnceWith('gpt-6.2');
 });

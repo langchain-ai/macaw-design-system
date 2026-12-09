@@ -35,12 +35,25 @@ export type ChatComposerModelSelectProps<T extends string = string> = Omit<
   searchThreshold?: number;
 };
 
-function filterModels(value: string, search: string, keywords: string[] = []) {
-  const terms = search.trim().toLowerCase().split(/\s+/);
-  const fields = [value, ...keywords].map((field) => field.toLowerCase());
-  return terms.every((term) => fields.some((field) => field.includes(term)))
-    ? 1
-    : 0;
+function scoreModel(
+  { value, label = value, keywords = [] }: SelectOption,
+  search: string
+) {
+  const terms = search.toLowerCase().split(/\s+/);
+  const name = label.toLowerCase();
+  const words = name.split(/[^\p{L}\p{N}]+/u);
+  const aliases = [value, ...keywords].map((field) => field.toLowerCase());
+  const scores = terms.map((term) => {
+    if (words.some((word) => word.startsWith(term))) return 0.75;
+    if (name.includes(term)) return 0.5;
+    if (aliases.some((field) => field.includes(term))) return 0.25;
+    return 0;
+  });
+  if (scores.includes(0)) return 0;
+  if (name.replace(/\s+/g, ' ') === terms.join(' ')) return 1;
+  return (
+    scores.reduce<number>((total, score) => total + score, 0) / terms.length
+  );
 }
 
 function ModelOptionRow({
@@ -171,7 +184,7 @@ export function ChatComposerModelSelect<T extends string>({
         searchPlaceholder={searchPlaceholder}
         hideSearch={hideSearch}
         disableFilter={disableFilter}
-        filter={filterModels}
+        filter={scoreModel}
         disabled={isDisabled}
         contentClassName={cn('min-w-56', contentClassName)}
         triggerClassName={cn(
