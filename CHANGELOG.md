@@ -1,3 +1,13 @@
+## 1.10.1 (2026-12-09)
+
+### 🩹 Fixes
+
+- skip breadcrumb children that render nothing [FEP-746] ([#183](https://github.com/langchain-ai/macaw-design-system/pull/183))
+
+### ❤️ Thank You
+
+- Jeeyoon Hyun @jeeyoonhyun
+
 ## 1.10.0 (2026-12-08)
 
 ### 🚀 Features
