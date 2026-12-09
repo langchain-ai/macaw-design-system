@@ -616,8 +616,8 @@ describe('ChatComposer', () => {
       </ChatComposer>
     );
     expect(
-      screen.getByRole('textbox', { name: 'Message' })
-    ).not.toHaveTextContent(/\S/);
+      screen.getByRole('textbox', { name: 'Message' }).textContent
+    ).not.toMatch(/\S/);
   });
 });
 
