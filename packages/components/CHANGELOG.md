@@ -1,3 +1,13 @@
+## 1.10.0 (2026-12-08)
+
+### 🚀 Features
+
+- collapse breadcrumb to fit one line [FEP-746] ([#181](https://github.com/langchain-ai/macaw-design-system/pull/181))
+
+### ❤️ Thank You
+
+- Jeeyoon Hyun @jeeyoonhyun
+
 ## 1.9.10 (2026-12-08)
 
 ### 🚀 Features
