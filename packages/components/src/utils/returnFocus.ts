@@ -1,6 +1,39 @@
 import { useCallback, useState } from 'react';
 
 const OVERLAY_SELECTOR = '[role="menu"], [role="dialog"], [role="listbox"]';
+const CLICKABLE_SELECTOR =
+  'button, a[href], input, select, textarea, [role^="menuitem"], [tabindex]:not([tabindex="-1"])';
+const CLICK_OPENER_WINDOW_MS = 1000;
+
+let lastClicked: { element: HTMLElement; time: number } | null = null;
+
+// Safari does not focus buttons and links on click, so a dialog opened by a
+// pointer click would otherwise have no opener to return to.
+if (typeof document !== 'undefined') {
+  document.addEventListener(
+    'click',
+    (event) => {
+      const element =
+        event.target instanceof Element
+          ? event.target.closest<HTMLElement>(CLICKABLE_SELECTOR)
+          : null;
+      lastClicked = element ? { element, time: Date.now() } : null;
+    },
+    true
+  );
+}
+
+function getOpener(): Element | null {
+  const active = document.activeElement;
+  if (active && active !== document.body) return active;
+  if (
+    lastClicked?.element.isConnected &&
+    Date.now() - lastClicked.time < CLICK_OPENER_WINDOW_MS
+  ) {
+    return lastClicked.element;
+  }
+  return active;
+}
 
 function getOverlayOwner(element: HTMLElement): HTMLElement | null {
   const overlay = element.closest<HTMLElement>(OVERLAY_SELECTOR);
@@ -39,7 +72,8 @@ function restoreFocus(targets: HTMLElement[]): boolean {
 
 /**
  * Returns focus to whatever opened a controlled overlay that has no Radix
- * trigger. Records the focused element when `open` becomes true and returns an
+ * trigger. Records the focused element (or the control just clicked, when the
+ * click did not move focus) when `open` becomes true and returns an
  * `onCloseAutoFocus` handler that restores it, so callers do not need a ref to
  * the opener. Run a caller's own handler first: once it calls
  * `preventDefault()`, this handler leaves focus alone.
@@ -50,7 +84,7 @@ export function useReturnFocus(open: boolean): (event: Event) => void {
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open && typeof document !== 'undefined') {
-      setTargets(getReturnFocusTargets(document.activeElement));
+      setTargets(getReturnFocusTargets(getOpener()));
     }
   }
 

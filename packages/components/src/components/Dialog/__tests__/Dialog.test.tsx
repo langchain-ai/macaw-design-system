@@ -3,7 +3,13 @@ import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { Dialog, DialogContent, ModalProvider } from '..';
-import { render, screen, waitFor, within } from '../../../test-utils';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '../../../test-utils';
 import { Button } from '../../Button';
 import {
   DropdownMenu,
@@ -140,6 +146,16 @@ describe('Dialog focus return', () => {
         screen.getByRole('button', { name: 'Open settings' })
       ).toHaveFocus()
     );
+  });
+
+  it('returns focus to a clicked opener that did not take focus', async () => {
+    const { user } = render(<ButtonOpenedDialog />);
+    const opener = screen.getByRole('button', { name: 'Open settings' });
+    // Safari does not focus a button on click.
+    fireEvent.click(opener);
+    await screen.findByRole('dialog', { name: 'Settings' });
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(opener).toHaveFocus());
   });
 
   it('lets onCloseAutoFocus choose another target', async () => {
