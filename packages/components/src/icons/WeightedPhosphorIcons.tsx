@@ -401,6 +401,7 @@ export {
   TrashRegularIcon,
   UserCheckRegularIcon,
   UsersRegularIcon,
+  HardDrivesRegularIcon,
 } from './LongTailPhosphorIcons';
 
 /** @deprecated Prefer MagnifyingGlassRegularIcon for new UI. */
