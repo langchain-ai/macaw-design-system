@@ -73,16 +73,46 @@ export const GroupedTabs = <T extends string | number>({
       activeButton: HTMLButtonElement,
       shouldAnimate: boolean
     ) => {
-      const containerRect = container.getBoundingClientRect();
-      const buttonRect = activeButton.getBoundingClientRect();
       const roundValue = size === 'xs' ? '1px' : size === 'sm' ? '2px' : '4px';
 
-      const top = buttonRect.top - containerRect.top - container.clientTop;
-      const bottom =
-        containerRect.bottom - buttonRect.bottom - container.clientTop;
-      const left = buttonRect.left - containerRect.left - container.clientLeft;
-      const right =
-        containerRect.right - buttonRect.right - container.clientLeft;
+      let top: number;
+      let bottom: number;
+      let left: number;
+      let right: number;
+
+      if (activeButton.offsetParent === container) {
+        top = activeButton.offsetTop;
+        left = activeButton.offsetLeft;
+        bottom = container.clientHeight - top - activeButton.offsetHeight;
+        right = container.clientWidth - left - activeButton.offsetWidth;
+      } else {
+        const containerRect = container.getBoundingClientRect();
+        const buttonRect = activeButton.getBoundingClientRect();
+        const scaleX =
+          container.offsetWidth > 0 && containerRect.width > 0
+            ? containerRect.width / container.offsetWidth
+            : 1;
+        const scaleY =
+          container.offsetHeight > 0 && containerRect.height > 0
+            ? containerRect.height / container.offsetHeight
+            : 1;
+
+        const roundPx = (px: number) => Math.round(px * 100) / 100;
+        top = roundPx(
+          (buttonRect.top - containerRect.top) / scaleY - container.clientTop
+        );
+        bottom = roundPx(
+          (containerRect.bottom - buttonRect.bottom) / scaleY -
+            container.clientTop
+        );
+        left = roundPx(
+          (buttonRect.left - containerRect.left) / scaleX - container.clientLeft
+        );
+        right = roundPx(
+          (containerRect.right - buttonRect.right) / scaleX -
+            container.clientLeft
+        );
+      }
 
       const path = `inset(${top}px ${right}px ${bottom}px ${left}px round ${roundValue})`;
       setClipState((prev) =>
