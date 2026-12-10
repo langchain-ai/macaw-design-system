@@ -1,3 +1,15 @@
+## 1.10.4 (2026-12-10)
+
+### 🚀 Features
+
+- **icons:** add HardDrivesRegularIcon wrapper ([#195](https://github.com/langchain-ai/macaw-design-system/pull/195))
+
+### ❤️ Thank You
+
+- Nick
+- Nick Kim @nick-kim-langchain
+- Robin @open-swe
+
 ## 1.10.3 (2026-12-09)
 
 ### 🩹 Fixes
