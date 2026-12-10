@@ -206,6 +206,7 @@ const icons = [
   [Weighted.TrashRegularIcon, TrashIcon, 'regular'],
   [Weighted.UserCheckRegularIcon, UserCheckIcon, 'regular'],
   [Weighted.UsersRegularIcon, UsersIcon, 'regular'],
+  [Weighted.HardDrivesRegularIcon, HardDrivesIcon, 'regular'],
 ] as const;
 
 const fixedWeightIcons = Object.entries(Weighted).filter(

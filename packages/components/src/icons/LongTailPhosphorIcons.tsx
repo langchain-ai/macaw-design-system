@@ -30,6 +30,7 @@ import { FlagIcon } from '@phosphor-icons/react/dist/ssr/Flag';
 import { GearIcon } from '@phosphor-icons/react/dist/ssr/Gear';
 import { GearSixIcon } from '@phosphor-icons/react/dist/ssr/GearSix';
 import { GlobeIcon } from '@phosphor-icons/react/dist/ssr/Globe';
+import { HardDrivesIcon } from '@phosphor-icons/react/dist/ssr/HardDrives';
 import { ImageIcon } from '@phosphor-icons/react/dist/ssr/Image';
 import { InfinityIcon } from '@phosphor-icons/react/dist/ssr/Infinity';
 import { InfoIcon } from '@phosphor-icons/react/dist/ssr/Info';
@@ -436,4 +437,9 @@ export const UsersRegularIcon = /* @__PURE__ */ createWeightedIcon(
   UsersIcon,
   'regular',
   'UsersRegularIcon'
+);
+export const HardDrivesRegularIcon = /* @__PURE__ */ createWeightedIcon(
+  HardDrivesIcon,
+  'regular',
+  'HardDrivesRegularIcon'
 );
