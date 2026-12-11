@@ -132,7 +132,10 @@ export type SplitViewPaneProps = {
       title?: ReactNode;
       onClose: () => void;
       onExpand?: (e: React.MouseEvent<HTMLButtonElement>) => void;
-      /** Expanded, the pane spans from `--split-view-pane-expanded-left` (default 0) to the right edge. */
+      /**
+       * Overlay only. Expanded, the pane spans from `--split-view-pane-expanded-left` (default 0) to the right edge.
+       * Set the variable on `:root`: the pane is portaled to `body`, so a value on a React ancestor is ignored.
+       */
       expanded?: boolean;
       onNext?: () => void;
       onPrevious?: () => void;
