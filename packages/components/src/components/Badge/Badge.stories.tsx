@@ -12,7 +12,7 @@ const meta: Meta<typeof Badge> = {
   parameters: {
     layout: 'centered',
   },
-  tags: ['autodocs', 'status', 'label', 'metadata', 'chip'],
+  tags: ['autodocs', 'deprecated'],
   argTypes: {
     variant: {
       control: 'select',

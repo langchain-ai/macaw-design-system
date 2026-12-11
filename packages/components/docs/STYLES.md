@@ -93,7 +93,7 @@ The same tier name is meaningful only within its family.
   of their visual geometry. This hit area does not set row or card height.
 - Option rows and multi-value `Typeahead` use `min-height` and grow with content.
   Plain `Icon`, textareas, labeled selection rows, and cards retain intrinsic total height.
-- Keep component-owned text-label geometry (`Badge`, `Kbd`), intrinsic density
+- Keep component-owned text-label geometry (`Chip`, `Kbd`), intrinsic density
   APIs, typography, chart geometry, progress thickness, and brand assets outside
   the shared outer-box families.
 - Derive supported tiers from the component's family mapping. Some components
