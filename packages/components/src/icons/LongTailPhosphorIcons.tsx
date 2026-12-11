@@ -3,7 +3,9 @@ import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react/dist/ssr/ArrowC
 import { ArrowsCounterClockwiseIcon } from '@phosphor-icons/react/dist/ssr/ArrowsCounterClockwise';
 import { ArrowsDownUpIcon } from '@phosphor-icons/react/dist/ssr/ArrowsDownUp';
 import { ArrowsOutIcon } from '@phosphor-icons/react/dist/ssr/ArrowsOut';
+import { ArrowSquareOutIcon } from '@phosphor-icons/react/dist/ssr/ArrowSquareOut';
 import { BinaryIcon } from '@phosphor-icons/react/dist/ssr/Binary';
+import { BookOpenIcon } from '@phosphor-icons/react/dist/ssr/BookOpen';
 import { BriefcaseIcon } from '@phosphor-icons/react/dist/ssr/Briefcase';
 import { BuildingsIcon } from '@phosphor-icons/react/dist/ssr/Buildings';
 import { CalendarBlankIcon } from '@phosphor-icons/react/dist/ssr/CalendarBlank';
@@ -13,8 +15,12 @@ import { CaretUpDownIcon } from '@phosphor-icons/react/dist/ssr/CaretUpDown';
 import { ChartBarIcon } from '@phosphor-icons/react/dist/ssr/ChartBar';
 import { ChatCenteredDotsIcon } from '@phosphor-icons/react/dist/ssr/ChatCenteredDots';
 import { CheckCircleIcon } from '@phosphor-icons/react/dist/ssr/CheckCircle';
+import { ClockIcon } from '@phosphor-icons/react/dist/ssr/Clock';
 import { ClockCounterClockwiseIcon } from '@phosphor-icons/react/dist/ssr/ClockCounterClockwise';
+import { CloudIcon } from '@phosphor-icons/react/dist/ssr/Cloud';
 import { CodepenLogoIcon } from '@phosphor-icons/react/dist/ssr/CodepenLogo';
+import { CoinsIcon } from '@phosphor-icons/react/dist/ssr/Coins';
+import { CopyIcon } from '@phosphor-icons/react/dist/ssr/Copy';
 import { CpuIcon } from '@phosphor-icons/react/dist/ssr/Cpu';
 import { CubeIcon } from '@phosphor-icons/react/dist/ssr/Cube';
 import { CurrencyDollarIcon } from '@phosphor-icons/react/dist/ssr/CurrencyDollar';
@@ -31,6 +37,7 @@ import { GearIcon } from '@phosphor-icons/react/dist/ssr/Gear';
 import { GearSixIcon } from '@phosphor-icons/react/dist/ssr/GearSix';
 import { GlobeIcon } from '@phosphor-icons/react/dist/ssr/Globe';
 import { HardDrivesIcon } from '@phosphor-icons/react/dist/ssr/HardDrives';
+import { HouseSimpleIcon } from '@phosphor-icons/react/dist/ssr/HouseSimple';
 import { ImageIcon } from '@phosphor-icons/react/dist/ssr/Image';
 import { InfinityIcon } from '@phosphor-icons/react/dist/ssr/Infinity';
 import { InfoIcon } from '@phosphor-icons/react/dist/ssr/Info';
@@ -56,6 +63,8 @@ import { StackIcon } from '@phosphor-icons/react/dist/ssr/Stack';
 import { StarIcon } from '@phosphor-icons/react/dist/ssr/Star';
 import { SunIcon } from '@phosphor-icons/react/dist/ssr/Sun';
 import { TagIcon } from '@phosphor-icons/react/dist/ssr/Tag';
+import { ThumbsDownIcon } from '@phosphor-icons/react/dist/ssr/ThumbsDown';
+import { ThumbsUpIcon } from '@phosphor-icons/react/dist/ssr/ThumbsUp';
 import { ToggleLeftIcon } from '@phosphor-icons/react/dist/ssr/ToggleLeft';
 import { TrashIcon } from '@phosphor-icons/react/dist/ssr/Trash';
 import { UserCheckIcon } from '@phosphor-icons/react/dist/ssr/UserCheck';
@@ -442,4 +451,49 @@ export const HardDrivesRegularIcon = /* @__PURE__ */ createWeightedIcon(
   HardDrivesIcon,
   'regular',
   'HardDrivesRegularIcon'
+);
+export const BookOpenRegularIcon = /* @__PURE__ */ createWeightedIcon(
+  BookOpenIcon,
+  'regular',
+  'BookOpenRegularIcon'
+);
+export const ClockRegularIcon = /* @__PURE__ */ createWeightedIcon(
+  ClockIcon,
+  'regular',
+  'ClockRegularIcon'
+);
+export const CloudRegularIcon = /* @__PURE__ */ createWeightedIcon(
+  CloudIcon,
+  'regular',
+  'CloudRegularIcon'
+);
+export const CoinsRegularIcon = /* @__PURE__ */ createWeightedIcon(
+  CoinsIcon,
+  'regular',
+  'CoinsRegularIcon'
+);
+export const CopyRegularIcon = /* @__PURE__ */ createWeightedIcon(
+  CopyIcon,
+  'regular',
+  'CopyRegularIcon'
+);
+export const HouseSimpleRegularIcon = /* @__PURE__ */ createWeightedIcon(
+  HouseSimpleIcon,
+  'regular',
+  'HouseSimpleRegularIcon'
+);
+export const ArrowSquareOutRegularIcon = /* @__PURE__ */ createWeightedIcon(
+  ArrowSquareOutIcon,
+  'regular',
+  'ArrowSquareOutRegularIcon'
+);
+export const ThumbsUpRegularIcon = /* @__PURE__ */ createWeightedIcon(
+  ThumbsUpIcon,
+  'regular',
+  'ThumbsUpRegularIcon'
+);
+export const ThumbsDownRegularIcon = /* @__PURE__ */ createWeightedIcon(
+  ThumbsDownIcon,
+  'regular',
+  'ThumbsDownRegularIcon'
 );

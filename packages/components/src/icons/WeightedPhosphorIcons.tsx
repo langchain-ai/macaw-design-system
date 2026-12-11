@@ -3,6 +3,7 @@ import { ArticleIcon } from '@phosphor-icons/react/dist/ssr/Article';
 import { BuildingIcon } from '@phosphor-icons/react/dist/ssr/Building';
 import { ChartBarIcon } from '@phosphor-icons/react/dist/ssr/ChartBar';
 import { ChartLineUpIcon } from '@phosphor-icons/react/dist/ssr/ChartLineUp';
+import { ChatCircleTextIcon } from '@phosphor-icons/react/dist/ssr/ChatCircleText';
 import { ChatsIcon } from '@phosphor-icons/react/dist/ssr/Chats';
 import { CheckCircleIcon } from '@phosphor-icons/react/dist/ssr/CheckCircle';
 import { CreditCardIcon } from '@phosphor-icons/react/dist/ssr/CreditCard';
@@ -16,6 +17,7 @@ import { HourglassIcon } from '@phosphor-icons/react/dist/ssr/Hourglass';
 import { HouseSimpleIcon } from '@phosphor-icons/react/dist/ssr/HouseSimple';
 import { KeyIcon } from '@phosphor-icons/react/dist/ssr/Key';
 import { LightbulbIcon } from '@phosphor-icons/react/dist/ssr/Lightbulb';
+import { LightningIcon } from '@phosphor-icons/react/dist/ssr/Lightning';
 import { LinkBreakIcon } from '@phosphor-icons/react/dist/ssr/LinkBreak';
 import { LockIcon } from '@phosphor-icons/react/dist/ssr/Lock';
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/ssr/MagnifyingGlass';
@@ -27,11 +29,15 @@ import { PlayCircleIcon } from '@phosphor-icons/react/dist/ssr/PlayCircle';
 import { PresentationChartIcon } from '@phosphor-icons/react/dist/ssr/PresentationChart';
 import { PuzzlePieceIcon } from '@phosphor-icons/react/dist/ssr/PuzzlePiece';
 import { ScalesIcon } from '@phosphor-icons/react/dist/ssr/Scales';
+import { ShieldCheckIcon } from '@phosphor-icons/react/dist/ssr/ShieldCheck';
 import { ShieldStarIcon } from '@phosphor-icons/react/dist/ssr/ShieldStar';
 import { SidebarSimpleIcon } from '@phosphor-icons/react/dist/ssr/SidebarSimple';
 import { SparkleIcon } from '@phosphor-icons/react/dist/ssr/Sparkle';
 import { SquaresFourIcon } from '@phosphor-icons/react/dist/ssr/SquaresFour';
 import { StarIcon } from '@phosphor-icons/react/dist/ssr/Star';
+import { ThumbsDownIcon } from '@phosphor-icons/react/dist/ssr/ThumbsDown';
+import { ThumbsUpIcon } from '@phosphor-icons/react/dist/ssr/ThumbsUp';
+import { TreeStructureIcon } from '@phosphor-icons/react/dist/ssr/TreeStructure';
 import { TreeViewIcon } from '@phosphor-icons/react/dist/ssr/TreeView';
 import { UserIcon } from '@phosphor-icons/react/dist/ssr/User';
 import { WarningIcon } from '@phosphor-icons/react/dist/ssr/Warning';
@@ -331,6 +337,37 @@ export const TreeViewFillIcon = /* @__PURE__ */ createWeightedIcon(
   'TreeViewFillIcon'
 );
 
+export const ThumbsUpFillIcon = /* @__PURE__ */ createWeightedIcon(
+  ThumbsUpIcon,
+  'fill',
+  'ThumbsUpFillIcon'
+);
+export const ThumbsDownFillIcon = /* @__PURE__ */ createWeightedIcon(
+  ThumbsDownIcon,
+  'fill',
+  'ThumbsDownFillIcon'
+);
+export const TreeStructureFillIcon = /* @__PURE__ */ createWeightedIcon(
+  TreeStructureIcon,
+  'fill',
+  'TreeStructureFillIcon'
+);
+export const ShieldCheckFillIcon = /* @__PURE__ */ createWeightedIcon(
+  ShieldCheckIcon,
+  'fill',
+  'ShieldCheckFillIcon'
+);
+export const ChatCircleTextFillIcon = /* @__PURE__ */ createWeightedIcon(
+  ChatCircleTextIcon,
+  'fill',
+  'ChatCircleTextFillIcon'
+);
+export const LightningFillIcon = /* @__PURE__ */ createWeightedIcon(
+  LightningIcon,
+  'fill',
+  'LightningFillIcon'
+);
+
 export {
   CaretRightRegularIcon,
   BinaryRegularIcon,
@@ -402,6 +439,15 @@ export {
   UserCheckRegularIcon,
   UsersRegularIcon,
   HardDrivesRegularIcon,
+  BookOpenRegularIcon,
+  ClockRegularIcon,
+  CloudRegularIcon,
+  CoinsRegularIcon,
+  CopyRegularIcon,
+  HouseSimpleRegularIcon,
+  ArrowSquareOutRegularIcon,
+  ThumbsUpRegularIcon,
+  ThumbsDownRegularIcon,
 } from './LongTailPhosphorIcons';
 
 /** @deprecated Prefer MagnifyingGlassRegularIcon for new UI. */

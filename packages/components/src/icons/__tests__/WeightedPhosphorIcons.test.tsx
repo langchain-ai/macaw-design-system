@@ -6,15 +6,22 @@ import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react/dist/ssr/ArrowC
 import { ArrowsCounterClockwiseIcon } from '@phosphor-icons/react/dist/ssr/ArrowsCounterClockwise';
 import { ArrowsDownUpIcon } from '@phosphor-icons/react/dist/ssr/ArrowsDownUp';
 import { ArrowsOutIcon } from '@phosphor-icons/react/dist/ssr/ArrowsOut';
+import { ArrowSquareOutIcon } from '@phosphor-icons/react/dist/ssr/ArrowSquareOut';
 import { ArticleIcon } from '@phosphor-icons/react/dist/ssr/Article';
+import { BookOpenIcon } from '@phosphor-icons/react/dist/ssr/BookOpen';
 import { BuildingIcon } from '@phosphor-icons/react/dist/ssr/Building';
 import { CalendarBlankIcon } from '@phosphor-icons/react/dist/ssr/CalendarBlank';
 import { CalendarPlusIcon } from '@phosphor-icons/react/dist/ssr/CalendarPlus';
 import { ChartBarIcon } from '@phosphor-icons/react/dist/ssr/ChartBar';
 import { ChartLineUpIcon } from '@phosphor-icons/react/dist/ssr/ChartLineUp';
+import { ChatCircleTextIcon } from '@phosphor-icons/react/dist/ssr/ChatCircleText';
 import { ChatsIcon } from '@phosphor-icons/react/dist/ssr/Chats';
 import { CheckCircleIcon } from '@phosphor-icons/react/dist/ssr/CheckCircle';
+import { ClockIcon } from '@phosphor-icons/react/dist/ssr/Clock';
+import { CloudIcon } from '@phosphor-icons/react/dist/ssr/Cloud';
 import { CodepenLogoIcon } from '@phosphor-icons/react/dist/ssr/CodepenLogo';
+import { CoinsIcon } from '@phosphor-icons/react/dist/ssr/Coins';
+import { CopyIcon } from '@phosphor-icons/react/dist/ssr/Copy';
 import { CpuIcon } from '@phosphor-icons/react/dist/ssr/Cpu';
 import { CreditCardIcon } from '@phosphor-icons/react/dist/ssr/CreditCard';
 import { CurrencyDollarIcon } from '@phosphor-icons/react/dist/ssr/CurrencyDollar';
@@ -34,6 +41,7 @@ import { HouseSimpleIcon } from '@phosphor-icons/react/dist/ssr/HouseSimple';
 import { ImageIcon } from '@phosphor-icons/react/dist/ssr/Image';
 import { KeyIcon } from '@phosphor-icons/react/dist/ssr/Key';
 import { LightbulbIcon } from '@phosphor-icons/react/dist/ssr/Lightbulb';
+import { LightningIcon } from '@phosphor-icons/react/dist/ssr/Lightning';
 import { LinkBreakIcon } from '@phosphor-icons/react/dist/ssr/LinkBreak';
 import { ListIcon } from '@phosphor-icons/react/dist/ssr/List';
 import { LockIcon } from '@phosphor-icons/react/dist/ssr/Lock';
@@ -53,12 +61,16 @@ import { QuestionIcon } from '@phosphor-icons/react/dist/ssr/Question';
 import { RowsIcon } from '@phosphor-icons/react/dist/ssr/Rows';
 import { ScalesIcon } from '@phosphor-icons/react/dist/ssr/Scales';
 import { SealCheckIcon } from '@phosphor-icons/react/dist/ssr/SealCheck';
+import { ShieldCheckIcon } from '@phosphor-icons/react/dist/ssr/ShieldCheck';
 import { ShieldStarIcon } from '@phosphor-icons/react/dist/ssr/ShieldStar';
 import { SidebarSimpleIcon } from '@phosphor-icons/react/dist/ssr/SidebarSimple';
 import { SparkleIcon } from '@phosphor-icons/react/dist/ssr/Sparkle';
 import { SquaresFourIcon } from '@phosphor-icons/react/dist/ssr/SquaresFour';
 import { StarIcon } from '@phosphor-icons/react/dist/ssr/Star';
+import { ThumbsDownIcon } from '@phosphor-icons/react/dist/ssr/ThumbsDown';
+import { ThumbsUpIcon } from '@phosphor-icons/react/dist/ssr/ThumbsUp';
 import { TrashIcon } from '@phosphor-icons/react/dist/ssr/Trash';
+import { TreeStructureIcon } from '@phosphor-icons/react/dist/ssr/TreeStructure';
 import { TreeViewIcon } from '@phosphor-icons/react/dist/ssr/TreeView';
 import { UserIcon } from '@phosphor-icons/react/dist/ssr/User';
 import { UserCheckIcon } from '@phosphor-icons/react/dist/ssr/UserCheck';
@@ -207,6 +219,21 @@ const icons = [
   [Weighted.UserCheckRegularIcon, UserCheckIcon, 'regular'],
   [Weighted.UsersRegularIcon, UsersIcon, 'regular'],
   [Weighted.HardDrivesRegularIcon, HardDrivesIcon, 'regular'],
+  [Weighted.BookOpenRegularIcon, BookOpenIcon, 'regular'],
+  [Weighted.ClockRegularIcon, ClockIcon, 'regular'],
+  [Weighted.CloudRegularIcon, CloudIcon, 'regular'],
+  [Weighted.CoinsRegularIcon, CoinsIcon, 'regular'],
+  [Weighted.CopyRegularIcon, CopyIcon, 'regular'],
+  [Weighted.HouseSimpleRegularIcon, HouseSimpleIcon, 'regular'],
+  [Weighted.ArrowSquareOutRegularIcon, ArrowSquareOutIcon, 'regular'],
+  [Weighted.ThumbsUpRegularIcon, ThumbsUpIcon, 'regular'],
+  [Weighted.ThumbsDownRegularIcon, ThumbsDownIcon, 'regular'],
+  [Weighted.ThumbsUpFillIcon, ThumbsUpIcon, 'fill'],
+  [Weighted.ThumbsDownFillIcon, ThumbsDownIcon, 'fill'],
+  [Weighted.TreeStructureFillIcon, TreeStructureIcon, 'fill'],
+  [Weighted.ShieldCheckFillIcon, ShieldCheckIcon, 'fill'],
+  [Weighted.ChatCircleTextFillIcon, ChatCircleTextIcon, 'fill'],
+  [Weighted.LightningFillIcon, LightningIcon, 'fill'],
 ] as const;
 
 const fixedWeightIcons = Object.entries(Weighted).filter(
