@@ -472,9 +472,9 @@ describe('SplitViewPane', () => {
 
     rerender(pane(true));
 
-    expect(screen.getByTestId('split-view-pane')).toHaveStyle({
-      left: '0px',
-    });
+    expect(screen.getByTestId('split-view-pane').style.left).toBe(
+      'var(--split-view-pane-expanded-left, 0px)'
+    );
     expect(
       screen.getByTestId('split-view-pane-resize-handle')
     ).not.toBeVisible();

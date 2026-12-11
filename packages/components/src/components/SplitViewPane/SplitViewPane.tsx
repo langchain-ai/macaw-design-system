@@ -39,6 +39,8 @@ export { HeaderTitleActionSlot } from './SplitViewPaneHeader';
 
 const PaneDepth = createContext<number>(0);
 
+const EXPANDED_LEFT = 'var(--split-view-pane-expanded-left, 0px)';
+
 const PANE_TRANSITION_CLASSES = {
   enter: 'duration-normal motion-reduce:duration-0',
   enterFrom: 'opacity-0',
@@ -130,6 +132,7 @@ export type SplitViewPaneProps = {
       title?: ReactNode;
       onClose: () => void;
       onExpand?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+      /** Expanded, the pane spans from `--split-view-pane-expanded-left` (default 0) to the right edge. */
       expanded?: boolean;
       onNext?: () => void;
       onPrevious?: () => void;
@@ -320,7 +323,10 @@ export function SplitViewPane({
               <TransitionChild as={Fragment} {...PANE_TRANSITION_CLASSES}>
                 <div
                   ref={containerRef}
-                  style={{ left, right: `var(--polly-chat-width, 0px)` }}
+                  style={{
+                    left: expanded ? EXPANDED_LEFT : left,
+                    right: `var(--polly-chat-width, 0px)`,
+                  }}
                   className={cn(
                     'fixed inset-0 shadow-lg',
                     !open && 'pointer-events-none',

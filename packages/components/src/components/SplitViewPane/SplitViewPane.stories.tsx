@@ -171,9 +171,15 @@ export const Expanded: StoryObj<typeof SplitViewPane> = {
       expect(pane.getAnimations({ subtree: true })).toHaveLength(0)
     );
     const initialLeft = pane.style.left;
+    const root = canvasElement.ownerDocument.documentElement;
+    root.style.setProperty('--split-view-pane-expanded-left', '64px');
 
-    await userEvent.click(page.getByRole('button', { name: 'Expand' }));
-    await waitFor(() => expect(pane.style.left).toBe('0px'));
+    try {
+      await userEvent.click(page.getByRole('button', { name: 'Expand' }));
+      await waitFor(() => expect(pane.getBoundingClientRect().left).toBe(64));
+    } finally {
+      root.style.removeProperty('--split-view-pane-expanded-left');
+    }
 
     await userEvent.click(page.getByRole('button', { name: 'Collapse' }));
     await waitFor(() => expect(pane.style.left).toBe(initialLeft));
