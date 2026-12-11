@@ -122,6 +122,7 @@ export type SplitViewPaneProps = {
       title?: undefined;
       onClose?: undefined;
       onExpand?: undefined;
+      expanded?: undefined;
       onNext?: undefined;
       onPrevious?: undefined;
     }
@@ -129,6 +130,7 @@ export type SplitViewPaneProps = {
       title?: ReactNode;
       onClose: () => void;
       onExpand?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+      expanded?: boolean;
       onNext?: () => void;
       onPrevious?: () => void;
     }
@@ -138,6 +140,7 @@ export function SplitViewPane({
   open,
   onClose,
   onExpand,
+  expanded,
   onNext,
   onPrevious,
   children,
@@ -173,6 +176,7 @@ export function SplitViewPane({
     defaultWidthPx,
     overrideWidthPx,
     minWidthPx,
+    expanded,
     open,
   });
   const onCloseRef = useRef(onClose);
@@ -263,6 +267,7 @@ export function SplitViewPane({
         open={open}
         onClose={handleCloseClick}
         onExpand={onExpand}
+        expanded={expanded}
         onNext={onNext}
         onPrevious={onPrevious}
         hideArrows={hideArrows}
@@ -358,6 +363,7 @@ export function SplitViewPane({
                   aria-valuemax={maximumLeft}
                   aria-valuenow={left}
                   tabIndex={0}
+                  hidden={expanded}
                   data-split-view-pane-resize-handle
                   data-testid="split-view-pane-resize-handle"
                   className={cn(

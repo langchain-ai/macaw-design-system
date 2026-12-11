@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 
+import { expect, waitFor, within } from 'storybook/test';
+
 import { TooltipProvider } from '@radix-ui/react-tooltip';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -109,6 +111,7 @@ function RunSummary({ run }: { run: Run | undefined }) {
 export const RunDetails: StoryObj<typeof SplitViewPane> = {
   render: () => {
     const [open, setOpen] = useState(false);
+    const [expanded, setExpanded] = useState(false);
     const [selectedIndex, setSelectedIndex] = useState(0);
     const handleNext =
       selectedIndex < runs.length - 1
@@ -136,6 +139,8 @@ export const RunDetails: StoryObj<typeof SplitViewPane> = {
         <SplitViewPane
           open={open}
           onClose={() => setOpen(false)}
+          onExpand={() => setExpanded((value) => !value)}
+          expanded={expanded}
           onNext={handleNext}
           onPrevious={handlePrevious}
           title="Run details"
@@ -150,6 +155,31 @@ export const RunDetails: StoryObj<typeof SplitViewPane> = {
         </SplitViewPane>
       </div>
     );
+  },
+};
+
+export const Expanded: StoryObj<typeof SplitViewPane> = {
+  ...RunDetails,
+  tags: ['a11y-test'],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Open run details' })
+    );
+    const pane = await page.findByTestId('split-view-pane');
+    await waitFor(() =>
+      expect(pane.getAnimations({ subtree: true })).toHaveLength(0)
+    );
+    const initialLeft = pane.style.left;
+
+    await userEvent.click(page.getByRole('button', { name: 'Expand' }));
+    await waitFor(() => expect(pane.style.left).toBe('0px'));
+
+    await userEvent.click(page.getByRole('button', { name: 'Collapse' }));
+    await waitFor(() => expect(pane.style.left).toBe(initialLeft));
+    await expect(
+      page.getByRole('button', { name: 'Expand' })
+    ).toBeInTheDocument();
   },
 };
 
