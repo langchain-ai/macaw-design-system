@@ -1,3 +1,13 @@
+## 1.10.5 (2026-12-11)
+
+### 🚀 Features
+
+- **components:** add expanded state to SplitViewPane ([#198](https://github.com/langchain-ai/macaw-design-system/pull/198))
+
+### ❤️ Thank You
+
+- Sera
+
 ## 1.10.4 (2026-12-10)
 
 ### 🚀 Features
