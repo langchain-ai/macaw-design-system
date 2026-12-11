@@ -60,6 +60,8 @@ interface CommandMenuBaseProps {
   showSelectedIndicator?: boolean;
   /** Disable client-side filtering by cmdk (default: false). Set true for server-side filtering. */
   disableFilter?: boolean;
+  /** Score an item for a nonempty query. Higher scores rank first; zero hides it. */
+  filter?: (item: CommandMenuItem, query: string) => number;
   /** Callback when the search input value changes. Useful for server-side filtering. */
   onSearchChange?: (query: string) => void;
   /** Custom render function for each item */
@@ -132,6 +134,7 @@ export function CommandMenu({
   hideSearch,
   showSelectedIndicator = true,
   disableFilter,
+  filter,
   onSearchChange,
   renderItem,
   inputSize = 'sm',
@@ -143,6 +146,35 @@ export function CommandMenu({
   onEndReached,
   endReachedThresholdPx = 50,
 }: CommandMenuProps) {
+  const [query, setQuery] = useState('');
+  const useCustomFilter = Boolean(filter && !disableFilter);
+  const rankItems = (items: CommandMenuItem[]) =>
+    items
+      .map((item) => ({ item, score: filter?.(item, query) ?? 0 }))
+      .filter(({ score }) => score > 0)
+      .sort((a, b) => b.score - a.score);
+  const visibleItems =
+    useCustomFilter && query && items
+      ? rankItems(items).map(({ item }) => item)
+      : items;
+  const visibleGroups =
+    useCustomFilter && query && groups
+      ? groups
+          .map((group) => ({ ...group, ranked: rankItems(group.items) }))
+          .flatMap(({ heading, ranked }) =>
+            ranked[0]
+              ? [
+                  {
+                    heading,
+                    score: ranked[0].score,
+                    items: ranked.map(({ item }) => item),
+                  },
+                ]
+              : []
+          )
+          .sort((a, b) => b.score - a.score)
+      : groups;
+
   // A disabled or missing selection must not prevent cmdk from choosing the first enabled row.
   const menuItems = items ?? groups?.flatMap((group) => group.items) ?? [];
   const canHighlightSelection =
@@ -217,7 +249,7 @@ export function CommandMenu({
         'flex min-h-0 flex-col gap-1.5 p-space-1 outline-hidden',
         className
       )}
-      shouldFilter={disableFilter ? false : undefined}
+      shouldFilter={disableFilter || useCustomFilter ? false : undefined}
       defaultValue={canHighlightSelection ? value : undefined}
       label={placeholder}
       tabIndex={hideSearch ? 0 : -1}
@@ -230,7 +262,10 @@ export function CommandMenu({
           leftDecorator={
             <MagnifyingGlassIcon aria-hidden size={16} weight="regular" />
           }
-          onValueChange={onSearchChange}
+          onValueChange={(search) => {
+            if (useCustomFilter) setQuery(search.trim());
+            onSearchChange?.(search);
+          }}
         />
       )}
       {!loading && (
@@ -243,8 +278,8 @@ export function CommandMenu({
         onScroll={handleScroll}
         aria-busy={loading || undefined}
       >
-        {items && renderItems(items)}
-        {groups?.map((group, i) => (
+        {visibleItems && renderItems(visibleItems)}
+        {visibleGroups?.map((group, i) => (
           <Fragment key={group.heading ?? i}>
             {i > 0 && <CommandSeparator />}
             <CommandGroup heading={group.heading}>
