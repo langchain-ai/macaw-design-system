@@ -4,6 +4,18 @@ Use existing components and semantic tokens. Compose or extend components to sup
 
 Read the relevant [`STYLES.md`](./STYLES.md) sections for token choices, values, and usage rules.
 
+## Where to look
+
+| Question                                    | Owner                                                              |
+| ------------------------------------------- | ------------------------------------------------------------------ |
+| Component choice and behavior               | This file (`DESIGN.md`) and `macaw inspect <name> --json`          |
+| Tokens, spacing, sizing, and casing         | [`STYLES.md`](./STYLES.md) and `@langchain/macaw-tokens`           |
+| Available props and examples                | Installed `dist/catalog.json`, component declarations, and stories |
+| Routing, data, permissions, and app layouts | Consuming application `AGENTS.md` and local skills                 |
+| Marketing voice and campaign design         | Brand/marketing system                                             |
+
+When an older example or consuming page disagrees with this guide or [`STYLES.md`](./STYLES.md), follow the docs and fix or avoid copying the stale pattern.
+
 ## Package contract
 
 Import the package stylesheet once at the application entry point:
@@ -71,6 +83,20 @@ Use existing components for their interaction contracts, not just their appearan
 
 Custom components should compose primitives and keep feature data, permissions, navigation, and domain behavior in the feature. Prefer a few composable parts over large prop surfaces and boolean-driven branches. Use named exports for new components, and update types, stories, and relevant guidance when behavior changes.
 
+## Decisions
+
+Choose by behavior and surface role:
+
+| Decision               | Use                                                                                                                                                                                                         | Avoid                                                                                                           |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Actions and navigation | `Button` for actions; `Link` with an `href` for navigation; `IconButton` with a `label` inside `TooltipProvider` for icon-only actions.                                                                     | Routing through button click handlers or using links for mutations.                                             |
+| Fields and surfaces    | `bg-input` for fields (`bg-input-plain` or `bg-input-disabled` as needed); `bg-popover` for floating layers; `bg-elevated` for raised panes; `bg-surface-level-1..4` for nested regions.                    | Primitive colors, raised-pane backgrounds on menus, or fading an entire disabled field with opacity.            |
+| Loading                | `ThinkingState` for active AI work; `Spinner` for routine saves and fetches; `Skeleton` for known content shapes; `LinearProgress` for regional loading; `ProgressBar` for measurable completion.           | AI indicators for loading chat history or saving settings. Name and announce the active work.                   |
+| Color meaning          | Feedback tokens for validation; `status-*` for run/system states; `@langchain/macaw-components/utils/chartColors` for chart colors.                                                                         | Raw `var(--viz-*)` values or categorical colors for validation. Pair state colors with text, shape, or an icon. |
+| Overlays and notices   | `Dialog` for a short blocking task; `Pane` for substantial editing; `Popover` for anchored controls; `HoverCard` for non-essential previews; toasts for transient results; `Banner` for persistent notices. | Crowded dialogs or stacked banners. Give dialogs accessible titles and use `ToastProvider` with `useToast`.     |
+
+Verify the rendered behavior using the [quality checklist](#quality-bar).
+
 ## Chat
 
 Import the tool-call presentation family from
@@ -81,13 +107,6 @@ root barrel. `@langchain/macaw-components/ChatThread` composes them into an
 agent conversation view that adapts a LangGraph `useStream` handle by default
 or takes your own adapter's output. See [CHAT.md](./CHAT.md) for the
 host/component boundary.
-
-## Tabs
-
-Use `responsiveHeight` on `TabList` when its parent establishes a row height.
-The list fills that row, and each `TabLabel` centers its contents vertically
-with 8px block padding and keeps the selection indicator at the bottom edge.
-Without `responsiveHeight`, the list keeps its intrinsic height.
 
 ## Tabs
 
@@ -445,7 +464,13 @@ Component size names are family-specific. Use the tiers supported by the compone
 
 Treat loading, empty, ready, error, disabled, and narrow-width behavior as part of the feature. Minimize layout shift. Keep focus styles visible and preserve keyboard behavior. Validate destructive or permission-gated changes before presenting them as complete. Error copy should state what happened or what the user must fix.
 
-For visible changes, run the affected page or Storybook story and inspect the relevant interaction, edge states, and dark mode. Lint and unit tests do not establish visual correctness.
+For visible changes, run the affected page or Storybook story and verify:
+
+- the specific route or story in both light and dark themes and relevant narrow widths,
+- keyboard behavior (Tab order, Enter/Space activation, Escape dismissal, and focus return),
+- relevant loading, empty, error, and disabled states, and any unresolved defects or unverified states.
+
+Lint, unit tests, and a static screenshot alone do not establish visual, interaction, or accessibility correctness.
 
 ## Source map (Macaw repository)
 

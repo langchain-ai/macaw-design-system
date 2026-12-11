@@ -1,6 +1,9 @@
+import { useState } from 'react';
+
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button } from '../Button/Button';
+import { Input } from '../Input/Input';
 import { Text } from '../Text/Text';
 import {
   Popover,
@@ -29,7 +32,7 @@ const meta = {
   tags: ['autodocs', 'floating', 'content', 'anchored', 'overlay'],
   decorators: [
     (Story) => (
-      <div className="p-20">
+      <div className="p-space-9">
         <Story />
       </div>
     ),
@@ -91,8 +94,11 @@ export const Variants: Story = {
   ),
 };
 
-export const WithForm: Story = {
-  render: () => (
+function PopoverFormDemo() {
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+
+  return (
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="outlined" color="secondary" size="sm">
@@ -104,31 +110,29 @@ export const WithForm: Story = {
           <Text variant="sm" weight="semibold">
             Settings
           </Text>
-          <div className="flex flex-col gap-space-1">
-            <Text variant="xs" className="text-secondary">
-              Name
-            </Text>
-            {/* eslint-disable-next-line react/forbid-elements */}
-            <input
-              className="rounded-md border border-secondary bg-transparent px-2.5 py-1.5 text-sm outline-hidden focus:border-brand"
-              placeholder="Enter name..."
-            />
-          </div>
-          <div className="flex flex-col gap-space-1">
-            <Text variant="xs" className="text-secondary">
-              Description
-            </Text>
-            {/* eslint-disable-next-line react/forbid-elements */}
-            <input
-              className="rounded-md border border-secondary bg-transparent px-2.5 py-1.5 text-sm outline-hidden focus:border-brand"
-              placeholder="Enter description..."
-            />
-          </div>
+          <Input
+            label="Name"
+            size="sm"
+            value={name}
+            onChange={setName}
+            placeholder="Enter name..."
+          />
+          <Input
+            label="Description"
+            size="sm"
+            value={description}
+            onChange={setDescription}
+            placeholder="Enter description..."
+          />
           <Button size="sm">Save</Button>
         </div>
       </PopoverContent>
     </Popover>
-  ),
+  );
+}
+
+export const WithForm: Story = {
+  render: () => <PopoverFormDemo />,
 };
 
 export const WithArrow: Story = {

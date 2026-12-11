@@ -84,7 +84,7 @@ const getOrCreateClassHighlighter = (() => {
           tags.self,
           tags.namespace,
         ],
-        class: 'text-[#b15c00] dark:text-[#ff9e64]',
+        class: 'text-[#a85700] dark:text-[#ff9e64]',
       },
       {
         tag: [tags.typeName],
@@ -116,7 +116,7 @@ const getOrCreateClassHighlighter = (() => {
       },
       {
         tag: tags.heading,
-        class: 'text-[#b15c00] font-semibold dark:text-[#89ddff]',
+        class: 'text-[#a85700] font-semibold dark:text-[#89ddff]',
       },
       {
         tag: [tags.atom, tags.bool, tags.special(tags.variableName)],

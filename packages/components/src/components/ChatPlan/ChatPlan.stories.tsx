@@ -35,6 +35,17 @@ const meta = {
   component: ChatPlan,
   parameters: {
     layout: 'centered',
+    a11y: {
+      // Plan toggles summarize progress without repeating the current task.
+      config: {
+        rules: [
+          {
+            id: 'label-content-name-mismatch',
+            selector: ':not(button[aria-controls][aria-label^="Plan:"])',
+          },
+        ],
+      },
+    },
     docs: {
       description: {
         component: `- An agent's task list, such as the todos a deep agent writes with \`write_todos\`. Map each todo to an item with a stable ID.
@@ -215,6 +226,21 @@ export const SharedDrawer: Story = {
     </div>
   ),
   parameters: {
+    a11y: {
+      config: {
+        rules: [
+          {
+            id: 'label-content-name-mismatch',
+            selector: ':not(button[aria-controls][aria-label^="Plan:"])',
+          },
+          // The stacked demo repeats the default plan landmark name.
+          {
+            id: 'landmark-unique',
+            selector: ':not(section[aria-label="Plan"])',
+          },
+        ],
+      },
+    },
     docs: {
       description: {
         story:

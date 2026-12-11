@@ -142,6 +142,19 @@ const meta = {
   ),
   parameters: {
     layout: 'centered',
+    a11y: {
+      config: {
+        // Existing detail/inspect names omit visible summaries or status text.
+        // Consumers query these names, so changing them needs coordination.
+        rules: [
+          {
+            id: 'label-content-name-mismatch',
+            selector:
+              ':not(button[aria-controls][aria-label^="Details for "], button[aria-label*=" tool call: "])',
+          },
+        ],
+      },
+    },
     docs: {
       description: {
         component: `- Default shows summaries and expandable details; Simple is a status-only row.
