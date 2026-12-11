@@ -96,4 +96,87 @@ describe('GroupedTabs', () => {
     await user.tab();
     expect(screen.getByRole('button', { name: 'JSON' })).toHaveFocus();
   });
+
+  it('keeps the active indicator aligned under ancestor scale transforms', () => {
+    const { rerender } = render(
+      <GroupedTabs
+        size="sm"
+        className="w-full"
+        value="table"
+        onChange={() => {}}
+        options={[
+          { value: 'table', display: 'Table' },
+          { value: 'chart', display: 'Chart' },
+        ]}
+        data-testid="scaled-tabs"
+      />
+    );
+
+    const group = screen.getByTestId('scaled-tabs');
+    const activeButton = screen.getByRole('button', { name: 'Table' });
+
+    Object.defineProperties(group, {
+      clientWidth: { value: 646, configurable: true },
+      clientHeight: { value: 30, configurable: true },
+      clientLeft: { value: 1, configurable: true },
+      clientTop: { value: 1, configurable: true },
+      offsetWidth: { value: 648, configurable: true },
+      offsetHeight: { value: 32, configurable: true },
+    });
+    Object.defineProperties(activeButton, {
+      offsetParent: { value: group, configurable: true },
+      offsetLeft: { value: 2, configurable: true },
+      offsetTop: { value: 2, configurable: true },
+      offsetWidth: { value: 86, configurable: true },
+      offsetHeight: { value: 26, configurable: true },
+    });
+    vi.spyOn(group, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(100, 50, 648 * 0.98, 32)
+    );
+    vi.spyOn(activeButton, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(100 + 3 * 0.98, 53, 86 * 0.98, 26)
+    );
+
+    rerender(
+      <GroupedTabs
+        size="md"
+        className="w-full"
+        value="table"
+        onChange={() => {}}
+        options={[
+          { value: 'table', display: 'Table' },
+          { value: 'chart', display: 'Chart' },
+        ]}
+        data-testid="scaled-tabs"
+      />
+    );
+
+    const indicator = group.querySelector<HTMLDivElement>(
+      '[aria-hidden="true"]'
+    );
+    expect(indicator?.style.clipPath).toBe(
+      'inset(2px 558px 2px 2px round 4px)'
+    );
+
+    Object.defineProperty(activeButton, 'offsetParent', {
+      value: null,
+      configurable: true,
+    });
+    rerender(
+      <GroupedTabs
+        size="sm"
+        className="w-full"
+        value="table"
+        onChange={() => {}}
+        options={[
+          { value: 'table', display: 'Table' },
+          { value: 'chart', display: 'Chart' },
+        ]}
+        data-testid="scaled-tabs"
+      />
+    );
+    expect(indicator?.style.clipPath).toBe(
+      'inset(2px 558px 2px 2px round 2px)'
+    );
+  });
 });
