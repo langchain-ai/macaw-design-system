@@ -225,9 +225,7 @@ export function useSplitViewPaneResize(props: {
   }, [props, left, width]);
 
   return {
-    left: props.expanded
-      ? clampLeft(MINIMUM_LEFT_MARGIN_PX, width, props.minWidthPx)
-      : left,
+    left: props.expanded ? 0 : left,
     width,
     onMouseDown,
     onKeyDown,

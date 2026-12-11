@@ -473,8 +473,11 @@ describe('SplitViewPane', () => {
     rerender(pane(true));
 
     expect(screen.getByTestId('split-view-pane')).toHaveStyle({
-      left: '100px',
+      left: '0px',
     });
+    expect(
+      screen.getByTestId('split-view-pane-resize-handle')
+    ).not.toBeVisible();
     expect(screen.getByRole('button', { name: 'Collapse' })).toBeVisible();
 
     rerender(pane(false));

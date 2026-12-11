@@ -173,7 +173,7 @@ export const Expanded: StoryObj<typeof SplitViewPane> = {
     const initialLeft = pane.style.left;
 
     await userEvent.click(page.getByRole('button', { name: 'Expand' }));
-    await waitFor(() => expect(pane.style.left).toBe('100px'));
+    await waitFor(() => expect(pane.style.left).toBe('0px'));
 
     await userEvent.click(page.getByRole('button', { name: 'Collapse' }));
     await waitFor(() => expect(pane.style.left).toBe(initialLeft));

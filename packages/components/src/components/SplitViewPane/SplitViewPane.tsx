@@ -363,6 +363,7 @@ export function SplitViewPane({
                   aria-valuemax={maximumLeft}
                   aria-valuenow={left}
                   tabIndex={0}
+                  hidden={expanded}
                   data-split-view-pane-resize-handle
                   data-testid="split-view-pane-resize-handle"
                   className={cn(
