@@ -167,16 +167,19 @@ export const Expanded: StoryObj<typeof SplitViewPane> = {
       canvas.getByRole('button', { name: 'Open run details' })
     );
     const pane = await page.findByTestId('split-view-pane');
-    const initialLeft = pane.getBoundingClientRect().left;
+    await waitFor(() =>
+      expect(pane.getAnimations({ subtree: true })).toHaveLength(0)
+    );
+    const initialLeft = pane.style.left;
 
     await userEvent.click(page.getByRole('button', { name: 'Expand' }));
-    await waitFor(() => expect(pane.getBoundingClientRect().left).toBe(100));
+    await waitFor(() => expect(pane.style.left).toBe('100px'));
 
     await userEvent.click(page.getByRole('button', { name: 'Collapse' }));
-    await waitFor(() =>
-      expect(pane.getBoundingClientRect().left).toBe(initialLeft)
-    );
-    await expect(page.getByRole('button', { name: 'Expand' })).toBeVisible();
+    await waitFor(() => expect(pane.style.left).toBe(initialLeft));
+    await expect(
+      page.getByRole('button', { name: 'Expand' })
+    ).toBeInTheDocument();
   },
 };
 

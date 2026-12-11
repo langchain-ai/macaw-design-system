@@ -483,6 +483,65 @@ describe('SplitViewPane', () => {
     expect(screen.getByRole('button', { name: 'Expand' })).toBeVisible();
   });
 
+  it('collapses to its default width when mounted expanded', () => {
+    const pane = (expanded: boolean) => (
+      <SplitViewPane
+        open
+        onClose={() => {}}
+        onExpand={() => {}}
+        expanded={expanded}
+      >
+        Pane content
+      </SplitViewPane>
+    );
+    const { unmount } = render(pane(false));
+    const defaultLeft = screen.getByTestId('split-view-pane').style.left;
+    unmount();
+
+    const { rerender } = render(pane(true));
+    rerender(pane(false));
+
+    expect(screen.getByTestId('split-view-pane').style.left).toBe(defaultLeft);
+  });
+
+  it('keeps the saved width while expanded', () => {
+    const observers = new Map<Element, () => void>();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private callback: () => void) {}
+        observe(element: Element) {
+          observers.set(element, this.callback);
+        }
+        unobserve(element: Element) {
+          observers.delete(element);
+        }
+        disconnect() {}
+      }
+    );
+    const key = 'SidePanelGroup:sizes:expanded-test';
+    const pane = (expanded: boolean) => (
+      <SplitViewPane
+        open
+        sidePaneId="expanded-test"
+        onClose={() => {}}
+        onExpand={() => {}}
+        expanded={expanded}
+      >
+        Pane content
+      </SplitViewPane>
+    );
+    const { rerender } = render(pane(false));
+    const element = screen.getByTestId('split-view-pane');
+    act(() => observers.get(element)?.());
+    const savedRatio = localStorage.getItem(key);
+
+    rerender(pane(true));
+    act(() => observers.get(element)?.());
+
+    expect(localStorage.getItem(key)).toBe(savedRatio);
+  });
+
   it('stops handling outside clicks after it closes', () => {
     const onClose = vi.fn();
     const { rerender } = render(

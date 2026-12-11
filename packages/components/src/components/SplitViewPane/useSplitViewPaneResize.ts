@@ -103,29 +103,26 @@ export function useSplitViewPaneResize(props: {
   }, []);
 
   useEffect(() => {
-    if (props.overrideWidthPx) {
+    if (props.overrideWidthPx && !props.expanded) {
       const desiredWidth = props.overrideWidthPx - props.offsetPx;
 
       setLeft(clampLeft(width - desiredWidth, width, props.minWidthPx));
     }
-  }, [props.overrideWidthPx, props.offsetPx, props.minWidthPx, width]);
+  }, [
+    props.overrideWidthPx,
+    props.offsetPx,
+    props.minWidthPx,
+    props.expanded,
+    width,
+  ]);
 
-  const leftRef = useRef(left);
-  leftRef.current = left;
-  const leftBeforeExpand = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (props.expanded) {
-      leftBeforeExpand.current ??= leftRef.current;
-      setLeft(MINIMUM_LEFT_MARGIN_PX);
-    } else if (leftBeforeExpand.current != null) {
-      setLeft(leftBeforeExpand.current);
-      leftBeforeExpand.current = null;
-    }
-  }, [props.expanded]);
+  // Expanding is display-only, so the saved width survives it.
+  const expandedRef = useRef(props.expanded);
+  expandedRef.current = props.expanded;
 
   const onMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
+    if (expandedRef.current) return;
     resizing.current = true;
     if (target.current) {
       target.current.dataset.resizeHandleActive = 'true';
@@ -178,7 +175,7 @@ export function useSplitViewPaneResize(props: {
 
   const onResize = useCallback(() => {
     setWidth(getAvailableWidth(container.current));
-    if (container.current) {
+    if (container.current && !expandedRef.current) {
       // Inline position excludes the slide transition's visual transform.
       doResizeBounded(Number.parseFloat(container.current.style.left));
     }
@@ -195,7 +192,7 @@ export function useSplitViewPaneResize(props: {
             : e.key === 'End'
               ? width
               : undefined;
-    if (desiredLeft === undefined) return;
+    if (desiredLeft === undefined || props.expanded) return;
 
     e.preventDefault();
     doResizeBounded(desiredLeft);
@@ -228,7 +225,9 @@ export function useSplitViewPaneResize(props: {
   }, [props, left, width]);
 
   return {
-    left,
+    left: props.expanded
+      ? clampLeft(MINIMUM_LEFT_MARGIN_PX, width, props.minWidthPx)
+      : left,
     width,
     onMouseDown,
     onKeyDown,
