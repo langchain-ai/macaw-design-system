@@ -8,6 +8,17 @@ privately through [SECURITY.md](SECURITY.md).
 
 All contributors must follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
+## Where changes land
+
+Macaw is developed in `sdks/macaw` in LangChain's internal monorepo, and
+Copybara pushes each merged change from there to this repository's `main`.
+Open issues and pull requests here; maintainers make accepted changes in the
+monorepo so the next export does not revert them.
+
+Do not edit the `CHANGELOG.md` files or the `version` in the package manifests.
+The release workflow writes them on this repository's `main`, and the export
+leaves them there.
+
 ## Develop locally
 
 Use the Node.js version supported by `engines.node` and the pnpm version pinned
@@ -60,11 +71,11 @@ command in place of `pnpm dev` if it differs. Wait for the Macaw build to finish
 before starting the application. After editing Macaw source, rerun `pnpm build-all`
 from the Macaw checkout to update the linked packages.
 
-Relative paths work too. For example, if `langchainplus` and `macaw-design-system`
-are sibling checkouts, run this from `langchainplus/smith-frontend`:
+Relative paths work too. For example, in LangChain's monorepo, where Macaw is
+`sdks/macaw`, run this from `smith-frontend`:
 
 ```sh
-pnpm link ../../macaw-design-system/packages/components
+pnpm link ../sdks/macaw/packages/components
 ```
 
 Link `packages/tokens` too when testing direct imports from
