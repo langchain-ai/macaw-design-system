@@ -1,6 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { useLayoutEffect, useState } from 'react';
 
+import { CornersInIcon } from '@phosphor-icons/react/dist/ssr/CornersIn';
 import { CornersOutIcon } from '@phosphor-icons/react/dist/ssr/CornersOut';
 
 import {
@@ -21,6 +22,7 @@ export function SplitViewPaneHeader({
   title,
   onClose,
   onExpand,
+  expanded,
   onNext,
   onPrevious,
   hideArrows,
@@ -31,6 +33,7 @@ export function SplitViewPaneHeader({
   title: ReactNode;
   onClose?: () => void;
   onExpand?: (event: MouseEvent<HTMLButtonElement>) => void;
+  expanded?: boolean;
   onNext?: () => void;
   onPrevious?: () => void;
   hideArrows?: boolean;
@@ -69,8 +72,8 @@ export function SplitViewPaneHeader({
 
       {visibleOnExpand && (
         <IconButton
-          label="Expand"
-          icon={CornersOutIcon}
+          label={expanded ? 'Collapse' : 'Expand'}
+          icon={expanded ? CornersInIcon : CornersOutIcon}
           onClick={visibleOnExpand}
           variant="plain"
           color="secondary"

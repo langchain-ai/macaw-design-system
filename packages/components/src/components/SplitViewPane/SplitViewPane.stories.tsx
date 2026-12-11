@@ -109,6 +109,7 @@ function RunSummary({ run }: { run: Run | undefined }) {
 export const RunDetails: StoryObj<typeof SplitViewPane> = {
   render: () => {
     const [open, setOpen] = useState(false);
+    const [expanded, setExpanded] = useState(false);
     const [selectedIndex, setSelectedIndex] = useState(0);
     const handleNext =
       selectedIndex < runs.length - 1
@@ -136,6 +137,8 @@ export const RunDetails: StoryObj<typeof SplitViewPane> = {
         <SplitViewPane
           open={open}
           onClose={() => setOpen(false)}
+          onExpand={() => setExpanded((value) => !value)}
+          expanded={expanded}
           onNext={handleNext}
           onPrevious={handlePrevious}
           title="Run details"

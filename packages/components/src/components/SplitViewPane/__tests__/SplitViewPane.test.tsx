@@ -456,6 +456,33 @@ describe('SplitViewPane', () => {
     expect(screen.getByRole('button', { name: 'Expand' })).toBeVisible();
   });
 
+  it('widens while expanded and restores the previous width', () => {
+    const pane = (expanded: boolean) => (
+      <SplitViewPane
+        open
+        onClose={() => {}}
+        onExpand={() => {}}
+        expanded={expanded}
+      >
+        Pane content
+      </SplitViewPane>
+    );
+    const { rerender } = render(pane(false));
+    const initialLeft = screen.getByTestId('split-view-pane').style.left;
+
+    rerender(pane(true));
+
+    expect(screen.getByTestId('split-view-pane')).toHaveStyle({
+      left: '100px',
+    });
+    expect(screen.getByRole('button', { name: 'Collapse' })).toBeVisible();
+
+    rerender(pane(false));
+
+    expect(screen.getByTestId('split-view-pane').style.left).toBe(initialLeft);
+    expect(screen.getByRole('button', { name: 'Expand' })).toBeVisible();
+  });
+
   it('stops handling outside clicks after it closes', () => {
     const onClose = vi.fn();
     const { rerender } = render(

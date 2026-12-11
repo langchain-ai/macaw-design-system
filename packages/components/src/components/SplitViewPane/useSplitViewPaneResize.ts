@@ -80,6 +80,7 @@ export function useSplitViewPaneResize(props: {
   defaultWidthPx?: number;
   overrideWidthPx?: number;
   minWidthPx?: number;
+  expanded?: boolean;
   open: boolean;
 }) {
   const target = useRef<HTMLDivElement>(null);
@@ -108,6 +109,20 @@ export function useSplitViewPaneResize(props: {
       setLeft(clampLeft(width - desiredWidth, width, props.minWidthPx));
     }
   }, [props.overrideWidthPx, props.offsetPx, props.minWidthPx, width]);
+
+  const leftRef = useRef(left);
+  leftRef.current = left;
+  const leftBeforeExpand = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (props.expanded) {
+      leftBeforeExpand.current ??= leftRef.current;
+      setLeft(MINIMUM_LEFT_MARGIN_PX);
+    } else if (leftBeforeExpand.current != null) {
+      setLeft(leftBeforeExpand.current);
+      leftBeforeExpand.current = null;
+    }
+  }, [props.expanded]);
 
   const onMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
