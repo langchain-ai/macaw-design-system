@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 
+import { expect, waitFor, within } from 'storybook/test';
+
 import { TooltipProvider } from '@radix-ui/react-tooltip';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -153,6 +155,28 @@ export const RunDetails: StoryObj<typeof SplitViewPane> = {
         </SplitViewPane>
       </div>
     );
+  },
+};
+
+export const Expanded: StoryObj<typeof SplitViewPane> = {
+  ...RunDetails,
+  tags: ['a11y-test'],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Open run details' })
+    );
+    const pane = await page.findByTestId('split-view-pane');
+    const initialLeft = pane.getBoundingClientRect().left;
+
+    await userEvent.click(page.getByRole('button', { name: 'Expand' }));
+    await waitFor(() => expect(pane.getBoundingClientRect().left).toBe(100));
+
+    await userEvent.click(page.getByRole('button', { name: 'Collapse' }));
+    await waitFor(() =>
+      expect(pane.getBoundingClientRect().left).toBe(initialLeft)
+    );
+    await expect(page.getByRole('button', { name: 'Expand' })).toBeVisible();
   },
 };
 
