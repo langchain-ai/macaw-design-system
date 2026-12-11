@@ -226,8 +226,15 @@ feature-owned UI. Content over 20,000 characters skips Markdown and renders as
 plain text: linkified and truncated behind Show more by default, in a
 virtualized viewport without linkification when `containerHeight` is set, or in
 full with `fullLength`. Markdown tables remain semantic, horizontally
-scrollable tables; use a feature-owned data-grid integration when sorting,
-selection, virtualization, copy, or export behavior is required.
+scrollable tables. Set `tableActions` to enable **Copy table** (TSV) and
+**Download CSV** (`table.csv`, with spreadsheet formulas neutralized). Use a
+feature-owned data grid for sorting, selection, or virtualization.
+
+Pass `urlTransform` to retain an app-specific URL scheme, such as `ls://`,
+for a custom `components.a` renderer. A custom transform replaces
+`react-markdown`'s default URL filter: allow only the schemes you need and
+fall back to `defaultUrlTransform` from `react-markdown` for all other URLs
+so `javascript:` and `data:` stay blocked.
 
 Fenced code wraps by default to fit narrow chat panes. Set
 `codeOverflow="scroll"` to preserve long lines with horizontal scrolling.

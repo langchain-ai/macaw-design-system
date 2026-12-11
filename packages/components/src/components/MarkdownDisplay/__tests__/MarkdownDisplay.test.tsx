@@ -1,6 +1,7 @@
-import { describe, expect, test } from 'vitest';
+import { defaultUrlTransform } from 'react-markdown';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import { render, screen, within } from '../../../test-utils';
+import { fireEvent, render, screen, within } from '../../../test-utils';
 import { MarkdownDisplay } from '../MarkdownDisplay';
 import { prepareMarkdownXml } from '../prepareMarkdownXml';
 import {
@@ -10,6 +11,10 @@ import {
 } from './xmlCompatibilitySample';
 
 describe('MarkdownDisplay', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
   test('renders GFM content with safe links and task controls', () => {
     render(
       <MarkdownDisplay
@@ -52,6 +57,93 @@ describe('MarkdownDisplay', () => {
     expect(screen.getByRole('region', { name: 'Table' })).toHaveAttribute(
       'tabindex',
       '0'
+    );
+  });
+
+  test('uses the custom URL transform for link overrides', () => {
+    render(
+      <MarkdownDisplay
+        content="[Open project](ls://project/123)"
+        urlTransform={(url) =>
+          url.startsWith('ls://') ? url : defaultUrlTransform(url)
+        }
+        components={{
+          a: ({ children, href }) => <a href={href}>{children}</a>,
+        }}
+      />
+    );
+
+    expect(screen.getByRole('link', { name: 'Open project' })).toHaveAttribute(
+      'href',
+      'ls://project/123'
+    );
+  });
+
+  test('strips javascript: URLs by default', () => {
+    render(<MarkdownDisplay content="[Unsafe](javascript:alert%281%29)" />);
+
+    expect(screen.getByText('Unsafe')).toBeVisible();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  test('opts into table actions and copies rendered table text as TSV', () => {
+    const content =
+      '| Name | Value |\n| --- | --- |\n| **Macaw** | &#9;Ready&#9;&#10;now&#9; |';
+    const { rerender } = render(<MarkdownDisplay content={content} />);
+    expect(
+      screen.queryByRole('button', { name: 'Copy table' })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Download CSV' })
+    ).not.toBeInTheDocument();
+
+    rerender(<MarkdownDisplay content={content} tableActions />);
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeVisible();
+    vi.stubGlobal('isSecureContext', true);
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText');
+    fireEvent.click(screen.getByRole('button', { name: 'Copy table' }));
+
+    expect(writeText).toHaveBeenCalledWith('Name\tValue\nMacaw\tReady now');
+  });
+
+  test('downloads RFC 4180 CSV with spreadsheet formulas neutralized', async () => {
+    const createObjectURL = vi
+      .fn<(blob: Blob) => string>()
+      .mockReturnValue('blob:table');
+    vi.stubGlobal(
+      'URL',
+      class extends URL {
+        static createObjectURL = createObjectURL;
+        static revokeObjectURL = vi.fn();
+      }
+    );
+    let downloadedFile: string | undefined;
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement
+    ) {
+      downloadedFile = this.download;
+    });
+    render(
+      <MarkdownDisplay
+        tableActions
+        content={[
+          '| Formula | Description |',
+          '| --- | --- |',
+          '| =cmd | A, "quote" |',
+          '| &#9;tab | Two&#10;lines |',
+          '| &#13;return | +cmd |',
+          '| -cmd | @cmd |',
+        ].join('\n')}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
+
+    expect(downloadedFile).toBe('table.csv');
+    const blob = createObjectURL.mock.calls[0]?.[0];
+    expect(blob?.type).toBe('text/csv;charset=utf-8');
+    expect(await blob?.text()).toBe(
+      `Formula,Description\r\n'=cmd,"A, ""quote"""\r\n'\ttab,"Two\nlines"\r\n"'\rreturn",'+cmd\r\n'-cmd,'@cmd`
     );
   });
 
