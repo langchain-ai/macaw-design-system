@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import svgr from 'vite-plugin-svgr';
 
 import type { StorybookConfig } from '@storybook/react-vite';
@@ -17,7 +19,12 @@ const config: StorybookConfig = {
     check: false,
     reactDocgen: 'react-docgen-typescript',
     reactDocgenTypescriptOptions: {
+      docgenMode: 'legacy',
+      tsconfigPath: fileURLToPath(
+        new URL('../../../tsconfig.json', import.meta.url)
+      ),
       shouldExtractLiteralValuesFromEnum: true,
+      shouldRemoveUndefinedFromOptional: true,
       propFilter: (prop) =>
         prop.parent ? !/node_modules/.test(prop.parent.fileName) : true,
     },
