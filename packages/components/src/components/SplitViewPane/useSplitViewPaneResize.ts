@@ -225,7 +225,7 @@ export function useSplitViewPaneResize(props: {
   }, [props, left, width]);
 
   return {
-    left: props.expanded ? 0 : left,
+    left,
     width,
     onMouseDown,
     onKeyDown,
