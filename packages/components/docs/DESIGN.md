@@ -50,6 +50,8 @@ Keep capability keywords in the static component-level `tags` array of the story
 
 Use existing components for their interaction contracts, not just their appearance. They own focus handling, keyboard behavior, accessible names, loading states, and responsive details that a styled native element may miss.
 
+Components return focus for you, so do not keep a ref just to call `focus()` after closing something. A `Dialog` or `Pane` returns focus to the element that opened it, or to the trigger of the menu or popover it was opened from; use `onCloseAutoFocus` with `preventDefault()` only to send focus somewhere else. An `Input` action that hides or disables itself, such as a clear button, leaves focus in the field. A `ButtonGroup` control that removes itself, such as a "close view" button, hands focus to the control before it.
+
 - Use `Button` for actions and `Link` for navigation.
 - Use `IconButton` for an icon-only action and provide its `label`, which becomes its accessible name and tooltip. Requires `TooltipProvider`.
 - Use `Attachment` and `AttachmentList` for file rows and thumbnails; consumers own uploads, preview safety, and file operations. Set `disabled` to prevent opening, removal, and custom actions.

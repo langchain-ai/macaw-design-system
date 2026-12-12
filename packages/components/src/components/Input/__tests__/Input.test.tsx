@@ -1,13 +1,45 @@
+import { useState } from 'react';
+
 import { describe, expect, it, vi } from 'vitest';
 
 import { QuestionIcon } from '@phosphor-icons/react/dist/ssr/Question';
+import { XIcon } from '@phosphor-icons/react/dist/ssr/X';
 import userEvent from '@testing-library/user-event';
 
-import { act, fireEvent, render, screen } from '../../../test-utils';
+import { act, fireEvent, render, screen, waitFor } from '../../../test-utils';
 import { IconButton } from '../../IconButton';
 import { Input } from '../Input';
 
+function ClearableSearch() {
+  const [value, setValue] = useState('query');
+  return (
+    <Input
+      label="Search"
+      value={value}
+      onChange={setValue}
+      rightAction={
+        value
+          ? { icon: XIcon, label: 'Clear search', onClick: () => setValue('') }
+          : undefined
+      }
+    />
+  );
+}
+
 describe('Input', () => {
+  it('keeps focus in the field when a keyboard-activated action removes itself', async () => {
+    const user = userEvent.setup();
+    render(<ClearableSearch />);
+
+    await user.click(screen.getByLabelText('Search'));
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Clear search' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(screen.getByLabelText('Search')).toHaveFocus());
+    expect(screen.getByLabelText('Search')).toHaveValue('');
+  });
+
   it('uses the caller value as the source of truth when controlled', async () => {
     const handleChange = vi.fn();
     const user = userEvent.setup();

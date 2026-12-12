@@ -32,6 +32,7 @@ import {
   useCurrentModalLayer,
   useModalLayer,
 } from '../../utils/ModalLayerContext';
+import { useReturnFocus } from '../../utils/returnFocus';
 export { ModalProvider } from '../../utils/ModalLayerContext';
 import { useZIndex } from '../../utils/useZIndex';
 import { ZIndexProvider } from '../../utils/ZIndexContext';
@@ -93,6 +94,10 @@ const DialogEscapeContext = createContext<
   ((event: ReactKeyboardEvent) => void) | undefined
 >(undefined);
 
+const DialogReturnFocusContext = createContext<
+  ((event: Event) => void) | undefined
+>(undefined);
+
 type TitleIconIntent = 'error' | 'warning' | 'info';
 
 interface DialogContentProps extends DataAttributes {
@@ -109,6 +114,11 @@ interface DialogContentProps extends DataAttributes {
   onPointerDownOutside?: RadixDialogContentProps['onPointerDownOutside'];
   onInteractOutside?: RadixDialogContentProps['onInteractOutside'];
   onOpenAutoFocus?: RadixDialogContentProps['onOpenAutoFocus'];
+  /**
+   * Focus returns to the element that opened the dialog, or to the trigger of
+   * the menu or popover it was opened from. Call `preventDefault()` to focus
+   * something else.
+   */
   onCloseAutoFocus?: RadixDialogContentProps['onCloseAutoFocus'];
   onEscapeKeyDown?: RadixDialogContentProps['onEscapeKeyDown'];
   onKeyDown?: RadixDialogContentProps['onKeyDown'];
@@ -129,33 +139,36 @@ export function Dialog({
 }) {
   const layer = useModalLayer(open);
   const zIndex = useZIndex(layer.zIndex ?? zIndices.dialogOverlay);
+  const returnFocus = useReturnFocus(open);
   return (
     <ModalLayerProvider layer={layer}>
       <DialogEscapeContext.Provider value={onEscapeKeyDown}>
-        <ZIndexProvider value={zIndex}>
-          <RadixDialog
-            modal={true}
-            open={open && !layer.suspended}
-            onOpenChange={onOpenChange}
-          >
-            <DialogPortal forceMount={open || undefined}>
-              <DialogOverlay
-                forceMount={open || undefined}
-                className={cn(
-                  'fixed inset-0 bg-overlay',
-                  'data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out motion-reduce:animate-none',
-                  className
-                )}
-                style={{
-                  zIndex,
-                  ...layer.backdropStyle,
-                  display: layer.suspended ? 'none' : undefined,
-                }}
-              />
-              {children}
-            </DialogPortal>
-          </RadixDialog>
-        </ZIndexProvider>
+        <DialogReturnFocusContext.Provider value={returnFocus}>
+          <ZIndexProvider value={zIndex}>
+            <RadixDialog
+              modal={true}
+              open={open && !layer.suspended}
+              onOpenChange={onOpenChange}
+            >
+              <DialogPortal forceMount={open || undefined}>
+                <DialogOverlay
+                  forceMount={open || undefined}
+                  className={cn(
+                    'fixed inset-0 bg-overlay',
+                    'data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out motion-reduce:animate-none',
+                    className
+                  )}
+                  style={{
+                    zIndex,
+                    ...layer.backdropStyle,
+                    display: layer.suspended ? 'none' : undefined,
+                  }}
+                />
+                {children}
+              </DialogPortal>
+            </RadixDialog>
+          </ZIndexProvider>
+        </DialogReturnFocusContext.Provider>
       </DialogEscapeContext.Provider>
     </ModalLayerProvider>
   );
@@ -185,6 +198,7 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
     const dialogZIndex = useZIndex(zIndices.dialogContent);
     const layer = useCurrentModalLayer();
     const onDialogEscape = useContext(DialogEscapeContext);
+    const returnFocus = useContext(DialogReturnFocusContext);
     const hasHeader = Boolean(title || description || showClose);
     // A modal Dialog sets `pointer-events: none` outside this node, so overlays
     // portaled to `document.body` (e.g. Typeahead's Popover) become mouse-inert.
@@ -209,7 +223,10 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
         onPointerDownOutside={onPointerDownOutside}
         onInteractOutside={onInteractOutside}
         onOpenAutoFocus={onOpenAutoFocus}
-        onCloseAutoFocus={onCloseAutoFocus}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event);
+          returnFocus?.(event);
+        }}
         onEscapeKeyDown={onEscapeKeyDown}
         onKeyDown={(event) => {
           onKeyDown?.(event);

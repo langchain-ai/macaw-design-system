@@ -111,11 +111,13 @@ function InputIconSlot({
   action,
   size,
   disabled,
+  inputId,
 }: {
   icon?: IconComponent;
   action?: InputIconAction;
   size: InputSize;
   disabled: boolean;
+  inputId?: string;
 }) {
   const isDisabled = disabled || action?.disabled;
   const colorClassName = isDisabled
@@ -132,6 +134,16 @@ function InputIconSlot({
       iconWeight="regular"
       disabled={isDisabled}
       onMouseDown={(event) => event.preventDefault()}
+      onClick={(event) => {
+        action.onClick(event);
+        // A clear action usually hides or disables its own button; keep
+        // keyboard focus in the field instead of dropping it to the page.
+        requestAnimationFrame(() => {
+          const active = document.activeElement;
+          if (!inputId || (active && active !== document.body)) return;
+          document.getElementById(inputId)?.focus();
+        });
+      }}
     />
   ) : icon ? (
     <Icon
@@ -336,6 +348,7 @@ export const Input = forwardRef<
           action={leftAction}
           size={size}
           disabled={disabled}
+          inputId={inputId}
         />
       ) : null);
     const rightContent =
@@ -346,6 +359,7 @@ export const Input = forwardRef<
           action={rightAction}
           size={size}
           disabled={disabled}
+          inputId={inputId}
         />
       ) : null);
     // Offset only known edge buttons by their glyph inset, including the border.
@@ -365,6 +379,7 @@ export const Input = forwardRef<
             <InputIconSlot
               size={size}
               disabled={disabled}
+              inputId={inputId}
               action={{
                 icon: isPasswordVisible ? EyeSlashIcon : EyeIcon,
                 label: 'toggle password visibility',
