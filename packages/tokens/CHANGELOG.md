@@ -1,3 +1,7 @@
+## 1.10.7 (2026-12-14)
+
+This was a version bump only for @langchain/macaw-tokens to align it with other projects, there were no code changes.
+
 ## 1.10.6 (2026-12-14)
 
 This was a version bump only for @langchain/macaw-tokens to align it with other projects, there were no code changes.

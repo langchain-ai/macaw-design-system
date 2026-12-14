@@ -1,3 +1,13 @@
+## 1.10.7 (2026-12-14)
+
+### 🚀 Features
+
+- **macaw:** support element fallbacks, onReset, and non-blocking errors in ErrorBoundary ([0db32f8](https://github.com/langchain-ai/macaw-design-system/commit/0db32f8))
+
+### ❤️ Thank You
+
+- Gabe Castro @castrog
+
 ## 1.10.6 (2026-12-14)
 
 ### 🚀 Features
