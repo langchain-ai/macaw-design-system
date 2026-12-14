@@ -59,6 +59,7 @@ Use existing components for their interaction contracts, not just their appearan
 - Use `RadioGroup` for a short visible choice set and `RadioCard` when an option needs supporting content. Give the group an accessible name and label every option.
 - Use `Dialog` for a short blocking decision and `Pane` for substantial editing or detail work. Give `DialogContent` a `title`, or compose `DialogTitle`, so the dialog has an accessible name.
 - Use the Tabs family for tabbed navigation, with routing handled by the app, and `GroupedTabs` for a local view switch.
+- Use `Chip` for a display-only label: a status, category, or metadata. `Badge` is deprecated; use `Chip`.
 - Use `Banner` for persistent regional information, `useToast().createToast(...)` inside `ToastProvider` for the result of an action, and field hint/error APIs for validation. All toast variants auto-dismiss after five seconds by default; callers can set `duration: Infinity` for manual dismissal or a custom duration in milliseconds.
 - Use `ErrorState` for a page-level failure or not-found state, with an `action` when the user can recover. Use `ErrorBoundary` to catch rendering failures.
 - Use `ThinkingState` for active AI work (generation, reasoning, or tool use); name the work and show elapsed time only for longer waits.
@@ -70,6 +71,12 @@ Use existing components for their interaction contracts, not just their appearan
 - Use `Skeleton` for known content shapes, `LinearProgress` for regional loading, and `ProgressBar` for measurable completion.
 
 Custom components should compose primitives and keep feature data, permissions, navigation, and domain behavior in the feature. Prefer a few composable parts over large prop surfaces and boolean-driven branches. Use named exports for new components, and update types, stories, and relevant guidance when behavior changes.
+
+### Overrides and recipes
+
+Components with style overrides take `classes`, keyed by slot, instead of `className`. Overrides win over the component's classes. Use them for edge cases; size and spacing come from props.
+
+To give a custom element a component's look, call its exported recipe (such as `chipStyles`) and merge overrides with `mergeSlots` from `@langchain/macaw-components/utils/merge-slots`. Recipes carry styling only: add what the component sets in markup (such as `aria-hidden` on decorative icons and `dir="auto"` on labels), and give interactive elements a focus ring and an accessible name.
 
 ## Chat
 
@@ -429,6 +436,8 @@ general-purpose icon catalog.
 Use `Text` for supported typography roles and let its variant own size, line height, and element choice. Use `as="span"` inside buttons and links, and `as="label"` with `htmlFor` when labelling a field. Sans is for UI and prose; mono is for code, keys, and IDs.
 
 Use Title Case for names of things: field labels, section headings, tabs, columns, menu items, and enumerated values. Use sentence case for prose: buttons, empty states, validation, tooltips, helper text, and placeholders. Sibling labels should follow the same convention.
+
+Put meaning in text; color and icons only reinforce it. Use the same word for the same state everywhere. Truncated labels keep their full text for assistive tech; pair them with `Tooltip` when sighted users need it. Status changes are not announced unless they sit in a live region; add one when an update must be heard.
 
 ## Spacing, shape, and motion
 

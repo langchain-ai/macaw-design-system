@@ -4,18 +4,8 @@
 
 # Design-system changes
 
-Before changing components, tokens, styles, icons, stories, exports, or package
-documentation, read [.agents/skills/design-system/SKILL.md](.agents/skills/design-system/SKILL.md).
-Follow its component discovery, package boundaries, accessibility, and verification
-rules. Read [DESIGN.md](packages/components/docs/DESIGN.md) for component behavior
-and [STYLES.md](packages/components/docs/STYLES.md) for styling changes. Keep product
-workflows in consuming applications and reuse existing components and semantic tokens.
+Before changing components, tokens, styles, icons, stories, exports, or package documentation, read [.agents/skills/design-system/SKILL.md](.agents/skills/design-system/SKILL.md). Follow its component discovery, package boundaries, accessibility, and verification rules. Read [DESIGN.md](packages/components/docs/DESIGN.md) for component behavior and [STYLES.md](packages/components/docs/STYLES.md) for styling changes. Keep product workflows in consuming applications and reuse existing components and semantic tokens.
 
 # Where changes land
 
-This workspace is `sdks/macaw` in LangChain's internal monorepo. Copybara exports
-it to `langchain-ai/macaw-design-system`, where `nx release` publishes each export.
-Make changes in the monorepo; a change merged only on that repository is reverted
-by the next export. Leave the `CHANGELOG.md` files and the `version` in each
-package manifest alone: `nx release` writes them on that repository's `main`, and
-the export keeps them there.
+This workspace is `sdks/macaw` in LangChain's internal monorepo. Copybara exports it to `langchain-ai/macaw-design-system`, where `nx release` publishes each export. Make changes in the monorepo; a change merged only on that repository is reverted by the next export. Leave the `CHANGELOG.md` files and the `version` in each package manifest alone: `nx release` writes them on that repository's `main`, and the export keeps them there.

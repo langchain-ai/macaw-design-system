@@ -6,6 +6,7 @@ import type { IconComponent, IconWeight } from '../../utils/icon-types';
 import { Text, type TextProps } from '../Text';
 
 // Only allow string or SVG icon as children
+/** @deprecated Use `ChipProps`. */
 interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   /** Badge style preset */
   variant?: 'default' | 'manifestPreview';
@@ -74,6 +75,11 @@ const SIZE_ICON_CLASSES: Record<BadgeSize, string> = {
   md: 'size-4',
 };
 
+/**
+ * @deprecated Use `Chip`. Map `color` to `variant` (`primary`→`brand`, `secondary`→`neutral`, `special`→`accent`,
+ * `plain`→`subtle`), `manifestPreview`→`subtle`, `xxs`→`xs`, `leftDecorator`/`rightDecorator`→`startIcon`/`endIcon`,
+ * `className`→`classes.root`. `rounded`, `suffix`, `iconWeight`, and `textWeight` have no equivalent.
+ */
 const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
   (
     {

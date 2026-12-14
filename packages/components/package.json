@@ -124,6 +124,10 @@
       "types": "./dist/components/Checkbox/index.d.ts",
       "import": "./dist/components/Checkbox/index.js"
     },
+    "./Chip": {
+      "types": "./dist/components/Chip/index.d.ts",
+      "import": "./dist/components/Chip/index.js"
+    },
     "./CircularProgress": {
       "types": "./dist/components/CircularProgress/index.d.ts",
       "import": "./dist/components/CircularProgress/index.js"
@@ -449,6 +453,10 @@
       "types": "./dist/components/Checkbox/index.d.ts",
       "import": "./dist/components/Checkbox/index.js"
     },
+    "./components/Chip": {
+      "types": "./dist/components/Chip/index.d.ts",
+      "import": "./dist/components/Chip/index.js"
+    },
     "./components/CircularProgress": {
       "types": "./dist/components/CircularProgress/index.d.ts",
       "import": "./dist/components/CircularProgress/index.js"
@@ -736,6 +744,7 @@
     "remark-gfm": "^4.0.1",
     "remend": "1.4.0",
     "tailwind-merge": "^3.6.0",
+    "tailwind-variants": "^4.1.0",
     "tailwindcss-animate": "^1.0.7",
     "tiptap-markdown": "^0.9.0",
     "use-debounce": "^9.0.4",

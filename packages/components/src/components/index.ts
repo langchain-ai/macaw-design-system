@@ -52,6 +52,15 @@ export type { ErrorStateProps } from './ErrorState';
 export { Badge } from './Badge';
 export type { BadgeProps } from './Badge';
 
+export { Chip, chipStyles } from './Chip';
+export type {
+  ChipClasses,
+  ChipProps,
+  ChipSize,
+  ChipVariant,
+  ChipVariants,
+} from './Chip';
+
 export { StatusBadge } from './StatusBadge';
 export type {
   StatusBadgeProps,
