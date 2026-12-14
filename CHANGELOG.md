@@ -1,3 +1,13 @@
+## 1.10.6 (2026-12-14)
+
+### 🚀 Features
+
+- **macaw:** add Chip and deprecate Badge ([bc25eed](https://github.com/langchain-ai/macaw-design-system/commit/bc25eed))
+
+### ❤️ Thank You
+
+- Gabe Castro @castrog
+
 ## 1.10.5 (2026-12-11)
 
 ### 🚀 Features
