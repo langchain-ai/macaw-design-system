@@ -71,12 +71,9 @@ command in place of `pnpm dev` if it differs. Wait for the Macaw build to finish
 before starting the application. After editing Macaw source, rerun `pnpm build-all`
 from the Macaw checkout to update the linked packages.
 
-Relative paths work too. For example, in LangChain's monorepo, where Macaw is
-`sdks/macaw`, run this from `smith-frontend`:
-
-```sh
-pnpm link ../sdks/macaw/packages/components
-```
+Relative paths work too, such as `../macaw-design-system/packages/components`
+from a sibling checkout. In LangChain's monorepo, the apps already install Macaw
+from `sdks/macaw`, so run `make macaw` from the monorepo root instead of linking.
 
 Link `packages/tokens` too when testing direct imports from
 `@langchain/macaw-tokens`. Only code that imports Macaw packages will use the
