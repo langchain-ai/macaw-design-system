@@ -16,6 +16,9 @@ overrides:
   postcss-nested@6>postcss-selector-parser: 7.1.6
   # Storybook 10 pins a docgen plugin that depends on vulnerable glob 13.
   '@storybook/react-vite>@joshwooding/vite-plugin-react-docgen-typescript': 0.9.1
+  # Storybook docs render Macaw's components, so they must share its React.
+  '@storybook/addon-docs>react': 19.3.1
+  '@storybook/addon-docs>react-dom': 19.3.1
 
 # These themes import highlight without declaring it in their manifests.
 packageExtensions:
