@@ -1,3 +1,13 @@
+## 1.10.9 (2026-12-15)
+
+### 🚀 Features
+
+- **macaw:** make streaming chat reasoning smooth and readable ([787df0b](https://github.com/langchain-ai/macaw-design-system/commit/787df0b))
+
+### ❤️ Thank You
+
+- Sera
+
 ## 1.10.8 (2026-12-15)
 
 ### 🚀 Features
