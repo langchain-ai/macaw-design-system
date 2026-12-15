@@ -11,8 +11,14 @@ export type {
 } from './ChatComposer';
 export { ChatComposerInput } from './ChatComposerInput';
 export type {
+  ChatComposerInputFormat,
   ChatComposerInputHandle,
   ChatComposerInputProps,
+  ChatComposerInputSelection,
+  ChatComposerInputSuggestion,
+  ChatComposerInputTrigger,
+  ChatComposerInputToken,
+  ChatComposerInputTokenRule,
 } from './ChatComposerInput';
 export { ChatComposerTextarea } from './ChatComposerTextarea';
 export type { ChatComposerTextareaProps } from './ChatComposerTextarea';

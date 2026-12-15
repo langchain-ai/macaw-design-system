@@ -12,7 +12,9 @@ import type { ComposerCodeBlockAdapter } from './ChatComposerCodeBlockAdapter';
 import { moveSelectionOutsideCodeBlock } from './ChatComposerCodeBlockAdapter';
 import {
   ChatComposerInputEditableContext,
+  ChatComposerInputKeyHooksContext,
   isComposerSubmitKey,
+  isComposingKey,
   useChatComposerContext,
 } from './ChatComposerContext';
 
@@ -25,6 +27,7 @@ export function ComposerCodeBlockView({
 }: ReactNodeViewProps & { adapter: ComposerCodeBlockAdapter }) {
   const editable = useContext(ChatComposerInputEditableContext);
   const composer = useChatComposerContext();
+  const keyHooks = useContext(ChatComposerInputKeyHooksContext);
   const language =
     typeof node.attrs.language === 'string' ? node.attrs.language : '';
   const resolvedLanguage = resolveCodeLanguage(language);
@@ -41,8 +44,7 @@ export function ComposerCodeBlockView({
       !editable ||
       !editor.isEditable ||
       view.composing ||
-      event.nativeEvent.isComposing ||
-      event.nativeEvent.keyCode === 229
+      isComposingKey(event.nativeEvent)
     ) {
       return;
     }
@@ -50,6 +52,11 @@ export function ComposerCodeBlockView({
       event.preventDefault();
       event.stopPropagation();
     };
+    keyHooks.onKeyDown?.(event.nativeEvent);
+    if (event.nativeEvent.defaultPrevented) {
+      consume();
+      return;
+    }
     if (composer.submit && isComposerSubmitKey(event.nativeEvent, true)) {
       consume();
       composer.submit();
@@ -88,7 +95,16 @@ export function ComposerCodeBlockView({
       code.toString().endsWith('\n\n')
     ) {
       consume();
-      editor.commands.keyboardShortcut('Enter');
+      const end = position + 1 + node.content.size;
+      editor
+        .chain()
+        .setTextSelection(end)
+        .command(({ tr }) => {
+          tr.delete(end - 2, end);
+          return true;
+        })
+        .exitCode()
+        .run();
       editor.view.focus();
       return;
     }
@@ -108,7 +124,20 @@ export function ComposerCodeBlockView({
 
   return (
     <NodeViewWrapper contentEditable={false} className="my-space-2 min-w-0">
-      <div onKeyDownCapture={onCodeKeyDown}>
+      <div
+        onKeyDownCapture={onCodeKeyDown}
+        onKeyUpCapture={(event) => {
+          if (
+            adapter.view?.composing ||
+            isComposingKey(event.nativeEvent) ||
+            !(event.target instanceof Node) ||
+            !adapter.view?.contentDOM.contains(event.target)
+          ) {
+            return;
+          }
+          keyHooks.onKeyUp?.(event.nativeEvent);
+        }}
+      >
         <Code
           value={node.textContent}
           language={resolvedLanguage ?? 'plaintext'}

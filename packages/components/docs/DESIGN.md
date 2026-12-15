@@ -315,6 +315,18 @@ load, the input switches to a plain textarea and reports the error to
 `ErrorReporterContext` from
 `@langchain/macaw-components/contexts/ErrorReporterContext`.
 
+`format="plain"` keeps the value as typed, with no Markdown. `onKeyDown` runs
+first; `preventDefault()` takes the key. The ref's `getSelection`,
+`setSelection` and `replaceRange` use character offsets into `value`.
+
+`tokenRules` renders matching text as atomic chips; `value` keeps the source
+text. Memoize the rules.
+
+`triggers`, such as `@`, open a menu of `suggestions` above the word.
+`onTriggerChange` reports the query; the text `onSuggestionSelect` returns
+replaces the word. While the menu is open it owns the arrows, Enter, Tab and
+Escape.
+
 Use `ChatComposerTextarea` in place of `ChatComposerInput` for plain text when
 the host relies on the native textarea: its ref and selection, a `name` in
 form data, or its own key handling such as message history. Enter sends unless

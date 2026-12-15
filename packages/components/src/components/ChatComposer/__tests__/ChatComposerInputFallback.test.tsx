@@ -22,10 +22,14 @@ function FallbackHarness({
   reportError = () => {},
   disabled = false,
   readOnly = false,
+  format,
+  onKeyDown,
 }: {
   reportError?: () => void;
   disabled?: boolean;
   readOnly?: boolean;
+  format?: 'markdown' | 'plain';
+  onKeyDown?: (event: KeyboardEvent) => void;
 }) {
   const [draft, setDraft] = useState('**Bold** draft');
   const [result, setResult] = useState('Not submitted');
@@ -39,6 +43,8 @@ function FallbackHarness({
           value={draft}
           onChange={setDraft}
           readOnly={readOnly}
+          {...(format ? { format } : {})}
+          {...(onKeyDown ? { onKeyDown } : {})}
         />
       </ChatComposer>
       <output aria-label="Draft">{draft}</output>
@@ -112,5 +118,28 @@ describe('ChatComposerInput fallback', () => {
 
     act(() => input?.focus());
     expect(textarea).toHaveFocus();
+  });
+
+  it('keeps the plain-format selection API and host keys in the textarea', async () => {
+    const onKeyDown = vi.fn((event: KeyboardEvent) => {
+      if (event.key === 'Enter') event.preventDefault();
+    });
+    const { user } = render(
+      <FallbackHarness format="plain" onKeyDown={onKeyDown} />
+    );
+    const textarea = await screen.findByRole('textbox', { name: 'Message' });
+
+    act(() => input?.setSelection(2, 6));
+    expect(input?.getSelection()).toEqual({ start: 2, end: 6 });
+    expect(textarea).toHaveFocus();
+
+    act(() => input?.replaceRange(2, 6, 'Plain'));
+    expect(screen.getByLabelText('Draft')).toHaveTextContent('**Plain** draft');
+
+    await user.keyboard('{Enter}');
+    expect(onKeyDown).toHaveBeenCalled();
+    expect(screen.getByLabelText('Submission result')).toHaveTextContent(
+      'Not submitted'
+    );
   });
 });

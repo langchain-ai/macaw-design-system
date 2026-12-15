@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 
-import { expect } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 
+import { FileIcon } from '@phosphor-icons/react/dist/ssr/File';
 import { InfoIcon } from '@phosphor-icons/react/dist/ssr/Info';
 import { SparkleIcon } from '@phosphor-icons/react/dist/ssr/Sparkle';
 import { StopIcon } from '@phosphor-icons/react/dist/ssr/Stop';
@@ -21,6 +22,10 @@ import {
   ChatComposerToolbar,
 } from '.';
 import type {
+  ChatComposerInputSuggestion,
+  ChatComposerInputTokenRule,
+  ChatComposerInputTrigger,
+  ChatComposerInputHandle,
   ChatComposerAttachmentProps,
   ChatComposerAttachmentsProps,
   ChatComposerDrawerIntent,
@@ -29,6 +34,7 @@ import type {
 import sampleImage from '../../docs/assets/attachment-preview.png';
 import { cn } from '../../utils/cn';
 import { Button } from '../Button';
+import { Chip } from '../Chip';
 import { DropdownMenuItem, DropdownMenuSeparator } from '../DropdownMenu';
 import { IconButton } from '../IconButton';
 import { Text } from '../Text';
@@ -642,6 +648,143 @@ export const PlainTextarea: Story = {
     await expect(field).toHaveValue('');
     await userEvent.keyboard('{ArrowUp}');
     await expect(field).toHaveValue('Summarize the last run');
+  },
+};
+
+const FILE_TOKENS: ChatComposerInputTokenRule[] = [
+  {
+    kind: 'file',
+    match: /\[([^\]]+)\]\(([^)]+)\)/,
+    render: ({ match }) => (
+      <Chip size="xs" variant="subtle" startIcon={FileIcon} title={match[2]}>
+        {match[1]}
+      </Chip>
+    ),
+  },
+];
+
+const STORY_FILES = [
+  'docs/README.md',
+  'src/index.ts',
+  'src/components/Button.tsx',
+  'src/components/Chip.tsx',
+];
+const FILE_TRIGGERS = ['@'];
+
+function PlainFormatDemo() {
+  const inputRef = useRef<ChatComposerInputHandle>(null);
+  const [draft, setDraft] = useState('');
+  const [trigger, setTrigger] = useState<ChatComposerInputTrigger | null>(null);
+  const query = trigger?.query.toLowerCase() ?? '';
+  const suggestions: ChatComposerInputSuggestion[] = STORY_FILES.filter(
+    (path) => path.toLowerCase().includes(query)
+  ).map((path) => ({
+    value: path,
+    label: path.split('/').at(-1),
+    description: path,
+    icon: FileIcon,
+  }));
+  const [sent, setSent] = useState<string[]>([]);
+  return (
+    <div className="flex max-w-xl flex-col gap-space-2">
+      <ChatComposer
+        submitDisabled={!draft.trim()}
+        onSubmit={() => {
+          setSent((current) => [...current, draft]);
+          setDraft('');
+        }}
+      >
+        <ChatComposerInput
+          ref={inputRef}
+          format="plain"
+          tokenRules={FILE_TOKENS}
+          triggers={FILE_TRIGGERS}
+          onTriggerChange={setTrigger}
+          suggestions={suggestions}
+          suggestionsLabel="Files"
+          suggestionsEmptyText="No matching files"
+          onSuggestionSelect={(suggestion) =>
+            `[${suggestion.label}](${suggestion.value}) `
+          }
+          value={draft}
+          onChange={setDraft}
+          placeholder="Ask about a file…"
+          onKeyDown={(event) => {
+            const recalled = sent.at(-1);
+            if (event.key !== 'ArrowUp' || draft || !recalled) return;
+            event.preventDefault();
+            inputRef.current?.replaceRange(0, 0, recalled);
+          }}
+        />
+        <ChatComposerToolbar>
+          <Button
+            type="button"
+            variant="plain"
+            size="sm"
+            onClick={() => {
+              const selection = inputRef.current?.getSelection() ?? {
+                start: draft.length,
+                end: draft.length,
+              };
+              inputRef.current?.replaceRange(
+                selection.start,
+                selection.end,
+                '[README.md](docs/README.md) '
+              );
+            }}
+          >
+            Insert file
+          </Button>
+        </ChatComposerToolbar>
+      </ChatComposer>
+      <Text variant="xs" color="quaternary">
+        Markdown stays literal. Type @ to mention a file. Up in an empty field
+        recalls the last message.
+      </Text>
+      <Text variant="xs" color="secondary" role="status">
+        {sent.length > 0 && `Sent: ${sent.at(-1)}`}
+      </Text>
+    </div>
+  );
+}
+
+export const PlainFormat: Story = {
+  tags: ['a11y-test'],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`format="plain"` keeps the value exactly as typed, with no formatting. `tokenRules` shows matching text, here file links, as atomic chips while `value` keeps the source. `triggers` opens `suggestions` above a word such as `@src`; arrows move, Enter or Tab picks, Escape closes, and the text `onSuggestionSelect` returns replaces the word. `onKeyDown` runs before sending, and the ref reads and replaces ranges of `value` by offset, for message history or inserting text at the caret.',
+      },
+    },
+  },
+  render: () => <PlainFormatDemo />,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const field = await canvas.findByRole('textbox', { name: 'Message' });
+    await userEvent.click(field);
+    await userEvent.keyboard('Use **literal** text{Enter}');
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'Sent: Use **literal** text'
+    );
+    await expect(field.querySelector('strong')).toBeNull();
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(field).toHaveTextContent('Use **literal** text');
+    await userEvent.click(canvas.getByRole('button', { name: 'Insert file' }));
+    await expect(
+      await within(field).findByTitle('docs/README.md')
+    ).toHaveTextContent('README.md');
+    await userEvent.keyboard('{Backspace}{Backspace}');
+    await expect(field.querySelector('[data-token-kind]')).toBeNull();
+    await expect(field).toHaveTextContent('Use **literal** text');
+    await userEvent.keyboard(' @comp');
+    const files = await page.findByRole('listbox', { name: 'Files' });
+    await expect(within(files).getAllByRole('option')).toHaveLength(2);
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await expect(
+      await within(field).findByTitle('src/components/Chip.tsx')
+    ).toHaveTextContent('Chip.tsx');
+    await expect(page.queryByRole('listbox')).toBeNull();
   },
 };
 

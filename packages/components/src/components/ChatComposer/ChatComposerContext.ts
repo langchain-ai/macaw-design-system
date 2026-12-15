@@ -17,6 +17,15 @@ export const ChatComposerContext =
 // Node views render through portals and need input-level editability updates.
 export const ChatComposerInputEditableContext = createContext(false);
 
+export interface ChatComposerInputKeyHooks {
+  onKeyDown?: (event: KeyboardEvent) => void;
+  onKeyUp?: (event: KeyboardEvent) => void;
+}
+
+// Code blocks are separate editors whose key events ProseMirror ignores.
+export const ChatComposerInputKeyHooksContext =
+  createContext<ChatComposerInputKeyHooks>({});
+
 export function useChatComposerContext() {
   const context = useContext(ChatComposerContext);
   if (!context) {
@@ -25,14 +34,17 @@ export function useChatComposerContext() {
   return context;
 }
 
+export function isComposingKey(event: KeyboardEvent) {
+  // Safari can end composition before dispatching the confirming Enter.
+  return event.isComposing || event.keyCode === 229;
+}
+
 export function isComposerSubmitKey(event: KeyboardEvent, multiline = false) {
   return (
     event.key === 'Enter' &&
     !event.shiftKey &&
     !event.altKey &&
-    !event.isComposing &&
-    // Safari can end composition before dispatching the confirming Enter.
-    event.keyCode !== 229 &&
+    !isComposingKey(event) &&
     (!multiline || event.metaKey || event.ctrlKey)
   );
 }
