@@ -715,6 +715,34 @@ export const WorkSummary: Story = {
   },
 };
 
+export const HostStatus: Story = {
+  render: () => (
+    <div className="w-[28rem] max-w-full">
+      <ChatToolCallGroup
+        label={`Worked for ${formatChatDuration(6_000)} · 2 actions`}
+        succeeded={false}
+        defaultExpanded
+      >
+        <ChatToolCall
+          toolCall={exampleCall}
+          icon={<MagnifyingGlassIcon size={12} weight="regular" />}
+        />
+        <Text as="p" variant="xs" color="error" className="px-space-1">
+          Worker failed: build timed out
+        </Text>
+      </ChatToolCallGroup>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The header check counts only `ChatToolCall` rows. When the group holds another row that failed, pass `succeeded={false}` so the header shows no check.',
+      },
+    },
+  },
+};
+
 export const NarrowWidth: Story = {
   parameters: {
     docs: {

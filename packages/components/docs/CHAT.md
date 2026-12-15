@@ -111,7 +111,10 @@ Its own tool calls go in the details, which mount only while expanded.
 Summarize a turn's work with `ChatToolCallGroup`: pass `running`,
 `showElapsed`, and `startedAt` while it runs, so the header keeps working
 between calls, then a label such as
-`` `Worked for ${formatChatDuration(ms)} · 6 actions` ``. `ChatToolCallReasoning`
+`` `Worked for ${formatChatDuration(ms)} · 6 actions` ``. The header's success
+check counts only `ChatToolCall` rows; if the group holds other rows that can
+fail, such as an error or a failed subagent, pass `succeeded` with the turn's
+outcome. `running` wins over it while work runs. `ChatToolCallReasoning`
 with `expandWhileStreaming` stays open while reasoning streams, unless the
 reader toggles it.
 
@@ -181,6 +184,7 @@ previews use that key. The adapter still reads the transcript from
 `stream.messages`.
 
 ```tsx
+import { ChatThread } from '@langchain/macaw-components/ChatThread';
 import {
   useMessageMetadata,
   useMessages,
@@ -188,7 +192,6 @@ import {
   useSubmissionQueue,
   useToolCalls,
 } from '@langchain/react';
-import { ChatThread } from '@langchain/macaw-components/ChatThread';
 
 const selectors = {
   useMessageMetadata,

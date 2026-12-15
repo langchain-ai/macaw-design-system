@@ -30,6 +30,11 @@ export interface ChatToolCallGroupProps {
    * agent decides its next step. Defaults to whether any row is running.
    */
   running?: boolean;
+  /**
+   * Shows the success check once work stops. Defaults to whether every
+   * `ChatToolCall` row succeeded; `running` takes precedence.
+   */
+  succeeded?: boolean;
   /** Show elapsed time beside the header's indicator while the work runs. */
   showElapsed?: boolean;
   /** Host-measured duration for the header timer. */
@@ -49,6 +54,7 @@ export function ChatToolCallGroup({
   defaultExpanded = false,
   onExpandedChange,
   running,
+  succeeded,
   showElapsed = false,
   elapsedMs,
   startedAt,
@@ -62,6 +68,7 @@ export function ChatToolCallGroup({
   });
   const { registry, anyRunning, allSucceeded, icons } = useGroupRows();
   const working = running ?? anyRunning;
+  const showSuccess = !working && (succeeded ?? allSucceeded);
 
   return (
     <div className={cn('min-w-0 max-w-full font-sans text-xxs', className)}>
@@ -112,7 +119,7 @@ export function ChatToolCallGroup({
           </span>
         </Button>
         {/* Rows omit success and the running indicator; the header carries them. */}
-        {(working || allSucceeded) && (
+        {(working || showSuccess) && (
           <span className="pointer-events-none relative flex shrink-0 items-center">
             <ChatState
               variant="simple"

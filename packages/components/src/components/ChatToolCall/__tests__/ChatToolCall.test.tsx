@@ -840,6 +840,41 @@ describe('ChatToolCallGroup success check', () => {
     rerender(<Group lastStatus="succeeded" />);
     expect(within(header()).getByRole('status')).toHaveTextContent('Completed');
   });
+
+  it('lets the host hide the check when another row failed', () => {
+    render(
+      <ChatToolCallGroup label="2 actions" defaultExpanded succeeded={false}>
+        <ChatToolCall
+          toolCall={{ id: 'a', name: 'search_documents', status: 'succeeded' }}
+        />
+        <p>Worker failed</p>
+      </ChatToolCallGroup>,
+      renderOptions
+    );
+    const groupHeader = screen.getByRole('button', {
+      name: '2 actions',
+    }).parentElement;
+    if (!groupHeader) throw new Error('Group header not found');
+    expect(within(groupHeader).queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('shows the running indicator over a host success status', () => {
+    render(
+      <ChatToolCallGroup label="Working" running succeeded>
+        <ChatToolCall
+          toolCall={{ id: 'a', name: 'search_documents', status: 'succeeded' }}
+        />
+      </ChatToolCallGroup>,
+      renderOptions
+    );
+    const groupHeader = screen.getByRole('button', {
+      name: 'Working',
+    }).parentElement;
+    if (!groupHeader) throw new Error('Group header not found');
+    expect(within(groupHeader).getByRole('status')).toHaveTextContent(
+      'Streaming'
+    );
+  });
 });
 
 describe('ChatToolCallGroup header icons', () => {
