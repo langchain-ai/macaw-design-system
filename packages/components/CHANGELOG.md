@@ -1,3 +1,15 @@
+## 1.10.8 (2026-12-15)
+
+### 🚀 Features
+
+- **macaw:** let hosts set ChatToolCallGroup's header status ([0e0edc8](https://github.com/langchain-ai/macaw-design-system/commit/0e0edc8))
+
+### ❤️ Thank You
+
+- Gabe @castrog
+- Robin @open-swe
+- Sera
+
 ## 1.10.7 (2026-12-14)
 
 ### 🚀 Features
