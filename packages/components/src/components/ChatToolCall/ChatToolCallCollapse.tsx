@@ -2,6 +2,7 @@ import {
   type HTMLAttributes,
   type ReactNode,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -47,6 +48,18 @@ export function ChatToolCallCollapse({
     setPreviousOpen(open);
     setTransitioning(true);
   }
+
+  // Closing makes the content inert, which drops focus inside it, so focus
+  // returns to the control that owns the region.
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (open || !element?.id) return;
+    if (!element.contains(document.activeElement)) return;
+    const root = element.getRootNode() as Document | ShadowRoot;
+    root
+      .querySelector<HTMLElement>(`[aria-controls="${CSS.escape(element.id)}"]`)
+      ?.focus({ preventScroll: true });
+  }, [open]);
 
   useEffect(() => {
     if (!transitioning) return;

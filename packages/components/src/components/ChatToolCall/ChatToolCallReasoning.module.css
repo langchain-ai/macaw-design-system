@@ -1,0 +1,40 @@
+/* Registered so the fades can transition instead of popping in and out. */
+@property --reasoning-fade-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --reasoning-fade-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.window {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    black var(--reasoning-fade-top),
+    black calc(100% - var(--reasoning-fade-bottom)),
+    transparent 100%
+  );
+  transition:
+    max-height var(--duration-slow) cubic-bezier(0.32, 0.72, 0, 1),
+    --reasoning-fade-top var(--duration-slow) ease-out,
+    --reasoning-fade-bottom var(--duration-slow) ease-out;
+}
+
+.fadeTop {
+  --reasoning-fade-top: 1.5rem;
+}
+
+.fadeBottom {
+  --reasoning-fade-bottom: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window {
+    transition: none;
+  }
+}

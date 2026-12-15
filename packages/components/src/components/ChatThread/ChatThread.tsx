@@ -36,12 +36,7 @@ import {
   useThread,
 } from './ChatThreadContext';
 import { InterruptRequests } from './ChatThreadRequests';
-import {
-  ImagePart,
-  visibleActionCount,
-  WorkParts,
-  WorkSummary,
-} from './ChatThreadWork';
+import { ImagePart, visibleActionCount, WorkSummary } from './ChatThreadWork';
 import { deepAgentTools } from './deepAgentTools';
 import {
   useLangGraphChatThread,
@@ -132,17 +127,13 @@ function AgentMessage({
     blocks.push({
       id: 'work',
       type: 'custom',
-      content: hasActions ? (
+      content: (
         <WorkSummary
           turn={turn}
           parts={work}
           count={actionCount}
           working={working}
         />
-      ) : (
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <WorkParts parts={work} />
-        </div>
       ),
     });
   }

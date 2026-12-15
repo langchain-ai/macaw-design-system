@@ -3,13 +3,14 @@ import { type ReactNode, useState } from 'react';
 import { ArrowSquareOutIcon } from '@phosphor-icons/react/dist/ssr/ArrowSquareOut';
 import { RobotIcon } from '@phosphor-icons/react/dist/ssr/Robot';
 
+import { useSmoothText } from '../../hooks/useSmoothText';
 import { formatChatDuration } from '../ChatState';
 import {
   ChatToolCall,
-  ChatToolCallGroup,
   ChatToolCallReasoning,
   type ChatToolCallModel,
 } from '../ChatToolCall';
+import { ChatToolCallGroupFrame } from '../ChatToolCall/ChatToolCallGroup';
 import { IconButton } from '../IconButton';
 import { MarkdownDisplay } from '../MarkdownDisplay';
 import { Text } from '../Text';
@@ -150,7 +151,47 @@ function SubagentPart({
   );
 }
 
-export function WorkParts({ parts }: { parts: ChatThreadPart[] }) {
+function ReasoningPart({
+  part,
+  turnActive,
+}: {
+  part: Extract<ChatThreadPart, { type: 'reasoning' }>;
+  turnActive: boolean;
+}) {
+  const { text, revealing } = useSmoothText(part.text, part.streaming);
+  const streaming = part.streaming || revealing;
+  const [choice, setChoice] = useState<boolean>();
+  const [streamed, setStreamed] = useState(part.streaming);
+  if (part.streaming && !streamed) setStreamed(true);
+
+  return (
+    <ChatToolCallReasoning
+      status={streaming ? 'streaming' : 'completed'}
+      label={streaming ? 'Thinking' : 'Thought process'}
+      // Open from the first streamed text until the turn ends, like the work
+      // group, unless the reader toggles it.
+      expanded={choice ?? (streamed && turnActive)}
+      onExpandedChange={setChoice}
+      limitHeight
+    >
+      <MarkdownDisplay
+        content={text}
+        isStreaming={streaming}
+        textColor="secondary"
+        className="text-xs"
+      />
+    </ChatToolCallReasoning>
+  );
+}
+
+export function WorkParts({
+  parts,
+  turnActive,
+}: {
+  parts: ChatThreadPart[];
+  /** Whether the turn is still streaming or waiting on the reader. */
+  turnActive: boolean;
+}) {
   const nodes: ReactNode[] = [];
   for (let index = 0; index < parts.length; index += 1) {
     const part = parts[index];
@@ -166,19 +207,7 @@ export function WorkParts({ parts }: { parts: ChatThreadPart[] }) {
       );
     } else if (part.type === 'reasoning') {
       nodes.push(
-        <ChatToolCallReasoning
-          key={part.id}
-          status={part.streaming ? 'streaming' : 'completed'}
-          label={part.streaming ? 'Thinking' : 'Thought process'}
-          expandWhileStreaming
-        >
-          <MarkdownDisplay
-            content={part.text}
-            isStreaming={part.streaming}
-            textColor="tertiary"
-            className="text-xs"
-          />
-        </ChatToolCallReasoning>
+        <ReasoningPart key={part.id} part={part} turnActive={turnActive} />
       );
     } else if (part.type === 'text') {
       // Narration between steps, such as "Checking the tests next."
@@ -251,6 +280,7 @@ export function WorkSummary({
   const { thread } = useThread();
   const timing = thread.timings?.[turn.id];
   const waiting = turn.status === 'interrupted';
+  const active = turn.status === 'streaming' || waiting;
   const [readerChoice, setReaderChoice] = useState<boolean>();
   const actions = `${count} ${count === 1 ? 'action' : 'actions'}`;
   const duration =
@@ -266,18 +296,21 @@ export function WorkSummary({
         : actions;
 
   return (
-    <ChatToolCallGroup
+    // Without actions there is nothing to summarize, so the header waits for
+    // the first one; the rows keep their place when it appears.
+    <ChatToolCallGroupFrame
+      header={count > 0}
       label={label}
       // Open until the turn ends, so tool output doesn't vanish while the
       // answer streams.
-      expanded={readerChoice ?? (turn.status === 'streaming' || waiting)}
+      expanded={readerChoice ?? active}
       onExpandedChange={setReaderChoice}
       // Keeps the header working while the agent decides its next call.
       running={working}
       showElapsed={working}
       startedAt={working ? timing?.startedAt : undefined}
     >
-      <WorkParts parts={parts} />
-    </ChatToolCallGroup>
+      <WorkParts parts={parts} turnActive={active} />
+    </ChatToolCallGroupFrame>
   );
 }

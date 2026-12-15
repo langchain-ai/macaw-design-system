@@ -66,6 +66,7 @@ Use existing components for their interaction contracts, not just their appearan
 - Use `ThinkingState` for active AI work (generation, reasoning, or tool use); name the work and show elapsed time only for longer waits.
 - Use `LoadingIndicator` for the AI animation alone; announce status on its surrounding control or region.
 - Show one progress indicator per chat message. Before any output, the message header's "Responding" owns progress. After that, the `ChatToolCallGroup` header does, or a streaming `ChatToolCallReasoning` row when there are no actions. Once the answer streams, show no indicator, because the text is the progress. Pass `showStatus={false}` to `ChatMessage` once the message has output, and when an `ErrorMessage` already shows that it failed.
+- Pass `limitHeight` to `ChatToolCallReasoning` in chat, so reasoning doesn't push the answer down. Leave it off where readers inspect the full text, such as a debugging view.
 - Use `size="xs"` on `ThinkingState` or `LoadingIndicator` for compact inline status (12px indicator).
 - Set `speed="slow"` on `ThinkingState` or `LoadingIndicator` for a slower animation; reduced-motion preferences still take precedence.
 - Use `Spinner` for routine saves, fetches, or refreshes, even within AI screens (e.g. fetching chat history).

@@ -684,6 +684,48 @@ describe('ChatThread progress indicators', () => {
     expect(responding).toBeNull();
   });
 
+  it('keeps the reasoning row, open, when the first action joins it', () => {
+    const { rerender } = render(
+      <ChatThread thread={threadWith([reasoning(true)])} />
+    );
+    const row = screen.getByRole('button', { name: 'Thinking' });
+    rerender(
+      <ChatThread thread={threadWith([reasoning(false), search('running')])} />
+    );
+    // The same element, so its reveal and scroll position carry over.
+    expect(screen.getByRole('button', { name: 'Thought process' })).toBe(row);
+    expect(row).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('opens reasoning that first streams after remounting', () => {
+    const { rerender } = render(
+      <ChatThread thread={threadWith([reasoning(false), search('running')])} />
+    );
+    rerender(<ChatThread thread={threadWith([reasoning(true)])} />);
+    expect(screen.getByRole('button', { name: 'Thinking' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+  });
+
+  it('keeps streamed reasoning open until the turn ends', () => {
+    const { rerender } = render(
+      <ChatThread thread={threadWith([reasoning(true)])} />
+    );
+    rerender(
+      <ChatThread thread={threadWith([reasoning(false), answer(true)])} />
+    );
+    const row = screen.getByRole('button', { name: 'Thought process' });
+    expect(row).toHaveAttribute('aria-expanded', 'true');
+
+    rerender(
+      <ChatThread
+        thread={threadWith([reasoning(false), answer(false)], 'completed')}
+      />
+    );
+    expect(row).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('shows no indicator once the answer streams', () => {
     render(
       <ChatThread thread={threadWith([search('succeeded'), answer(true)])} />

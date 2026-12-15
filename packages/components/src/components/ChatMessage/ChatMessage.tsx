@@ -23,6 +23,7 @@ import { XIcon } from '@phosphor-icons/react/dist/ssr/X';
 import { cn } from '../../utils/cn';
 import type { IconComponent } from '../../utils/icon-types';
 import { mergeRefs } from '../../utils/merge-refs';
+import { prefersReducedMotion } from '../../utils/prefersReducedMotion';
 import { Avatar, type AvatarProps } from '../Avatar';
 import { Button } from '../Button';
 import { Divider } from '../Divider';
@@ -88,10 +89,6 @@ function supportsFieldSizing() {
     typeof CSS.supports === 'function' &&
     CSS.supports('field-sizing', 'content')
   );
-}
-
-function prefersReducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 /** The union of the body's blocks, since the body itself spans the column. */

@@ -182,7 +182,7 @@ function AgentChatExample() {
         <MarkdownDisplay
           content="Split the work: a `researcher` subagent gathers papers and a `critic` checks their methods, then combine the results into one write-up."
           isStreaming={step === 0}
-          textColor="tertiary"
+          textColor="secondary"
           className="text-xs"
         />
       </ChatToolCallReasoning>

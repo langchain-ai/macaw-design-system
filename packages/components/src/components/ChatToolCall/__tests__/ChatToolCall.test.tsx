@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactElement, type ReactNode, useState } from 'react';
 
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -14,7 +14,13 @@ import {
   ChatToolCallReasoning,
   type ChatToolCallProps,
 } from '..';
-import { render, screen, within } from '../../../test-utils';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '../../../test-utils';
 import { Button } from '../../Button';
 import type {
   ChatToolCallModel,
@@ -962,6 +968,24 @@ describe('ChatToolCall trailing metadata', () => {
 });
 
 describe('ChatToolCallReasoning while streaming', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  // Text taller than the 9rem cap; only a capped window clips it.
+  function mockOverflow() {
+    const text = { height: 400 };
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(
+      () => text.height
+    );
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(
+      function (this: HTMLElement) {
+        return this.hasAttribute('data-capped')
+          ? Math.min(144, text.height)
+          : text.height;
+      }
+    );
+    return text;
+  }
+
   function Reasoning({ status }: { status: 'streaming' | 'completed' }) {
     return (
       <ChatToolCallReasoning
@@ -973,6 +997,43 @@ describe('ChatToolCallReasoning while streaming', () => {
       </ChatToolCallReasoning>
     );
   }
+
+  // Open throughout, as ChatThread keeps it, with the chat window cap.
+  function CappedReasoning({ status }: { status: 'streaming' | 'completed' }) {
+    return (
+      <ChatToolCallReasoning
+        status={status}
+        label={status === 'streaming' ? 'Thinking' : 'Thought for 4s'}
+        defaultExpanded
+        limitHeight
+      >
+        Comparing the two plans.
+      </ChatToolCallReasoning>
+    );
+  }
+
+  it('clips finished reasoning only under the height cap', () => {
+    const viewport = (ui: ReactElement) => {
+      const { unmount } = render(ui);
+      const node = screen.getByText('Comparing the two plans.').parentElement;
+      const clipped = node?.closest('.overflow-hidden') ?? null;
+      unmount();
+      return clipped;
+    };
+    expect(
+      viewport(
+        <ChatToolCallReasoning
+          label="Thought for 4s"
+          status="completed"
+          defaultExpanded
+        >
+          Comparing the two plans.
+        </ChatToolCallReasoning>
+      )
+    ).toBeNull();
+    mockOverflow();
+    expect(viewport(<CappedReasoning status="completed" />)).not.toBeNull();
+  });
 
   it('opens while streaming and closes when the reasoning ends', () => {
     const { rerender } = render(
@@ -990,18 +1051,200 @@ describe('ChatToolCallReasoning while streaming', () => {
     ).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('starts closed when the reasoning already ended', () => {
+    render(<Reasoning status="completed" />, renderOptions);
+    expect(
+      screen.getByRole('button', { name: 'Thought for 4s' })
+    ).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('shows a heading-only row without details', () => {
+    render(
+      <ChatToolCallReasoning status="streaming" expandWhileStreaming>
+        {null}
+      </ChatToolCallReasoning>,
+      renderOptions
+    );
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('caps long reasoning after streaming with Show all', async () => {
+    mockOverflow();
+    const { user } = render(
+      <ChatToolCallReasoning status="completed" defaultExpanded limitHeight>
+        Comparing the two plans.
+      </ChatToolCallReasoning>,
+      renderOptions
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'Show all of Reasoning summary' })
+    );
+    expect(screen.getByRole('button', { name: /^Show less/ })).toBeVisible();
+  });
+
+  it('shows all of a capped preview when focus moves into it', async () => {
+    mockOverflow();
+    const { user } = render(
+      <ChatToolCallReasoning status="completed" defaultExpanded limitHeight>
+        Long reasoning ending in <a href="https://example.com">a link</a>
+      </ChatToolCallReasoning>,
+      renderOptions
+    );
+    await user.tab();
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'a link' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: /^Show less/ })).toBeVisible();
+  });
+
+  it('moves focus from the text to Show all when streaming ends', async () => {
+    mockOverflow();
+    const { rerender, user } = render(
+      <CappedReasoning status="streaming" />,
+      renderOptions
+    );
+    await user.tab();
+    await user.tab();
+    expect(screen.getByRole('group', { name: 'Thinking text' })).toHaveFocus();
+
+    rerender(<CappedReasoning status="completed" />);
+    expect(screen.getByRole('button', { name: /^Show all/ })).toHaveFocus();
+  });
+
+  it('keeps a scrolled-back reader in a scrollable window when streaming ends', () => {
+    mockOverflow();
+    const scrollTop = vi.spyOn(HTMLElement.prototype, 'scrollTop', 'get');
+    const { rerender } = render(
+      <CappedReasoning status="streaming" />,
+      renderOptions
+    );
+    const text = screen.getByRole('group', { name: 'Thinking text' });
+    scrollTop.mockReturnValue(200);
+    fireEvent.scroll(text);
+    scrollTop.mockReturnValue(50);
+    fireEvent.scroll(text);
+
+    rerender(<CappedReasoning status="completed" />);
+    expect(text).toHaveAccessibleName('Thought for 4s text');
+    expect(screen.getByRole('button', { name: /^Show all/ })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+  });
+
+  it('shows the full text without Show all by default', () => {
+    mockOverflow();
+    render(
+      <ChatToolCallReasoning status="completed" defaultExpanded>
+        Comparing the two plans.
+      </ChatToolCallReasoning>,
+      renderOptions
+    );
+    expect(
+      screen.queryByRole('button', { name: /^Show all/ })
+    ).not.toBeInTheDocument();
+  });
+
+  it('returns focus to the row when its details close around it', async () => {
+    mockOverflow();
+    function Controlled({ open }: { open: boolean }) {
+      return (
+        <ChatToolCallReasoning status="completed" expanded={open} limitHeight>
+          Comparing the two plans.
+        </ChatToolCallReasoning>
+      );
+    }
+    const { rerender, user } = render(<Controlled open />, renderOptions);
+    await user.click(screen.getByRole('button', { name: /^Show all/ }));
+    expect(screen.getByRole('button', { name: /^Show less/ })).toHaveFocus();
+
+    rerender(<Controlled open={false} />);
+    expect(
+      screen.getByRole('button', { name: 'Reasoning summary' })
+    ).toHaveFocus();
+  });
+
+  it('keeps a capped preview when the reader clicks a link in it', async () => {
+    mockOverflow();
+    const { user } = render(
+      <ChatToolCallReasoning status="completed" defaultExpanded limitHeight>
+        See <a href="#docs">the docs</a> first.
+      </ChatToolCallReasoning>,
+      renderOptions
+    );
+    await user.click(screen.getByRole('link', { name: 'the docs' }));
+    expect(screen.getByRole('button', { name: /^Show all/ })).toBeVisible();
+  });
+
+  it('shows all on keyboard focus after a pointer released elsewhere', async () => {
+    mockOverflow();
+    const { user } = render(
+      <ChatToolCallReasoning status="completed" defaultExpanded limitHeight>
+        Long reasoning ending in <a href="#end">a link</a>
+      </ChatToolCallReasoning>,
+      renderOptions
+    );
+    fireEvent.pointerDown(screen.getByText(/Long reasoning/));
+    fireEvent.pointerUp(document.body);
+    await user.tab();
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'a link' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: /^Show less/ })).toBeVisible();
+  });
+
+  it('drops Show less once the text fits under the cap', async () => {
+    const text = mockOverflow();
+    function Body({ children }: { children: string }) {
+      return (
+        <ChatToolCallReasoning status="completed" defaultExpanded limitHeight>
+          {children}
+        </ChatToolCallReasoning>
+      );
+    }
+    const { rerender, user } = render(
+      <Body>Long reasoning.</Body>,
+      renderOptions
+    );
+    await user.click(screen.getByRole('button', { name: /^Show all/ }));
+    text.height = 100;
+    rerender(<Body>Short.</Body>);
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: /Show (all|less)/ })
+      ).not.toBeInTheDocument()
+    );
+  });
+
+  it('keeps a focused link reachable when streaming ends', () => {
+    mockOverflow();
+    function Body({ status }: { status: 'streaming' | 'completed' }) {
+      return (
+        <ChatToolCallReasoning status={status} defaultExpanded limitHeight>
+          Ends with <a href="#source">the source</a>
+        </ChatToolCallReasoning>
+      );
+    }
+    const { rerender } = render(<Body status="streaming" />, renderOptions);
+    const link = screen.getByRole('link', { name: 'the source' });
+    link.focus();
+
+    rerender(<Body status="completed" />);
+    expect(link).toHaveFocus();
+    expect(
+      screen.getByRole('group', { name: 'Reasoning summary text' })
+    ).toBeInTheDocument();
+  });
+
   it("keeps the reader's choice once they toggle it", async () => {
     const { rerender, user } = render(
       <Reasoning status="streaming" />,
       renderOptions
     );
     await user.click(screen.getByRole('button', { name: 'Thinking' }));
-    await user.click(screen.getByRole('button', { name: 'Thinking' }));
 
     rerender(<Reasoning status="completed" />);
     expect(
       screen.getByRole('button', { name: 'Thought for 4s' })
-    ).toHaveAttribute('aria-expanded', 'true');
+    ).toHaveAttribute('aria-expanded', 'false');
   });
 });
 

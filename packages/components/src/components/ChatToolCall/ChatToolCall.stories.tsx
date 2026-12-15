@@ -18,6 +18,7 @@ import {
   type ChatToolCallModel,
   type ChatToolCallProps,
 } from '.';
+import { useSmoothText } from '../../hooks/useSmoothText';
 import { Button } from '../Button';
 import { formatChatDuration } from '../ChatState';
 import { CodeLite } from '../Code/CodeLite';
@@ -95,7 +96,7 @@ function ReasoningText({
     <MarkdownDisplay
       content={content}
       isStreaming={isStreaming}
-      textColor="tertiary"
+      textColor="secondary"
       className="text-xs"
     />
   );
@@ -615,34 +616,93 @@ export const TrailingMetadata: Story = {
   },
 };
 
-const streamingReasoning = `The retry policy should cap the delay so a long outage doesn't stall the queue. Compare two options:
+const streamingReasoning = `**Bounding the retry delay**
 
-- **Exponential backoff:** \`baseMs * 2 ** attempt\`
-- **Fixed ceiling:** \`capMs\`, 30s in the RFC`;
+The retry policy should cap the delay so a long outage doesn't stall the queue. Two options are on the table:
+
+- **Exponential backoff:** \`baseMs * 2 ** attempt\`, which grows quickly after the fifth attempt.
+- **Fixed ceiling:** \`capMs\`, 30s in the RFC, which keeps the worst case predictable.
+
+**Choosing a combination**
+
+Combining them, \`Math.min(capMs, baseMs * 2 ** attempt)\`, keeps early retries fast and late ones bounded. Adding full jitter spreads retries from many workers so they don't arrive together after an outage.
+
+**Checking the tests**
+
+The existing tests assert exact delays, so they need a seeded random source once jitter is in. The integration test for the queue should still pass, since it only checks that the job eventually succeeds.`;
+
+const REASONING_WORDS = streamingReasoning.split(/(?<=\s)/);
+
+// Irregular bursts, like a real stream: a few words to a few lines at a time.
+const REASONING_BURSTS = (() => {
+  let seed = 7;
+  const random = () => {
+    seed = (seed * 16_807) % 2_147_483_647;
+    return seed / 2_147_483_647;
+  };
+  const bursts: { words: number; delayMs: number }[] = [];
+  for (let sent = 0; sent < REASONING_WORDS.length;) {
+    const words = 2 + Math.floor(random() * 28);
+    bursts.push({ words, delayMs: 120 + Math.floor(random() * 380) });
+    sent += words;
+  }
+  return bursts;
+})();
 
 function StreamingReasoningExample() {
-  const [done, setDone] = useState(false);
+  const [burst, setBurst] = useState(0);
+  const [startedAt, setStartedAt] = useState(() => Date.now());
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const sent = REASONING_BURSTS.slice(0, burst).reduce(
+    (total, { words }) => total + words,
+    0
+  );
+  const arrived = REASONING_WORDS.slice(0, sent).join('');
+  const live = burst < REASONING_BURSTS.length;
   useEffect(() => {
-    if (done) return;
-    const timeout = setTimeout(() => setDone(true), 3_000);
+    if (!live) {
+      setElapsedMs(Date.now() - startedAt);
+      return;
+    }
+    const timeout = setTimeout(
+      () => setBurst((count) => count + 1),
+      REASONING_BURSTS[burst].delayMs
+    );
     return () => clearTimeout(timeout);
-  }, [done]);
+  }, [burst, live, startedAt]);
+  const { text, revealing } = useSmoothText(arrived, live);
+  const streaming = live || revealing;
+  const [readerChoice, setReaderChoice] = useState<boolean>();
 
   return (
     <div className="flex w-[28rem] max-w-full flex-col gap-space-2">
       <ChatToolCallReasoning
-        status={done ? 'completed' : 'streaming'}
-        label={done ? `Thought for ${formatChatDuration(3_000)}` : 'Thinking'}
-        elapsedMs={done ? 3_000 : undefined}
-        expandWhileStreaming
+        key={startedAt}
+        status={streaming ? 'streaming' : 'completed'}
+        label={
+          streaming
+            ? 'Thinking'
+            : `Thought for ${formatChatDuration(elapsedMs)}`
+        }
+        expanded={readerChoice ?? true}
+        onExpandedChange={setReaderChoice}
+        limitHeight
       >
-        <ReasoningText content={streamingReasoning} isStreaming={!done} />
+        <ReasoningText content={text} isStreaming={streaming} />
       </ChatToolCallReasoning>
+      <Text variant="xs" color="secondary">
+        The answer starts here once the reasoning ends.
+      </Text>
       <Button
         size="xs"
         variant="outlined"
         className="self-start"
-        onClick={() => setDone(false)}
+        disabled={streaming}
+        onClick={() => {
+          setBurst(0);
+          setStartedAt(Date.now());
+          setReaderChoice(undefined);
+        }}
       >
         Replay
       </Button>
@@ -656,7 +716,7 @@ export const ReasoningWhileStreaming: Story = {
     docs: {
       description: {
         story:
-          '`expandWhileStreaming` opens reasoning while it streams and closes it when done. Once the reader toggles it, their choice sticks.',
+          'Text arrives in irregular bursts and `useSmoothText` reveals it a word at a time. The host keeps reasoning open after it streams, as `ChatThread` does, until the reader toggles it. With `limitHeight` the body is a short window that follows the newest text; when it ends, it shows the start with **Show all**.',
       },
     },
   },

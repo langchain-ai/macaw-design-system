@@ -115,8 +115,17 @@ between calls, then a label such as
 check counts only `ChatToolCall` rows; if the group holds other rows that can
 fail, such as an error or a failed subagent, pass `succeeded` with the turn's
 outcome. `running` wins over it while work runs. `ChatToolCallReasoning`
-with `expandWhileStreaming` stays open while reasoning streams, unless the
-reader toggles it.
+with `expandWhileStreaming` opens while reasoning streams and closes when it
+ends, unless the reader toggles it; to keep it open afterwards, control
+`expanded`. Its body sets the reasoning text style (extra small, secondary)
+and a rail. Pass `limitHeight` in chat for a short window: while streaming it
+follows the newest text, and afterwards it shows the start with a **Show all**
+button. Pass streamed text through
+`useSmoothText` from `@langchain/macaw-components/hooks/useSmoothText` so
+network bursts appear a word at a time; it returns `{ text, revealing }`, and
+the status stays `streaming` while `streaming || revealing`. `ChatThread`
+closes reasoning and the work group when the turn ends; hosts using
+`ChatToolCallReasoning` directly can do the same by controlling `expanded`.
 
 `ChatState` takes `startedAt` so a remounted row keeps counting, and
 `announce={false}` when a parent announces the outcome.
