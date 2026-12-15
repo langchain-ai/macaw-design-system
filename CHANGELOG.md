@@ -1,3 +1,13 @@
+## 1.10.10 (2026-12-15)
+
+### 🚀 Features
+
+- **macaw:** add plain format, key hooks and selection API to ChatComposerInput ([9349e1b](https://github.com/langchain-ai/macaw-design-system/commit/9349e1b))
+
+### ❤️ Thank You
+
+- Sera
+
 ## 1.10.9 (2026-12-15)
 
 ### 🚀 Features
