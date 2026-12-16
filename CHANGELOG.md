@@ -1,3 +1,14 @@
+## 1.10.11 (2026-12-16)
+
+### 🩹 Fixes
+
+- **macaw:** restore Storybook sidebar order under Storybook 11 ([e1c1a91](https://github.com/langchain-ai/macaw-design-system/commit/e1c1a91))
+
+### ❤️ Thank You
+
+- Ian SooHoo @capturetheworld
+- Robin @open-swe
+
 ## 1.10.10 (2026-12-15)
 
 ### 🚀 Features
