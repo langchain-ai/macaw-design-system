@@ -33,6 +33,8 @@ const ROW_GAP_PX = SPACE_SCALE_PX[1];
 const ROW_HEIGHT = '2.5rem';
 const SCROLLER_CLASS =
   'overflow-auto focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus';
+const CLIP_IDLE_CELL_SCROLLERS =
+  'not-any-pointer-coarse:[&_.overflow-x-auto:not(:hover,:focus-within)]:overflow-x-hidden';
 const INTERACTIVE =
   'a,button,input,select,textarea,label,summary,audio[controls],video[controls],[role="button"],[role="checkbox"],[role="switch"],[role="radio"],[role="link"],[role="combobox"],[contenteditable]:not([contenteditable="false"]),[data-table-interactive]';
 
@@ -320,6 +322,7 @@ export function MacawTable<TData>(props: MacawTableProps<TData>) {
               aria-colindex={columns.indexOf(column) + 1}
               className={cn(
                 'relative px-space-2 py-space-2 align-middle first:rounded-s-md last:rounded-e-md',
+                CLIP_IDLE_CELL_SCROLLERS,
                 cellBackground,
                 highlighted && 'first:border-l-2 first:border-brand',
                 options?.className
