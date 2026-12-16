@@ -1,3 +1,14 @@
+## 1.10.12 (2026-12-16)
+
+### 🩹 Fixes
+
+- **macaw:** make the current breadcrumb noninteractive ([0c60134](https://github.com/langchain-ai/macaw-design-system/commit/0c60134))
+
+### ❤️ Thank You
+
+- Ian SooHoo @capturetheworld
+- Robin @open-swe
+
 ## 1.10.11 (2026-12-16)
 
 ### 🩹 Fixes
