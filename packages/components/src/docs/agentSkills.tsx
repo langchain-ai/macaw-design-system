@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { AppWindowIcon } from '@phosphor-icons/react/dist/ssr/AppWindow';
 import { GearSixIcon } from '@phosphor-icons/react/dist/ssr/GearSix';
 import { SwatchesIcon } from '@phosphor-icons/react/dist/ssr/Swatches';
+import { TrayIcon } from '@phosphor-icons/react/dist/ssr/Tray';
 
 import { Icon, type IconComponent } from '../components/Icon';
 import { Text } from '../components/Text';
@@ -40,6 +41,13 @@ export const agentSkills: AgentSkill[] = [
       name: 'CTA + table',
       label: 'See the recipes',
     },
+  },
+  {
+    name: 'frontend-empty-states',
+    icon: TrayIcon,
+    loadsWhen:
+      'Loads when you add or change an empty state in LangSmith, its copy, or its centering.',
+    getIt: 'Included in the LangSmith repository.',
   },
   {
     name: 'design-system',
