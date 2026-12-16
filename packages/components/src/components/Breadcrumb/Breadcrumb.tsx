@@ -580,13 +580,12 @@ Breadcrumb.displayName = 'Breadcrumb';
 
 function useBreadcrumbLabel(children: ReactNode, { fromStart = false } = {}) {
   const { condensed, collapse } = useContext(BreadcrumbContext);
-  const labelRef = useRef<HTMLElement>(null);
+  const [label, labelRef] = useState<HTMLElement | null>(null);
   const [text, setText] = useState('');
   const [clipped, setClipped] = useState(false);
   const [open, setOpen] = useState(false);
 
   useLayoutEffect(() => {
-    const label = labelRef.current;
     if (!label) return;
     let active = true;
     function measure() {
@@ -616,7 +615,7 @@ function useBreadcrumbLabel(children: ReactNode, { fromStart = false } = {}) {
       mutationObserver.disconnect();
       fonts?.removeEventListener('loadingdone', measure);
     };
-  }, [children, condensed, collapse]);
+  }, [label, children, condensed, collapse]);
 
   return {
     labelRef,
@@ -654,6 +653,15 @@ function BreadcrumbTooltip(props: TooltipProps) {
   );
 }
 
+function scrollCrumbIntoView(event: FocusEvent<HTMLElement>) {
+  if (!event.defaultPrevented) {
+    event.currentTarget.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+    });
+  }
+}
+
 const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
   (
     {
@@ -670,13 +678,40 @@ const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
   ) => {
     const { collapse, rows } = useContext(BreadcrumbContext);
     const id = useId();
-    // A link marked current or ending the trail reads and truncates like
-    // `BreadcrumbPage`.
     const { last } = useTrailPage(id);
-    const current = props['aria-current'] === 'page' || last;
-    const { labelRef, labelClassName, labelChildren, tooltipProps } =
+    const ariaCurrent = props['aria-current'] ?? as?.props['aria-current'];
+    const current = ariaCurrent === 'page' || (ariaCurrent == null && last);
+    const { labelRef, labelClassName, labelChildren, clipped, tooltipProps } =
       useBreadcrumbLabel(children, { fromStart: collapse && current });
-
+    const content = (
+      <>
+        {LeftIcon && (
+          <LeftIcon
+            aria-hidden
+            size={12}
+            weight={iconWeight}
+            className="shrink-0"
+          />
+        )}
+        <Text
+          ref={labelRef}
+          as="span"
+          variant={variant}
+          weight="semibold"
+          className={labelClassName}
+        >
+          {labelChildren}
+        </Text>
+        {RightIcon && (
+          <RightIcon
+            aria-hidden
+            size={12}
+            weight={iconWeight}
+            className="shrink-0"
+          />
+        )}
+      </>
+    );
     const linkProps = {
       ...props,
       ref,
@@ -686,52 +721,38 @@ const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
         const asOnFocus = as?.props.onFocus;
         if (typeof asOnFocus === 'function') asOnFocus(event);
         props.onFocus?.(event);
-        if (!event.defaultPrevented) {
-          event.currentTarget.scrollIntoView({
-            block: 'nearest',
-            inline: 'nearest',
-          });
-        }
+        scrollCrumbIntoView(event);
       },
       className: cn(
-        'inline-flex min-w-0 items-center gap-space-1 rounded-sm hover:underline underline-offset-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus',
-        current ? 'text-secondary' : 'text-quaternary',
+        'inline-flex min-w-0 items-center gap-space-1 rounded-sm hover:underline underline-offset-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus text-quaternary',
         as?.props.className,
         className
       ),
-      children: (
-        <>
-          {LeftIcon && (
-            <LeftIcon
-              aria-hidden
-              size={12}
-              weight={iconWeight}
-              className="shrink-0"
-            />
-          )}
-          <Text
-            ref={labelRef}
-            as="span"
-            variant={variant}
-            weight="semibold"
-            className={labelClassName}
-          >
-            {labelChildren}
-          </Text>
-          {RightIcon && (
-            <RightIcon
-              aria-hidden
-              size={12}
-              weight={iconWeight}
-              className="shrink-0"
-            />
-          )}
-        </>
-      ),
+      children: content,
     };
     const link = (
       <BreadcrumbTooltip {...tooltipProps}>
-        {as ? cloneElement(as, linkProps) : <a {...linkProps} />}
+        {current ? (
+          <span
+            aria-current="page"
+            aria-label={props['aria-label']}
+            aria-labelledby={props['aria-labelledby']}
+            id={props.id}
+            tabIndex={clipped ? 0 : -1}
+            onFocus={scrollCrumbIntoView}
+            className={cn(
+              'inline-flex min-w-0 items-center gap-space-1 rounded-sm text-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus',
+              as?.props.className,
+              className
+            )}
+          >
+            {content}
+          </span>
+        ) : as ? (
+          cloneElement(as, linkProps)
+        ) : (
+          <a {...linkProps} />
+        )}
       </BreadcrumbTooltip>
     );
     if (!rows) return link;
@@ -757,7 +778,11 @@ const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
       <TrailFrame
         id={id}
         row={{
-          menu: (
+          menu: current ? (
+            <DropdownMenuItem disabled size="sm">
+              <span className="line-clamp-2 wrap-anywhere">{children}</span>
+            </DropdownMenuItem>
+          ) : (
             <DropdownMenuItem asChild size="sm">
               {as ? cloneElement(as, rowProps) : <a {...rowProps} />}
             </DropdownMenuItem>
@@ -796,12 +821,7 @@ const BreadcrumbPage = forwardRef<HTMLSpanElement, BreadcrumbPageProps>(
           tabIndex={tabIndex ?? (clipped ? 0 : -1)}
           onFocus={(event) => {
             onFocus?.(event);
-            if (!event.defaultPrevented) {
-              event.currentTarget.scrollIntoView({
-                block: 'nearest',
-                inline: 'nearest',
-              });
-            }
+            scrollCrumbIntoView(event);
           }}
           className={cn(
             'inline-flex min-w-0 items-center gap-space-1 rounded-sm text-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus',

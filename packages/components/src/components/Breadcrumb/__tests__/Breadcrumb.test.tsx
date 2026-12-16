@@ -639,14 +639,13 @@ describe('Breadcrumb', () => {
         </Breadcrumb>,
         { wrapper: Providers }
       );
-      const link = screen.getByRole('link', {
-        name: 'repro-experiments-tag-67253c',
-      });
-      expect(link).toHaveAttribute('aria-current', 'page');
-      expect(shownLinks()).toEqual(['repro-experiments-tag-67253c']);
-      expect(
-        within(link).getByText('repro-experiments-tag-67253c').parentElement
-      ).toHaveClass('[direction:rtl]');
+      const label = screen.getByText('repro-experiments-tag-67253c');
+      expect(label.closest('[aria-current]')).toHaveAttribute(
+        'aria-current',
+        'page'
+      );
+      expect(shownLinks()).toEqual([]);
+      expect(label.parentElement).toHaveClass('[direction:rtl]');
     });
   });
 
@@ -686,9 +685,8 @@ describe('Breadcrumb', () => {
       expect(screen.getByRole('link', { name: 'Agents' })).toHaveClass(
         'text-quaternary'
       );
-      const last = screen.getByRole('link', { name: 'Tracing' });
+      const last = screen.getByText('Tracing').closest('[aria-current="page"]');
       expect(last).toHaveClass('text-secondary');
-      expect(last).not.toHaveAttribute('aria-current');
     }
   );
 
