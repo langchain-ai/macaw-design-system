@@ -51,6 +51,7 @@ const meta = {
     'agent',
     'deep agents',
     'integration',
+    'queue',
   ],
   args: { stream: staticStream(emptyState) },
   decorators: [
@@ -135,27 +136,51 @@ export const CompletedConversation: Story = {
   ),
 };
 
+const runningStream = staticStream({ ...completedState, isLoading: true });
+
+function QueuedFollowUpsDemo() {
+  const base = useLangGraphChatThread(runningStream);
+  const [queued, setQueued] = useState([
+    { id: 'queued-1', text: 'Then compare retrievers.' },
+    { id: 'queued-2', text: 'And keep the summary under 200 words.' },
+    { id: 'queued-3', text: 'Cite the papers inline.' },
+  ]);
+  const thread = useMemo<ChatThreadController>(() => {
+    const remove = async (id: string) =>
+      setQueued((items) => items.filter((item) => item.id !== id));
+    return {
+      ...base,
+      model: { ...base.model, queued },
+      actions: {
+        ...base.actions,
+        cancelQueued: remove,
+        sendQueuedNow: remove,
+        async moveQueued(id, toIndex) {
+          setQueued((items) => {
+            const moved = items.find((item) => item.id === id);
+            if (!moved) return items;
+            const next = items.filter((item) => item !== moved);
+            next.splice(toIndex, 0, moved);
+            return next;
+          });
+        },
+      },
+    };
+  }, [base, queued]);
+
+  return <ChatThread thread={thread} />;
+}
+
 export const QueuedFollowUps: Story = {
-  render: () => (
-    <ChatThread
-      stream={staticStream({ ...completedState, isLoading: true })}
-      selectors={{
-        useSubmissionQueue: () => ({
-          entries: [
-            {
-              id: 'queued-1',
-              values: {
-                messages: [
-                  { type: 'human', content: 'Then compare retrievers.' },
-                ],
-              },
-            },
-          ],
-          cancel: fn(),
-        }),
-      }}
-    />
-  ),
+  render: () => <QueuedFollowUpsDemo />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Messages sent while a run is active wait above the composer. Each one can be sent into the active run now, canceled, or dragged into a new order. The host provides `sendQueuedNow`, `cancelQueued`, and `moveQueued`; each control is hidden without its action.',
+      },
+    },
+  },
 };
 
 export const FailedRun: Story = {

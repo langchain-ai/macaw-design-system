@@ -80,6 +80,7 @@ export {
   ChatComposerContext,
   ChatComposerInput,
   ChatComposerModelSelect,
+  ChatComposerQueue,
   ChatComposerTextarea,
   ChatComposerToolbar,
 } from './ChatComposer';
@@ -95,6 +96,8 @@ export type {
   ChatComposerModelOption,
   ChatComposerModelSelectProps,
   ChatComposerProps,
+  ChatComposerQueueItem,
+  ChatComposerQueueProps,
   ChatComposerTextareaProps,
   ChatComposerToolbarProps,
 } from './ChatComposer';

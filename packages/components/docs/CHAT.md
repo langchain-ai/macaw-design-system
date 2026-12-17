@@ -134,9 +134,17 @@ closes reasoning and the work group when the turn ends; hosts using
 
 Approval `ChatRichContent` takes `edit` to change a request before approving
 it, such as a human-in-the-loop `edit` decision. `edit.content` replaces the
-body with host-owned fields; `edit.onSubmit` saves them. `ChatMessageActions`
-shows `cancel` on queued messages, and `ChatComposer` takes
-`action="stopping"` while a stop is pending.
+body with host-owned fields; `edit.onSubmit` saves them. `ChatComposer`
+takes `action="stopping"` while a stop is pending.
+
+Put `ChatComposerQueue` in the composer's `drawer` to list messages waiting
+behind a run, one line each. `onSendNow`, `onCancel`, and `onMove` add Send
+now, Cancel, and reordering by drag or the Up and Down arrow keys; each control
+is hidden without its handler. Its header collapses the list to the count and
+the next message; `expanded`, `defaultExpanded` (`true`), and
+`onExpandedChange` control it like `ChatPlan`. A host that draws queued messages as bubbles
+instead uses `ChatMessageActions`, which shows `sendNow` and `cancel` on a
+queued message.
 
 ## Editing messages
 
@@ -163,9 +171,12 @@ turns, interrupts, queue, plan, and actions) and takes it one of two ways:
   optional. For your own stream logic, another agent framework, or recorded
   data, build a `ChatThreadController` yourself and pass it as `thread`,
   without committing a one-off case to Macaw. Only `model` and `actions.send` are
-  required: leave out `stop`, `cancelQueued`, or `fork` and Stop, cancelling
-  queued messages, or edit and retry are hidden. The built-in request cards
-  answer through `resume`. Optional hooks add edit/retry fork points
+  required: leave out `stop`, `cancelQueued`, `sendQueuedNow`, `moveQueued`, or
+  `fork` and Stop, cancelling, sending now, or reordering a queued message, or
+  edit and retry are hidden. Queued messages show in a `ChatComposerQueue`
+  above the composer. `useLangGraphChatThread` provides only `cancelQueued`
+  for the queue. The built-in request cards answer through `resume`. Optional
+  hooks add edit/retry fork points
   (`useForkPoint`) and subagent details (`useSubagentTranscript`,
   `useSubagentStep`).
 

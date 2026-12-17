@@ -15,6 +15,7 @@ import {
 } from 'react';
 
 import { ArrowClockwiseIcon } from '@phosphor-icons/react/dist/ssr/ArrowClockwise';
+import { ArrowUpIcon } from '@phosphor-icons/react/dist/ssr/ArrowUp';
 import { CopySimpleIcon } from '@phosphor-icons/react/dist/ssr/CopySimple';
 import { PencilSimpleIcon } from '@phosphor-icons/react/dist/ssr/PencilSimple';
 import { WarningCircleIcon } from '@phosphor-icons/react/dist/ssr/WarningCircle';
@@ -662,6 +663,7 @@ const actionDefinitions: {
   { name: 'copy', label: 'Copy message', icon: CopySimpleIcon },
   { name: 'edit', label: 'Edit message', icon: PencilSimpleIcon },
   { name: 'retry', label: 'Retry message', icon: ArrowClockwiseIcon },
+  { name: 'sendNow', label: 'Send now', icon: ArrowUpIcon },
   { name: 'cancel', label: 'Cancel queued message', icon: XIcon },
 ];
 
@@ -680,7 +682,9 @@ function isActionAvailable(
   readOnly: boolean
 ) {
   if (name === 'copy') return true;
-  if (name === 'cancel') return !readOnly && status === 'queued';
+  if (name === 'sendNow' || name === 'cancel') {
+    return !readOnly && status === 'queued';
+  }
   return canChangeMessage(status, readOnly);
 }
 
@@ -691,10 +695,10 @@ export interface ChatMessageActionsProps extends ComponentPropsWithRef<'div'> {
 }
 
 /**
- * Copy, edit, retry, and cancel buttons, plus any host actions in `children`.
- * Edit and retry are hidden while the message is pending or read-only; cancel
- * appears only on a queued message; copy stays available. Renders nothing
- * when no actions remain.
+ * Copy, edit, retry, send now, and cancel buttons, plus any host actions in
+ * `children`. Edit and retry are hidden while the message is pending or
+ * read-only; send now and cancel appear only on a queued message; copy stays
+ * available. Renders nothing when no actions remain.
  */
 export function ChatMessageActions({
   actions,

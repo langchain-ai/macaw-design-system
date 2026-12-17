@@ -458,7 +458,7 @@ describe('ChatThread with a stream', () => {
     );
     expect(screen.getByText('Then compare retrievers.')).toBeVisible();
     await user.click(
-      screen.getByRole('button', { name: 'Cancel queued message' })
+      screen.getByRole('button', { name: 'Cancel' })
     );
     expect(cancel).toHaveBeenCalledWith('queued-1');
   });
@@ -565,12 +565,41 @@ describe('ChatThread with a custom adapter', () => {
     render(<ChatThread thread={customThread()} />);
 
     expect(screen.getByText('Here they are.')).toBeInTheDocument();
-    expect(screen.getByText('And the changelog?')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('region', { name: 'Queued messages' })).getByRole(
+        'listitem'
+      )
+    ).toHaveTextContent('And the changelog?');
     // Running, but without `stop` the composer keeps Send.
     expect(screen.getByRole('button', { name: 'Send message' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Stop response' })).toBeNull();
     expect(screen.queryByRole('button', { name: /cancel/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /edit/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Send now' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reorder' })).toBeNull();
+  });
+
+  it('sends and reorders queued messages through the adapter', async () => {
+    const sendQueuedNow = vi.fn().mockResolvedValue(undefined);
+    const moveQueued = vi.fn().mockResolvedValue(undefined);
+    const thread = customThread({
+      actions: { send: vi.fn(), sendQueuedNow, moveQueued },
+    });
+    thread.model = {
+      ...thread.model,
+      queued: [
+        { id: 'queued-1', text: 'And the changelog?' },
+        { id: 'queued-2', text: 'Then the release notes.' },
+      ],
+    };
+    const { user } = render(<ChatThread thread={thread} />);
+
+    await user.click(screen.getAllByRole('button', { name: 'Send now' })[1]);
+    expect(sendQueuedNow).toHaveBeenCalledWith('queued-2');
+
+    screen.getAllByRole('button', { name: 'Reorder' })[0].focus();
+    await user.keyboard('{ArrowDown}');
+    expect(moveQueued).toHaveBeenCalledWith('queued-1', 1);
   });
 
   it('answers a request through the adapter’s resume', async () => {

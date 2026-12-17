@@ -34,6 +34,11 @@ export interface ChatMessageActionCapabilities {
   copy?: ChatMessageAction;
   edit?: ChatMessageAction;
   retry?: ChatMessageAction;
+  /**
+   * Sends a queued message without waiting for the queue. Shown only while
+   * queued.
+   */
+  sendNow?: ChatMessageAction;
   /** Withdraws a queued message before it sends. Shown only while queued. */
   cancel?: ChatMessageAction;
 }

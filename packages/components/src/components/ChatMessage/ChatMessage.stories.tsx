@@ -126,6 +126,7 @@ const exampleActions = {
   copy: { onClick: fn() },
   edit: { onClick: fn() },
   retry: { onClick: fn() },
+  sendNow: { onClick: fn() },
   cancel: { onClick: fn() },
 };
 
@@ -388,7 +389,7 @@ function ActionsExample({
                   text: readOnly
                     ? 'This is a read-only message. The readOnly prop is separate from status.'
                     : status === 'queued'
-                      ? 'This message is queued; it can be canceled before it sends.'
+                      ? 'This message is queued; it can be sent now or canceled before it sends.'
                       : status === 'failed'
                         ? 'This is a failed message.'
                         : 'This message completed successfully.',

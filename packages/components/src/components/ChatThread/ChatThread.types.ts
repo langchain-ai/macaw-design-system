@@ -237,6 +237,10 @@ export interface ChatThreadActions {
   resume: (valuesById: Record<string, unknown>) => Promise<void>;
   /** Removes a queued message before it sends. */
   cancelQueued: (id: string) => Promise<void>;
+  /** Sends a queued message into the active run instead of after it. */
+  sendQueuedNow?: (id: string) => Promise<void>;
+  /** Moves a queued message to `toIndex`, so it sends in that order. */
+  moveQueued?: (id: string, toIndex: number) => Promise<void>;
   /**
    * Sends `text` from an earlier checkpoint, replacing what followed it: an
    * edit, or a retry with the original text.
@@ -265,9 +269,9 @@ export interface ChatThreadController {
   model: ChatThreadModel;
   /**
    * `send` is required. Without `stop` there's no Stop button, without
-   * `cancelQueued` queued messages can't be cancelled, and without `fork`
-   * there's no edit or retry. The built-in request cards answer through
-   * `resume`.
+   * `cancelQueued`, `sendQueuedNow` or `moveQueued` queued messages can't be
+   * canceled, sent now or reordered, and without `fork` there's no edit or
+   * retry. The built-in request cards answer through `resume`.
    */
   actions: Pick<ChatThreadActions, 'send'> & Partial<ChatThreadActions>;
   /** Shows a loading placeholder in place of the conversation. */

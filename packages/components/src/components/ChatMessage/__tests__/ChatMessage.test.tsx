@@ -251,33 +251,51 @@ describe('ChatMessage', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('offers cancel only while a message is queued', async () => {
+  it('offers send now and cancel, not edit or retry, on a queued message', async () => {
+    const onSendNow = vi.fn();
     const onCancel = vi.fn();
     const actions = {
-      copy: { onClick: () => {} },
       edit: { onClick: () => {} },
+      retry: { onClick: () => {} },
+      sendNow: { onClick: onSendNow },
       cancel: { onClick: onCancel },
     };
-    const { rerender, user } = render(
+    const { user } = render(
       <ChatMessageActions status="queued" actions={actions} />
     );
 
     expect(
-      screen.queryByRole('button', { name: 'Edit message' })
-    ).not.toBeInTheDocument();
+      screen
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label'))
+    ).toEqual(['Send now', 'Cancel queued message']);
+    await user.click(screen.getByRole('button', { name: 'Send now' }));
     await user.click(
       screen.getByRole('button', { name: 'Cancel queued message' })
     );
+    expect(onSendNow).toHaveBeenCalledOnce();
     expect(onCancel).toHaveBeenCalledOnce();
+  });
 
-    rerender(<ChatMessageActions status="completed" actions={actions} />);
-    expect(
-      screen.queryByRole('button', { name: 'Cancel queued message' })
-    ).not.toBeInTheDocument();
-    rerender(<ChatMessageActions status="queued" readOnly actions={actions} />);
-    expect(
-      screen.queryByRole('button', { name: 'Cancel queued message' })
-    ).not.toBeInTheDocument();
+  it('hides send now and cancel once a message leaves the queue', () => {
+    const actions = {
+      sendNow: { onClick: () => {} },
+      cancel: { onClick: () => {} },
+    };
+    render(<ChatMessageActions status="completed" actions={actions} />);
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('hides queued actions while read-only', () => {
+    const actions = {
+      edit: { onClick: () => {} },
+      sendNow: { onClick: () => {} },
+      cancel: { onClick: () => {} },
+    };
+    render(<ChatMessageActions status="queued" readOnly actions={actions} />);
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('renders no action group when every action is unavailable', () => {

@@ -39,7 +39,11 @@ interface TurnTiming extends ChatThreadTiming {
   paused?: boolean;
 }
 
-/** A `ChatThreadController` for a LangGraph stream, with every action. */
+/**
+ * A `ChatThreadController` for a LangGraph stream. The SDK's queue can only
+ * cancel, so sending a queued message now or reordering the queue is left
+ * to the host.
+ */
 export interface LangGraphChatThreadState extends ChatThreadController {
   model: ChatThreadModel;
   actions: ChatThreadActions;

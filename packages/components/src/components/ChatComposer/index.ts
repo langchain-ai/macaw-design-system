@@ -39,3 +39,8 @@ export type {
 } from './ChatComposerModelSelect';
 export { ChatComposerContext } from './ChatComposerContext';
 export type { ChatComposerContextValue } from './ChatComposerContext';
+export { ChatComposerQueue } from './ChatComposerQueue';
+export type {
+  ChatComposerQueueItem,
+  ChatComposerQueueProps,
+} from './ChatComposerQueue';

@@ -1,10 +1,10 @@
 import { Fragment, type ReactNode, useMemo, useState } from 'react';
 
-import { cn } from '../../utils/cn';
 import {
   ChatComposer,
   ChatComposerAction,
   ChatComposerInput,
+  ChatComposerQueue,
   ChatComposerToolbar,
   type ChatComposerProps,
 } from '../ChatComposer';
@@ -231,12 +231,30 @@ function ThreadComposer({
   const showPlan =
     plan !== undefined &&
     (running || plan.some((item) => item.status !== 'completed'));
+  const hasQueue = model.queued.length > 0;
+  const { cancelQueued, sendQueuedNow, moveQueued } = actions;
 
   return (
     <ChatComposer
       {...(actionProps as ChatComposerProps)}
       drawer={
-        showPlan ? <ChatPlan items={plan} presentation="drawer" /> : undefined
+        showPlan || hasQueue ? (
+          <>
+            {showPlan && <ChatPlan items={plan} presentation="drawer" />}
+            {hasQueue && (
+              <ChatComposerQueue
+                items={model.queued}
+                onSendNow={
+                  sendQueuedNow && ((id) => void sendQueuedNow(id))
+                }
+                onCancel={cancelQueued && ((id) => void cancelQueued(id))}
+                onMove={
+                  moveQueued && ((id, toIndex) => void moveQueued(id, toIndex))
+                }
+              />
+            )}
+          </>
+        ) : undefined
       }
       // A pending request has to be answered before the agent can continue.
       submitDisabled={!draft.trim() || waiting}
@@ -398,8 +416,7 @@ function ChatThreadView({
     () => ({ ...deepAgentTools, ...tools }),
     [tools]
   );
-  const { model, isThreadLoading, actions } = thread;
-  const cancelQueued = actions.cancelQueued;
+  const { model, isThreadLoading } = thread;
   const announcement = useStatusAnnouncement(model.status);
   const context = useMemo<ThreadContextValue>(
     () => ({
@@ -446,7 +463,6 @@ function ChatThreadView({
             <Skeleton className="w-1/2" />
           </div>
         ) : model.turns.length === 0 &&
-          model.queued.length === 0 &&
           model.interrupts.length === 0 ? (
           emptyState
         ) : (
@@ -475,39 +491,6 @@ function ChatThreadView({
                 </Fragment>
               );
             })}
-            {model.queued.map((queued) => (
-              <ChatMessage
-                key={queued.id}
-                className={cn(
-                  'duration-normal ease-out animate-in fade-in slide-in-from-bottom-1 motion-reduce:animate-none'
-                )}
-                message={{
-                  id: queued.id,
-                  role: 'user',
-                  status: 'queued',
-                  content: [
-                    {
-                      id: 'text',
-                      type: 'text',
-                      text: queued.text,
-                      appearance: 'bubble',
-                    },
-                  ],
-                }}
-                footer={
-                  cancelQueued ? (
-                    <ChatMessageActions
-                      status="queued"
-                      actions={{
-                        cancel: {
-                          onClick: () => void cancelQueued(queued.id),
-                        },
-                      }}
-                    />
-                  ) : undefined
-                }
-              />
-            ))}
           </>
         )}
       </ChatConversation>
