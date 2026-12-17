@@ -1,3 +1,13 @@
+## 1.10.14 (2026-12-17)
+
+### 🚀 Features
+
+- **macaw:** queued messages in a reorderable tray above the composer ([6961f0b](https://github.com/langchain-ai/macaw-design-system/commit/6961f0b))
+
+### ❤️ Thank You
+
+- Sera
+
 ## 1.10.13 (2026-12-17)
 
 ### 🩹 Fixes
