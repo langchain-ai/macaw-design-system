@@ -1,3 +1,19 @@
+## 1.10.13 (2026-12-17)
+
+### 🩹 Fixes
+
+- keep the agent owner dropdown visible in short dialogs ([cd2ce50](https://github.com/langchain-ai/macaw-design-system/commit/cd2ce50))
+
+### 🔥 Performance
+
+- **frontend:** only let DataGridV2 cells scroll sideways on hover ([7d0694e](https://github.com/langchain-ai/macaw-design-system/commit/7d0694e))
+
+### ❤️ Thank You
+
+- eric-langchain @eric-langchain
+- fortutk @fortutk
+- Robin @open-swe
+
 ## 1.10.12 (2026-12-16)
 
 ### 🩹 Fixes
