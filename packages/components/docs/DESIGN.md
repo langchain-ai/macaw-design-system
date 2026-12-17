@@ -174,7 +174,9 @@ across portals and sibling roots. A further dialog replaces the foreground layer
 dismissing it restores the editor with its mounted state. Popovers, tooltips,
 and non-modal SplitViewPane panels do not consume a layer.
 Popover collision handling uses its enclosing Dialog as the boundary by default;
-pass an explicit `collisionBoundary` to override it.
+pass an explicit `collisionBoundary` to override it. For a `Select` in a short
+dialog, use `collisionBoundary={[]}` to size the menu against the viewport
+while keeping it inside the dialog for focus and pointer interaction.
 
 The base backdrop uses 75% of the semantic overlay color. The foreground layer
 adds 50% of that color, giving a visible increase in dimming in both themes.

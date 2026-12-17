@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { expect, waitFor, within } from 'storybook/test';
+
 import { LightningIcon } from '@phosphor-icons/react/dist/ssr/Lightning';
 import { RocketLaunchIcon } from '@phosphor-icons/react/dist/ssr/RocketLaunch';
 import { WarningCircleIcon } from '@phosphor-icons/react/dist/ssr/WarningCircle';
@@ -10,6 +12,8 @@ import { Select } from '.';
 import type { SelectGroup, SelectOption } from '.';
 import { CheckIcon } from '../../icons/PaddedPhosphorIcons';
 import { Avatar } from '../Avatar';
+import { Button } from '../Button';
+import { Dialog, DialogContent } from '../Dialog';
 import { Icon } from '../Icon/Icon';
 import { Text } from '../Text/Text';
 
@@ -100,6 +104,47 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const ShortDialog: Story = {
+  tags: ['a11y-test'],
+  render: () => {
+    const [open, setOpen] = useState(false);
+    const [value, setValue] = useState<string>();
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Choose metric</Button>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent title="Choose metric" className="max-w-sm">
+            <Select
+              aria-label="Metric"
+              options={metricOptions}
+              value={value}
+              onChange={setValue}
+              hideSearch={false}
+              collisionBoundary={[]}
+            />
+          </DialogContent>
+        </Dialog>
+      </>
+    );
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const doc = canvasElement.ownerDocument;
+    const body = within(doc.body);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Choose metric' })
+    );
+    await userEvent.click(
+      await body.findByRole('combobox', { name: 'Metric' })
+    );
+    const option = await body.findByRole('option', { name: 'Error rate' });
+    await waitFor(() => {
+      const { x, y, width, height } = option.getBoundingClientRect();
+      const hit = doc.elementFromPoint(x + width / 2, y + height / 2);
+      expect(option.contains(hit)).toBe(true);
+    });
+  },
+};
 
 export const Sizes: Story = {
   render: () => (

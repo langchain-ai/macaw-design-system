@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { useCallback, useMemo, useState } from 'react';
 
 import { CaretDownIcon } from '../../icons/PaddedPhosphorIcons';
@@ -97,6 +97,9 @@ interface SelectBaseProps<T extends string = string> extends DataAttributes {
   side?: 'top' | 'bottom' | 'left' | 'right';
   /** Alignment of the popover relative to the trigger */
   align?: 'start' | 'center' | 'end';
+  collisionBoundary?: ComponentProps<
+    typeof PopoverContent
+  >['collisionBoundary'];
   /**
    * Called when the menu closes, before focus returns to the trigger. Move
    * focus elsewhere and call `event.preventDefault()` to keep it there.
@@ -171,6 +174,7 @@ function OptionSelect<T extends string = string>({
   renderOption,
   side,
   align = 'start',
+  collisionBoundary,
   onCloseAutoFocus,
   'aria-label': ariaLabel,
   'data-testid': dataTestId,
@@ -310,6 +314,7 @@ function OptionSelect<T extends string = string>({
           contentClassName
         )}
         aria-label={ariaLabel ?? placeholder}
+        {...(collisionBoundary !== undefined && { collisionBoundary })}
         collisionPadding={SPACE_SCALE_PX[2]}
         side={side}
         align={align}
