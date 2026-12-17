@@ -161,6 +161,14 @@ export const RunDetails: StoryObj<typeof SplitViewPane> = {
 export const Expanded: StoryObj<typeof SplitViewPane> = {
   ...RunDetails,
   tags: ['a11y-test'],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Expanded, the pane starts at `--split-view-pane-expanded-left` (default 0). Set it on `:root`, since the pane is portaled to `body`.',
+      },
+    },
+  },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(
@@ -171,9 +179,17 @@ export const Expanded: StoryObj<typeof SplitViewPane> = {
       expect(pane.getAnimations({ subtree: true })).toHaveLength(0)
     );
     const initialLeft = pane.style.left;
+    const root = canvasElement.ownerDocument.documentElement;
 
-    await userEvent.click(page.getByRole('button', { name: 'Expand' }));
-    await waitFor(() => expect(pane.style.left).toBe('0px'));
+    try {
+      await userEvent.click(page.getByRole('button', { name: 'Expand' }));
+      await waitFor(() => expect(pane.getBoundingClientRect().left).toBe(0));
+
+      root.style.setProperty('--split-view-pane-expanded-left', '64px');
+      await waitFor(() => expect(pane.getBoundingClientRect().left).toBe(64));
+    } finally {
+      root.style.removeProperty('--split-view-pane-expanded-left');
+    }
 
     await userEvent.click(page.getByRole('button', { name: 'Collapse' }));
     await waitFor(() => expect(pane.style.left).toBe(initialLeft));
