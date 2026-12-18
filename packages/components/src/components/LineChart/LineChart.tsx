@@ -258,9 +258,7 @@ export const LineChart = ({
         )
       : verticalMarkers;
   const stackedSeries =
-    variant === 'stacked-area'
-      ? stackLineChartSeries(renderedSeries)
-      : undefined;
+    variant !== 'line' ? stackLineChartSeries(renderedSeries) : undefined;
   const axisLayouts = resolveAxisLayouts(
     stackedSeries == null ? renderedSeries : getStackedEdges(stackedSeries),
     yAxes,
@@ -357,6 +355,7 @@ export const LineChart = ({
         axes={axes}
         series={renderedSeries}
         stackedSeries={stackedSeries}
+        variant={variant}
         formatXValue={formatXValue}
         xTickCount={xTickCount}
         xTickValues={xTickValues}

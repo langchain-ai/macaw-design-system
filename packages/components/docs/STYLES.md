@@ -205,6 +205,7 @@ over time or ordered buckets. Choose `variant` by the question the chart answers
 | `variant`        | Answers                                                | Example values                                 |
 | ---------------- | ------------------------------------------------------ | ---------------------------------------------- |
 | `line` (default) | How does each series change, and how do they compare?  | Per-category trends, latency, error rate       |
+| `stacked-line`   | How large is the total, drawn with unfilled lines?     | Request counts by environment, cost by service |
 | `stacked-area`   | How large is the total, and what does each series add? | Request counts by environment, cost by service |
 
 - Stack only series with the same unit whose values add up to a meaningful

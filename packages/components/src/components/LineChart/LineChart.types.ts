@@ -61,7 +61,7 @@ export type LineChartInteractionDatum = {
 
 export type LineChartXScale = 'linear' | 'band';
 
-export type LineChartVariant = 'line' | 'stacked-area';
+export type LineChartVariant = 'line' | 'stacked-line' | 'stacked-area';
 
 export type LineChartSelectionRange = {
   from: number;
@@ -157,11 +157,11 @@ export type LineChartProps = Omit<
   LineChartLegendConfig & {
     series: readonly LineChartSeries[];
     /**
-     * `line` compares how individual series change. `stacked-area` shows a
+     * `line` compares individual series. `stacked-line` and `stacked-area` show a
      * total and each series' contribution, so use it only for same-unit values
      * that add up, such as counts, never averages, rates, latency, or
-     * percentiles. It stacks series that share a y axis as solid areas, using
-     * the fill palette and ignoring stroke styles. A missing or null value adds
+     * percentiles. Both stack series per y axis. Stacked lines use strokes;
+     * stacked areas use solid fills. A missing or null value adds
      * nothing to its stack. Defaults to line.
      */
     variant?: LineChartVariant;

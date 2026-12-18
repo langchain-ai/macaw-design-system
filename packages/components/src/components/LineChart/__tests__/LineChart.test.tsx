@@ -1107,10 +1107,33 @@ describe('LineChart', () => {
     await user.hover(
       within(
         screen.getByRole('group', { name: 'Stacked metrics legend' })
-      ).getByRole('group', { name: 'Requests' })
+      ).getByRole('group', {
+        name: 'Requests',
+      })
     );
     expect(requestsArea).toHaveAttribute('opacity', '1');
     expect(latencyArea).toHaveAttribute('opacity', '0.45');
+  });
+
+  it('draws cumulative totals as strokes without an area fill', () => {
+    render(
+      <LineChart
+        aria-label="Stacked lines"
+        variant="stacked-line"
+        series={series}
+        yAxes={[{ id: 'values', formatValue: (value) => `Y ${value}` }]}
+        shouldAnimate={false}
+      />
+    );
+    const upperLine = screen
+      .getByRole('group', { name: 'latency series' })
+      .querySelector('path');
+    expect(upperLine).toHaveAttribute('fill', 'none');
+    expect(upperLine).toHaveAttribute(
+      'stroke',
+      'var(--chart-categorical-line-2)'
+    );
+    expect(screen.getByText('Y 20')).toBeVisible();
   });
 
   it('reports and marks each series’ own value in a stacked chart', async () => {

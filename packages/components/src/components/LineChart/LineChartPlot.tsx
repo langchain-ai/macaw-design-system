@@ -35,6 +35,7 @@ import type {
   LineChartInteractionDatum,
   LineChartSelectionRange,
   LineChartStackedSeries,
+  LineChartVariant,
   LineChartVerticalMarker,
   LineChartYBand,
 } from './LineChart.types';
@@ -77,8 +78,8 @@ type LineChartPlotProps = {
   uniqueXValues: readonly number[];
   axes: readonly LineChartDisplayAxis[];
   series: readonly LineChartDisplaySeries[];
-  /** Replaces the series lines with areas when set. */
   stackedSeries?: readonly LineChartStackedSeries[];
+  variant: LineChartVariant;
   formatXValue: (value: number) => string;
   xTickCount?: number;
   xTickValues?: readonly number[];
@@ -124,6 +125,7 @@ export const LineChartPlot = ({
   axes,
   series,
   stackedSeries,
+  variant,
   formatXValue,
   xTickCount,
   xTickValues,
@@ -181,6 +183,13 @@ export const LineChartPlot = ({
         y: y == null ? null : y1,
       })),
     })) ?? series;
+  const lineSeries =
+    variant === 'stacked-line' && stackedSeries != null
+      ? stackedSeries.map((item) => ({
+          ...item,
+          points: item.points.map(({ x, y1 }) => ({ x, y: y1 })),
+        }))
+      : series;
   const visibleSeriesKey = JSON.stringify(series.map((item) => item.id));
   const [animation] = useSpring(
     () => ({
@@ -401,8 +410,8 @@ export const LineChartPlot = ({
           })}
           <g clipPath={`url(#${seriesClipPathId})`}>
             <g clipPath={`url(#${revealClipPathId})`}>
-              {stackedSeries == null
-                ? series.map((item) => {
+              {variant !== 'stacked-area' || stackedSeries == null
+                ? lineSeries.map((item) => {
                     const axis = axisById.get(item.yAxisId);
                     if (axis == null) return null;
                     return (
