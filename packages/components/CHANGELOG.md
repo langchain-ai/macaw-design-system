@@ -1,3 +1,13 @@
+## 1.10.15 (2026-12-18)
+
+### 🚀 Features
+
+- **frontend:** expand image attachments on click, migrate individual image dialogs into ImagePreviewDialog ([020366a](https://github.com/langchain-ai/macaw-design-system/commit/020366a))
+
+### ❤️ Thank You
+
+- Jeeyoon Hyun
+
 ## 1.10.14 (2026-12-17)
 
 ### 🚀 Features
