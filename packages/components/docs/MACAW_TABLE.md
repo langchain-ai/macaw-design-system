@@ -76,7 +76,10 @@ Pass TanStack options through `useMacawTable`, including controlled `state`,
 setting them to `undefined`.
 
 For server results, use `manualPagination`, `manualSorting`, and `manualFiltering`,
-provide `rowCount` or `pageCount`, and control the matching state/callbacks. Reset
+provide `rowCount` or `pageCount`, and control the matching state/callbacks. If
+only the next page is known, set `pageCount: -1` on the table and pass
+`hasNextPage` to `MacawTablePagination` to hide the total and control Next.
+Use `controlDataAttributes` to pass custom `data-*` attributes to both arrows. Reset
 `pageIndex` when server search, filters, or sorting change. Applications own fetching,
 URL/localStorage persistence, saved views, permissions, and destructive actions.
 

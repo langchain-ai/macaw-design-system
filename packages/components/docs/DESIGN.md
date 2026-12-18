@@ -164,7 +164,8 @@ page-size selection, and row counts belong to the application; the
 With `onPageChange`, controls retain focus when they become unavailable
 and stay out of the Tab order until available again.
 Use `nextPageAction` to replace an unavailable Next button with a cursor-loading
-or limit action; the slot becomes inert while `disabled`.
+or limit action; the slot becomes inert while `disabled`. Pass
+`controlDataAttributes` to put custom `data-*` attributes on both arrows.
 
 ## Nested modals
 

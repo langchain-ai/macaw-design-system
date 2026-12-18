@@ -179,6 +179,26 @@ describe('MacawTable', () => {
     expect(screen.getByText('Page 2')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Previous page' }));
     expect(screen.getByText('Page 1')).toBeVisible();
+    rerender(
+      <Harness
+        {...props}
+        paginationProps={{
+          hasNextPage: false,
+          controlDataAttributes: { 'data-pagination-control': true },
+        }}
+      />
+    );
+    expect(screen.getByRole('button', { name: 'Next page' })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+    expect(screen.getByRole('button', { name: 'Next page' })).toHaveAttribute(
+      'data-pagination-control',
+      'true'
+    );
+    expect(
+      screen.getByRole('button', { name: 'Previous page' })
+    ).toHaveAttribute('data-pagination-control', 'true');
     rerender(<Harness {...props} paginationProps={{ disabled: true }} />);
     const next = screen.getByRole('button', { name: 'Next page' });
     expect(next).toHaveAttribute('aria-disabled', 'true');

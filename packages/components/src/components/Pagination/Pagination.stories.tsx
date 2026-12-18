@@ -94,7 +94,12 @@ export const UnknownTotal: Story = {
   render: () => {
     const [page, setPage] = useState(1);
     return (
-      <Pagination page={page} hasNextPage={page < 3} onPageChange={setPage} />
+      <Pagination
+        page={page}
+        hasNextPage={page < 3}
+        onPageChange={setPage}
+        controlDataAttributes={{ 'data-pagination-control': true }}
+      />
     );
   },
 };

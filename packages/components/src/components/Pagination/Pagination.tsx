@@ -36,6 +36,7 @@ type PaginationBaseProps = Omit<ComponentPropsWithoutRef<'nav'>, 'children'> & {
   labels?: PaginationLabels;
   /** Replace the unavailable next control with a cursor-loading or limit action. */
   nextPageAction?: ReactNode;
+  controlDataAttributes?: Record<`data-${string}`, string | number | boolean>;
 };
 
 export type PaginationProps = PaginationBaseProps &
@@ -101,6 +102,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
       disabled = false,
       labels,
       nextPageAction,
+      controlDataAttributes,
       className,
       'aria-label': ariaLabel = 'Pagination',
       ...props
@@ -146,6 +148,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
       );
       return (
         <IconButton
+          {...controlDataAttributes}
           size={size}
           color="secondary"
           variant="outlined"

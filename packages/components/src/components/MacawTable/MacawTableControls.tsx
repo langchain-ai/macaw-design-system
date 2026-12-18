@@ -12,7 +12,7 @@ import { Button } from '../Button';
 import { Checkbox } from '../Checkbox';
 import { IconButton } from '../IconButton';
 import { Input } from '../Input';
-import { Pagination } from '../Pagination';
+import { Pagination, type PaginationProps } from '../Pagination';
 import { Popover, PopoverContent, PopoverTrigger } from '../Popover';
 import { Select } from '../Select';
 import { Text } from '../Text';
@@ -170,6 +170,8 @@ export function MacawTableColumnVisibility<TData>({
 export interface MacawTablePaginationProps<TData> {
   table: Table<TData>;
   pageSizeOptions?: readonly number[];
+  hasNextPage?: boolean;
+  controlDataAttributes?: PaginationProps['controlDataAttributes'];
   /** Replaces the disabled next button, for cursor pagination or a limit notice. */
   nextPageAction?: ReactNode;
   disabled?: boolean;
@@ -179,6 +181,8 @@ export interface MacawTablePaginationProps<TData> {
 export function MacawTablePagination<TData>({
   table,
   pageSizeOptions = [10, 15, 25, 40, 50],
+  hasNextPage,
+  controlDataAttributes,
   nextPageAction,
   disabled = false,
   className,
@@ -201,9 +205,10 @@ export function MacawTablePagination<TData>({
         aria-label="Table pagination"
         page={pageIndex + 1}
         {...(count < 0
-          ? { hasNextPage: table.getCanNextPage() }
+          ? { hasNextPage: hasNextPage ?? table.getCanNextPage() }
           : { pageCount: count })}
         onPageChange={(page) => table.setPageIndex(page - 1)}
+        controlDataAttributes={controlDataAttributes}
         nextPageAction={nextPageAction}
         disabled={disabled}
         className="w-auto"
