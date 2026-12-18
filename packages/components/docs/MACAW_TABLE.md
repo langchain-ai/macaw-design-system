@@ -85,7 +85,8 @@ URL/localStorage persistence, saved views, permissions, and destructive actions.
 
 Column menus respect `enableSortingRemoval` and per-column filtering capabilities.
 When using `onFilterColumn`, set `enableColumnFilter: false` on columns your
-application cannot filter.
+application cannot filter. The callback runs after the menu closes and should open
+a control that takes focus.
 
 Use real links in primary cells for routing, modifier keys, copying URLs, and
 open-in-new-tab. `onRowClick(record, event)` also supports Enter on a focused row;
@@ -109,8 +110,14 @@ Use `loadMoreButtonProps` to set `data-*` attributes on the native Load more
 button, for example `loadMoreButtonProps={{ 'data-testid': 'load-more-items' }}`.
 The table still owns the button label, disabled state, and click handler.
 
-Both scroll regions are keyboard-focusable and named “`label` scroll area”. Busy
-states and column movement are announced. Semantic tokens support light and dark themes.
+The built-in scroll region is keyboard-focusable and named “`label` scroll area”.
+For a virtual table inside a bounded parent, `height="100%"` uses one native scroll
+region with a sticky header and a bottom scrollbar. It loads pages automatically
+on scroll and resize without a Load more button.
+With `customScrollParent`, the supplied element owns both axes and replaces the
+built-in scroll region and top scrollbar. Give it bounded dimensions, `overflow: auto`,
+`role="region"`, an accessible name, and `tabIndex={0}`. Busy states and column
+movement are announced. Semantic tokens support light and dark themes.
 
 ## DataGridV2 migration
 

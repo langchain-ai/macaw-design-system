@@ -576,7 +576,23 @@ function InfiniteExample({
   return (
     <div
       ref={external ? setParent : undefined}
-      style={external ? { height: 400, overflow: 'auto' } : undefined}
+      role={external ? 'region' : undefined}
+      aria-label={external ? 'All workflows scroll area' : undefined}
+      tabIndex={external ? 0 : undefined}
+      className={
+        external ? 'focus-visible:ring-2 focus-visible:ring-focus' : undefined
+      }
+      style={
+        external
+          ? { height: 400, overflow: 'auto' }
+          : virtualized
+            ? {
+                height: 'calc(100dvh - 2rem)',
+                display: 'flex',
+                flexDirection: 'column',
+              }
+            : undefined
+      }
     >
       {external && (
         <div className="p-space-4">
@@ -591,7 +607,7 @@ function InfiniteExample({
         label="All workflows"
         virtualized={virtualized}
         customScrollParent={external ? parent : undefined}
-        height={400}
+        height={virtualized && !external ? '100%' : undefined}
         hasMore={count < 100}
         loadMoreButtonProps={{ 'data-testid': 'load-more-workflows' }}
         isValidating={loading}
@@ -610,6 +626,39 @@ function InfiniteExample({
 export const InfiniteLoading: Story = { render: () => <InfiniteExample /> };
 export const VirtualizedInfiniteLoading: Story = {
   render: () => <InfiniteExample virtualized />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const scroller = canvas.getByRole('region', {
+      name: 'All workflows scroll area',
+    });
+    await waitFor(() => expect(scroller.scrollHeight).toBeGreaterThan(800));
+    await expect(canvas.queryByTestId('load-more-workflows')).toBeNull();
+    await expect(scroller.parentElement?.scrollHeight).toBe(
+      scroller.offsetHeight
+    );
+    const header = canvas.getByRole('columnheader', { name: /Name/ });
+    const top = header.getBoundingClientRect().top;
+    await expect(top).toBeCloseTo(scroller.getBoundingClientRect().top, 0);
+    const table = canvas.getByRole('table');
+    for (let page = 0; page < 2; page++) {
+      const count = Number(table.getAttribute('aria-rowcount'));
+      scroller.scrollTo({ top: scroller.scrollHeight });
+      await waitFor(
+        () =>
+          expect(Number(table.getAttribute('aria-rowcount'))).toBeGreaterThan(
+            count
+          ),
+        { timeout: 3000 }
+      );
+    }
+    for (const offset of [250, 12, 0]) {
+      scroller.scrollTo({ top: offset });
+      await waitFor(() => {
+        expect(scroller.scrollTop).toBe(offset);
+        expect(header.getBoundingClientRect().top).toBe(top);
+      });
+    }
+  },
 };
 export const CustomScrollParent: Story = {
   render: () => <InfiniteExample virtualized external />,

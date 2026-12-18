@@ -40,6 +40,7 @@ export interface MacawTableProps<TData> {
   showColumnDividers?: boolean;
   enableColumnActions?: boolean;
   enableColumnReordering?: boolean;
+  /** Opens a filter control after the column menu closes; the control takes focus. */
   onFilterColumn?: (columnId: string) => void;
   columnOptions?: Record<string, MacawTableColumnOptions<TData>>;
   customTextOverflow?: boolean;
@@ -53,8 +54,9 @@ export interface MacawTableProps<TData> {
   /** Return null/undefined to render normal cells. */
   renderFullWidthRow?: (row: Row<TData>) => ReactNode;
   virtualized?: boolean;
-  /** Give a virtual table a bounded height, or provide customScrollParent. */
+  /** Virtual tables with height="100%" fill a bounded parent and paginate automatically without a button. */
   height?: CSSProperties['height'];
+  /** External scroll region. Give it overflow, a name, and keyboard focus. */
   customScrollParent?: HTMLElement | null;
   hasMore?: boolean;
   /** Called near the end, once per loaded row count until a loading cycle completes. */

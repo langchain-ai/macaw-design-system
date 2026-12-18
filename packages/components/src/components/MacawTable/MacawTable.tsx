@@ -41,6 +41,8 @@ const INTERACTIVE =
 type VirtualContext = {
   label: string;
   scrollLabel: string;
+  externalScroll: boolean;
+  flushHeader: boolean;
   width: number;
   rowCount: number;
   columnCount: number;
@@ -63,10 +65,13 @@ const virtualComponents: TableComponents<number, VirtualContext> = {
     <div
       {...props}
       ref={ref}
-      tabIndex={0}
-      role="region"
-      aria-label={context?.scrollLabel}
-      className={cn(SCROLLER_CLASS, props.className)}
+      tabIndex={context?.externalScroll ? undefined : 0}
+      role={context?.externalScroll ? undefined : 'region'}
+      aria-label={context?.externalScroll ? undefined : context?.scrollLabel}
+      className={cn(
+        !context?.externalScroll && SCROLLER_CLASS,
+        props.className
+      )}
       onScroll={(event) => {
         onScroll?.(event);
         context?.syncScroll(event.currentTarget);
@@ -84,6 +89,7 @@ const virtualComponents: TableComponents<number, VirtualContext> = {
       style={{
         ...style,
         borderSpacing: `0 ${ROW_GAP_PX}px`,
+        marginTop: context?.flushHeader ? -ROW_GAP_PX : undefined,
         width: context?.width,
       }}
     >
@@ -131,6 +137,8 @@ export function MacawTable<TData>(props: MacawTableProps<TData>) {
     isValidating = false,
     disabled = false,
   } = props;
+  const fillHeight =
+    props.virtualized && props.height === '100%' && !props.customScrollParent;
   const rows = table.getRowModel().rows;
   const leftColumns = table.getLeftVisibleLeafColumns();
   const centerColumns = table.getCenterVisibleLeafColumns();
@@ -246,15 +254,24 @@ export function MacawTable<TData>(props: MacawTableProps<TData>) {
   // Fill a viewport after a page arrives, including custom scroll parents.
   useEffect(() => {
     if (!props.virtualized || !canLoad) return;
-    const frame = requestAnimationFrame(() => {
-      const element = props.customScrollParent ?? scroller.current;
-      if (
-        element &&
-        element.scrollHeight - element.scrollTop - element.clientHeight < 200
-      )
+    const element = props.customScrollParent ?? scroller.current;
+    if (!element) return;
+    const checkViewport = () => {
+      if (element.scrollHeight - element.scrollTop - element.clientHeight < 200)
         loadMore();
-    });
-    return () => cancelAnimationFrame(frame);
+    };
+    const frame = requestAnimationFrame(checkViewport);
+    const observer =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(checkViewport)
+        : undefined;
+    observer?.observe(element);
+    element.addEventListener('scroll', checkViewport, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      element.removeEventListener('scroll', checkViewport);
+    };
   }, [
     props.virtualized,
     props.customScrollParent,
@@ -436,7 +453,8 @@ export function MacawTable<TData>(props: MacawTableProps<TData>) {
     );
   };
 
-  const loadMoreControl = !hasError &&
+  const loadMoreControl = !fillHeight &&
+    !hasError &&
     !noColumns &&
     props.hasMore &&
     props.onLoadMore && (
@@ -476,7 +494,11 @@ export function MacawTable<TData>(props: MacawTableProps<TData>) {
 
   return (
     <div
-      className={cn('relative min-w-0 bg-surface-level-1', props.className)}
+      className={cn(
+        'relative min-w-0 bg-surface-level-1',
+        fillHeight && 'h-full',
+        props.className
+      )}
       style={props.style}
       aria-disabled={disabled || undefined}
       data-slot="macaw-table"
@@ -489,7 +511,11 @@ export function MacawTable<TData>(props: MacawTableProps<TData>) {
         )}
         {announcement && <span>{announcement}</span>}
       </div>
-      <div inert={disabled || undefined} aria-busy={busy}>
+      <div
+        inert={disabled || undefined}
+        aria-busy={busy}
+        className={fillHeight ? 'h-full' : undefined}
+      >
         {state != null ? (
           <div className="p-space-6">
             {state}
@@ -497,7 +523,7 @@ export function MacawTable<TData>(props: MacawTableProps<TData>) {
           </div>
         ) : props.virtualized ? (
           <>
-            {!props.customScrollParent && (
+            {!props.customScrollParent && !fillHeight && (
               // A pointer shortcut only: the table's own scroll region is the
               // keyboard and assistive-technology path.
               <div
@@ -522,7 +548,10 @@ export function MacawTable<TData>(props: MacawTableProps<TData>) {
               style={
                 props.customScrollParent
                   ? undefined
-                  : { height: props.height ?? '24rem' }
+                  : {
+                      height: props.height ?? '24rem',
+                      overscrollBehaviorY: fillHeight ? 'none' : undefined,
+                    }
               }
               customScrollParent={props.customScrollParent ?? undefined}
               scrollerRef={(element) => {
@@ -537,6 +566,8 @@ export function MacawTable<TData>(props: MacawTableProps<TData>) {
               context={{
                 label,
                 scrollLabel,
+                externalScroll: !!props.customScrollParent,
+                flushHeader: !!fillHeight && !props.hideHeader,
                 width,
                 rowCount:
                   rows.length +

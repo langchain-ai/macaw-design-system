@@ -33,6 +33,7 @@ export function MacawTableHeader<TData>(
   'use no memo';
   const { table, columnOptions } = props;
   const draggedId = useRef<string | null>(null);
+  const pendingFilter = useRef<string | null>(null);
   const [dropId, setDropId] = useState<string | null>(null);
   const hasSpacer = !table
     .getCenterVisibleLeafColumns()
@@ -141,7 +142,9 @@ export function MacawTableHeader<TData>(
                   {canFilter && (
                     <DropdownMenuItem
                       disabled={props.disabled}
-                      onSelect={() => props.onFilterColumn?.(column.id)}
+                      onSelect={() => {
+                        pendingFilter.current = column.id;
+                      }}
                     >
                       Filter {label}
                     </DropdownMenuItem>
@@ -322,7 +325,16 @@ export function MacawTableHeader<TData>(
                           )}
                         />
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
+                      <DropdownMenuContent
+                        align="end"
+                        onCloseAutoFocus={(event) => {
+                          if (pendingFilter.current !== column.id) return;
+
+                          pendingFilter.current = null;
+                          event.preventDefault();
+                          props.onFilterColumn?.(column.id);
+                        }}
+                      >
                         {menuGroups.map((group, index) => (
                           <Fragment key={index}>
                             {index > 0 && <DropdownMenuSeparator />}
