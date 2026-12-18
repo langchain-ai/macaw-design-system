@@ -1,3 +1,18 @@
+## 1.11.0 (2026-12-18)
+
+### 🚀 Features
+
+- add stacked line charts to dashboards ([b4c4f4d](https://github.com/langchain-ai/macaw-design-system/commit/b4c4f4d))
+
+### 🩹 Fixes
+
+- **macaw:** focus Input when its padding or icons are pressed ([aaedd34](https://github.com/langchain-ai/macaw-design-system/commit/aaedd34))
+
+### ❤️ Thank You
+
+- Ian SooHoo @capturetheworld
+- Robin @open-swe
+
 ## 1.10.15 (2026-12-18)
 
 ### 🚀 Features
