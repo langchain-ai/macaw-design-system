@@ -38,10 +38,25 @@ function getAvailableWidth(element?: HTMLDivElement | null) {
 export function clampLeft(
   value: number,
   width: number,
-  minPaneWidthPx: number = MINIMUM_PANE_WIDTH_PX
+  minPaneWidthPx?: number,
+  originPx?: number
 ) {
-  const maximumLeft = Math.max(0, width - minPaneWidthPx);
-  return Math.min(maximumLeft, Math.max(MINIMUM_LEFT_MARGIN_PX, value));
+  const { minimum, maximum } = getLeftRange(width, minPaneWidthPx, originPx);
+  return Math.min(maximum, Math.max(minimum, value));
+}
+
+/** The pane's allowed left edges, in viewport pixels. */
+export function getLeftRange(
+  width: number,
+  minPaneWidthPx: number = MINIMUM_PANE_WIDTH_PX,
+  originPx = 0
+) {
+  // The region's left edge wins over the minimum pane width.
+  const maximum = Math.max(originPx, width - minPaneWidthPx);
+  return {
+    minimum: Math.min(originPx + MINIMUM_LEFT_MARGIN_PX, maximum),
+    maximum,
+  };
 }
 
 function defaultLeft(
@@ -50,6 +65,7 @@ function defaultLeft(
     sidePaneId?: string;
     defaultWidthPx?: number;
     minWidthPx?: number;
+    originPx?: number;
   },
   width: number
 ) {
@@ -61,7 +77,12 @@ function defaultLeft(
 
     if (!Number.isNaN(pastRatio)) {
       const desiredWidth = width * pastRatio - props.offsetPx;
-      return clampLeft(width - desiredWidth, width, props.minWidthPx);
+      return clampLeft(
+        width - desiredWidth,
+        width,
+        props.minWidthPx,
+        props.originPx
+      );
     }
   }
 
@@ -71,7 +92,12 @@ function defaultLeft(
       width * INITIAL_PANE_WIDTH_RATIO
     ) - props.offsetPx;
 
-  return clampLeft(width - desiredWidth, width, props.minWidthPx);
+  return clampLeft(
+    width - desiredWidth,
+    width,
+    props.minWidthPx,
+    props.originPx
+  );
 }
 
 export function useSplitViewPaneResize(props: {
@@ -80,6 +106,8 @@ export function useSplitViewPaneResize(props: {
   defaultWidthPx?: number;
   overrideWidthPx?: number;
   minWidthPx?: number;
+  /** Left edge of the region the pane is confined to, in viewport pixels. */
+  originPx?: number;
   expanded?: boolean;
   open: boolean;
 }) {
@@ -106,12 +134,15 @@ export function useSplitViewPaneResize(props: {
     if (props.overrideWidthPx && !props.expanded) {
       const desiredWidth = props.overrideWidthPx - props.offsetPx;
 
-      setLeft(clampLeft(width - desiredWidth, width, props.minWidthPx));
+      setLeft(
+        clampLeft(width - desiredWidth, width, props.minWidthPx, props.originPx)
+      );
     }
   }, [
     props.overrideWidthPx,
     props.offsetPx,
     props.minWidthPx,
+    props.originPx,
     props.expanded,
     width,
   ]);
@@ -142,7 +173,12 @@ export function useSplitViewPaneResize(props: {
     (desiredX: number) => {
       if (container.current) {
         const width = getAvailableWidth(container.current);
-        const bounded = clampLeft(desiredX, width, props.minWidthPx);
+        const bounded = clampLeft(
+          desiredX,
+          width,
+          props.minWidthPx,
+          props.originPx
+        );
 
         if (props.sidePaneId != null && width > 0) {
           const ratio = (width - bounded) / width;
@@ -160,7 +196,7 @@ export function useSplitViewPaneResize(props: {
         setLeft(bounded);
       }
     },
-    [props.sidePaneId, props.minWidthPx]
+    [props.sidePaneId, props.minWidthPx, props.originPx]
   );
 
   const onMouseMove = useCallback(
@@ -219,13 +255,16 @@ export function useSplitViewPaneResize(props: {
 
   useEffect(() => {
     // A closed pane has no element to resize, so restore valid bounds on reopen.
-    if (props.open && left !== clampLeft(left, width, props.minWidthPx)) {
+    if (
+      props.open &&
+      left !== clampLeft(left, width, props.minWidthPx, props.originPx)
+    ) {
       setLeft(defaultLeft(props, width));
     }
   }, [props, left, width]);
 
   return {
-    left: props.expanded ? 0 : left,
+    left: props.expanded ? (props.originPx ?? 0) : left,
     width,
     onMouseDown,
     onKeyDown,

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import {
   Fragment,
   createContext,
@@ -28,8 +28,7 @@ import {
 } from './SplitViewPaneHeader';
 import { useShowChildren } from './useShowChildren';
 import {
-  MINIMUM_LEFT_MARGIN_PX,
-  MINIMUM_PANE_WIDTH_PX,
+  getLeftRange,
   RESIZE_HANDLE_OUTSET_PX,
   RESIZE_HANDLE_WIDTH_PX,
   useSplitViewPaneResize,
@@ -101,11 +100,31 @@ function PaneBody({
   );
 }
 
+export type SplitViewPaneOverlayBounds = {
+  top: number;
+  right: number;
+  left: number;
+};
+
+interface OverlayStyle extends CSSProperties {
+  '--split-view-pane-top': string;
+}
+
 export type SplitViewPaneProps = {
   open: boolean;
   children: ReactNode;
   className?: string;
   variant?: 'overlay' | 'inline';
+  /**
+   * Confines an overlay pane to a bordered page region, in pixels from the
+   * viewport edges. The pane still runs to the viewport bottom, so content
+   * sized to the viewport subtracts `var(--split-view-pane-top)`.
+   */
+  overlayBounds?: SplitViewPaneOverlayBounds;
+  /**
+   * Makes an overlay pane inert while something covers it.
+   */
+  inert?: boolean;
   sidePaneId?: string;
   hideArrows?: boolean;
   customHeader?: ReactNode;
@@ -147,6 +166,8 @@ export function SplitViewPane({
   title,
   className,
   variant = 'overlay',
+  overlayBounds,
+  inert = false,
   sidePaneId,
   hideArrows,
   customHeader,
@@ -162,6 +183,7 @@ export function SplitViewPane({
   const depth = useContext(PaneDepth);
   const showChildren = useShowChildren({ children, open });
   const inline = variant === 'inline';
+  const bounds = inline ? undefined : overlayBounds;
   const {
     left,
     width,
@@ -176,6 +198,7 @@ export function SplitViewPane({
     defaultWidthPx,
     overrideWidthPx,
     minWidthPx,
+    originPx: bounds?.left,
     expanded,
     open,
   });
@@ -188,11 +211,20 @@ export function SplitViewPane({
     title && !customHeader && !useCustomHeaderSlot
       ? `${paneId}-title`
       : undefined;
-  const maximumLeft = Math.max(
-    0,
-    width - (minWidthPx ?? MINIMUM_PANE_WIDTH_PX)
+  const overlayStyle: OverlayStyle = {
+    left,
+    right: bounds?.right ?? `var(--polly-chat-width, 0px)`,
+    top: bounds?.top,
+    '--split-view-pane-top': `${bounds?.top ?? 0}px`,
+  };
+  const { minimum: minimumLeft, maximum: maximumLeft } = getLeftRange(
+    width,
+    minWidthPx,
+    bounds?.left
   );
-  const minimumLeft = Math.min(MINIMUM_LEFT_MARGIN_PX, maximumLeft);
+  // Squeezed to the region's left edge by its minimum width, a pane looks expanded.
+  const fillsRegion = expanded || left <= (bounds?.left ?? 0);
+  const resizable = !expanded && minimumLeft < maximumLeft;
 
   const handleCloseClick = useCallback(
     (e?: Event) => {
@@ -316,13 +348,24 @@ export function SplitViewPane({
       ) : (
         <Portal.Root>
           <Transition show={open} as={Fragment}>
-            <div className="relative" style={{ zIndex: paneZIndex }}>
+            <div
+              inert={inert}
+              className="relative"
+              style={{ zIndex: paneZIndex }}
+            >
               <TransitionChild as={Fragment} {...PANE_TRANSITION_CLASSES}>
                 <div
                   ref={containerRef}
-                  style={{ left, right: `var(--polly-chat-width, 0px)` }}
+                  style={overlayStyle}
                   className={cn(
                     'fixed inset-0 shadow-lg',
+                    bounds && 'rounded-tr-lg border-t border-r border-muted',
+                    // The resize handle draws the left edge while it shows.
+                    bounds && !resizable && 'border-l',
+                    bounds &&
+                      (fillsRegion
+                        ? 'rounded-tl-lg shadow-none'
+                        : '[clip-path:inset(0_0_0_-2rem)]'),
                     !open && 'pointer-events-none',
                     scrollContainer === 'outer'
                       ? 'overflow-y-auto overscroll-y-none'
@@ -363,7 +406,7 @@ export function SplitViewPane({
                   aria-valuemax={maximumLeft}
                   aria-valuenow={left}
                   tabIndex={0}
-                  hidden={expanded}
+                  hidden={!resizable}
                   data-split-view-pane-resize-handle
                   data-testid="split-view-pane-resize-handle"
                   className={cn(
@@ -371,6 +414,7 @@ export function SplitViewPane({
                     !open && 'pointer-events-none'
                   )}
                   style={{
+                    top: bounds?.top,
                     left: left - RESIZE_HANDLE_OUTSET_PX,
                     width: RESIZE_HANDLE_WIDTH_PX,
                     zIndex: zIndices.resizeHandle,
@@ -379,7 +423,10 @@ export function SplitViewPane({
                   onKeyDown={onKeyDown}
                 >
                   <div
-                    className="absolute inset-y-0 w-0 border-l border-subtle transition-all duration-normal group-hover:border-l-2 group-focus-visible:border-l-2 group-focus-visible:border-l-brand group-data-[resize-handle-active]:border-l-brand motion-reduce:transition-none"
+                    className={cn(
+                      'absolute inset-y-0 w-0 border-l transition-[border-width,border-color] duration-normal group-hover:border-l-2 group-focus-visible:border-l-2 group-focus-visible:border-l-brand group-data-[resize-handle-active]:border-l-brand motion-reduce:transition-none',
+                      bounds ? 'border-muted' : 'border-subtle'
+                    )}
                     style={{ left: RESIZE_HANDLE_OUTSET_PX }}
                   />
                 </div>

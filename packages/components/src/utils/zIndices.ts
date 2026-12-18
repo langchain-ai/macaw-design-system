@@ -10,6 +10,7 @@
  * - Layout (2): Sidebar, overlays
  * - Grid interaction (4-5): Drag/resize overlays, sticky page headers
  * - Pane (500): Side panes
+ * - Full-screen sidebar (1000): Navigation sidebar opened over the page
  * - Popover (1000+): Popovers, dropdowns — large intentional jump to guarantee
  *   portal-rendered overlays always beat any page layout complexity
  * - Tooltip overlay (1500): Button tooltips above panes and non-modal popovers
@@ -44,6 +45,8 @@ const zIndices = {
 
   // Pane layer
   pane: 500,
+
+  fullScreenSidebar: 1000, // Above panes, below the popovers it opens
 
   // Popover layer — large jump ensures portal overlays always beat page layout
   popover: 1300,

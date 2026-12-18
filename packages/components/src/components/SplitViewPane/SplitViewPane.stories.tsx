@@ -1,12 +1,16 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { expect, waitFor, within } from 'storybook/test';
 
 import { TooltipProvider } from '@radix-ui/react-tooltip';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { HeaderTitleActionSlot, SplitViewPane } from '.';
+import {
+  HeaderTitleActionSlot,
+  SplitViewPane,
+  type SplitViewPaneOverlayBounds,
+} from '.';
 import { Button } from '../Button';
 import { Text } from '../Text';
 
@@ -180,6 +184,112 @@ export const Expanded: StoryObj<typeof SplitViewPane> = {
     await expect(
       page.getByRole('button', { name: 'Expand' })
     ).toBeInTheDocument();
+  },
+};
+
+function useOverlayBounds() {
+  const [bounds, setBounds] = useState<SplitViewPaneOverlayBounds>();
+  const ref = useCallback((element: HTMLDivElement | null) => {
+    if (!element) return;
+
+    const observer = new ResizeObserver(() => {
+      const rect = element.getBoundingClientRect();
+      setBounds({
+        top: rect.top,
+        right: document.documentElement.clientWidth - rect.right,
+        left: rect.left,
+      });
+    });
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, []);
+
+  return [bounds, ref] as const;
+}
+
+export const InPageFrame: StoryObj<typeof SplitViewPane> = {
+  tags: ['a11y-test'],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Pass `overlayBounds` to keep the pane inside a bordered page region, such as the body of an app shell, so the header and sidebar around it stay visible and usable. The pane continues the region’s top and side borders, runs over the gutter to the bottom of the viewport, and stops resizing or expanding at the region’s left edge.',
+      },
+    },
+  },
+  render: () => {
+    const [open, setOpen] = useState(false);
+    const [expanded, setExpanded] = useState(false);
+    const [bounds, frameRef] = useOverlayBounds();
+
+    return (
+      <div className="flex h-screen flex-col bg-surface-level-2 pr-space-2 dark:bg-sidebar">
+        <header className="flex h-12 shrink-0 items-center px-space-4">
+          <Text variant="sm">Workspace header</Text>
+        </header>
+        <div className="flex min-h-0 flex-1 pb-space-2">
+          <nav className="w-[13.5rem] shrink-0 px-space-4">
+            <Text variant="sm" color="secondary">
+              Sidebar
+            </Text>
+          </nav>
+          <div
+            ref={frameRef}
+            data-testid="page-frame"
+            className="min-w-0 flex-1 overflow-auto rounded-lg border border-muted bg-surface-level-1 p-space-6"
+          >
+            <RunList
+              action={
+                <Button size="sm" onClick={() => setOpen(true)}>
+                  Open run details
+                </Button>
+              }
+              onSelect={() => setOpen(true)}
+            />
+          </div>
+        </div>
+
+        <SplitViewPane
+          open={open}
+          onClose={() => setOpen(false)}
+          onExpand={() => setExpanded((value) => !value)}
+          expanded={expanded}
+          title="Run details"
+          defaultWidthPx={720}
+          overlayBounds={bounds}
+        >
+          <RunSummary run={runs[0]} />
+        </SplitViewPane>
+      </div>
+    );
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Open run details' })
+    );
+    const pane = await page.findByRole('region', { name: 'Run details' });
+    const handle = page.getByRole('separator', { name: 'Resize pane' });
+    const frame = canvas.getByTestId('page-frame').getBoundingClientRect();
+
+    // The pane slides in, so wait for where it settles rather than for the
+    // animation, which may not have started yet.
+    await waitFor(() => {
+      const paneRect = pane.getBoundingClientRect();
+
+      expect(paneRect.top).toBe(frame.top);
+      expect(paneRect.right).toBe(frame.right);
+      expect(paneRect.bottom).toBe(
+        canvasElement.ownerDocument.documentElement.clientHeight
+      );
+      expect(handle.getBoundingClientRect().top).toBe(frame.top);
+    });
+
+    await userEvent.click(page.getByRole('button', { name: 'Expand' }));
+    await waitFor(() =>
+      expect(pane.getBoundingClientRect().left).toBe(frame.left)
+    );
   },
 };
 

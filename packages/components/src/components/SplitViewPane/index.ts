@@ -6,4 +6,7 @@ export {
   HeaderTitleActionSlot,
   SplitViewPane,
 } from './SplitViewPane';
-export type { SplitViewPaneProps } from './SplitViewPane';
+export type {
+  SplitViewPaneOverlayBounds,
+  SplitViewPaneProps,
+} from './SplitViewPane';

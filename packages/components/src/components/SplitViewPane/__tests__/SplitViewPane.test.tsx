@@ -123,6 +123,9 @@ describe('SplitViewPane', () => {
     expect(screen.getByRole('region', { name: 'Details' })).toHaveStyle({
       left: '0px',
     });
+    expect(
+      screen.queryByRole('separator', { name: 'Resize pane' })
+    ).not.toBeInTheDocument();
   });
 
   it('resizes by keyboard and updates its bounds with the viewport', async () => {
@@ -154,6 +157,82 @@ describe('SplitViewPane', () => {
     fireEvent(window, new Event('resize'));
     expect(separator).toHaveAttribute('aria-valuenow', '100');
     expect(separator).toHaveAttribute('aria-valuemax', '700');
+  });
+
+  it('resizes and expands within its overlay bounds', async () => {
+    vi.stubGlobal('innerWidth', 1200);
+    const overlayBounds = { top: 48, right: 8, left: 240 };
+    const pane = (expanded: boolean) => (
+      <SplitViewPane
+        open
+        title="Details"
+        onClose={() => {}}
+        onExpand={() => {}}
+        expanded={expanded}
+        overlayBounds={overlayBounds}
+      >
+        Pane content
+      </SplitViewPane>
+    );
+    const { user, rerender } = render(pane(false));
+    const region = screen.getByRole('region', { name: 'Details' });
+    const separator = screen.getByRole('separator', { name: 'Resize pane' });
+
+    expect(region).toHaveStyle({ top: '48px', right: '8px' });
+    expect(region.style.getPropertyValue('--split-view-pane-top')).toBe('48px');
+
+    separator.focus();
+    await user.keyboard('{Home}');
+    expect(separator).toHaveAttribute('aria-valuenow', '340');
+    expect(separator).toHaveAttribute('aria-valuemin', '340');
+
+    rerender(pane(true));
+    expect(region).toHaveStyle({ left: '240px' });
+  });
+
+  it('fills a region narrower than its minimum width as if expanded', () => {
+    vi.stubGlobal('innerWidth', 900);
+    render(
+      <SplitViewPane
+        open
+        title="Details"
+        onClose={() => {}}
+        minWidthPx={700}
+        overlayBounds={{ top: 48, right: 8, left: 240 }}
+      >
+        Pane content
+      </SplitViewPane>
+    );
+    const pane = screen.getByRole('region', { name: 'Details' });
+
+    expect(pane).toHaveStyle({ left: '240px' });
+    expect(pane).toHaveClass('rounded-tl-lg', 'border-l');
+    expect(
+      screen.queryByRole('separator', { name: 'Resize pane' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('keeps a side pane’s corner but drops its handle when its minimum width stops it inside the region', () => {
+    vi.stubGlobal('innerWidth', 900);
+    render(
+      <SplitViewPane
+        open
+        title="Details"
+        onClose={() => {}}
+        minWidthPx={600}
+        overlayBounds={{ top: 48, right: 8, left: 240 }}
+      >
+        Pane content
+      </SplitViewPane>
+    );
+    const pane = screen.getByRole('region', { name: 'Details' });
+
+    expect(pane).toHaveStyle({ left: '292px' });
+    expect(pane).not.toHaveClass('rounded-tl-lg');
+    expect(pane).toHaveClass('border-l');
+    expect(
+      screen.queryByRole('separator', { name: 'Resize pane' })
+    ).not.toBeInTheDocument();
   });
 
   it('reports the current position while dragging', async () => {
