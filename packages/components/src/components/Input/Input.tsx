@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { forwardRef, useEffect, useId, useRef, useState } from 'react';
+import { forwardRef, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -104,6 +104,15 @@ export interface InputProps {
   accept?: string;
   /** Whether more than one file can be picked. `type="file"` only. */
   multiple?: boolean;
+}
+
+const INTERACTIVE_SELECTOR =
+  'button, a, input, select, textarea, summary, [role="button"], [role="link"], [contenteditable="true"]';
+
+function isInteractiveTarget(target: EventTarget) {
+  return (
+    target instanceof Element && target.closest(INTERACTIVE_SELECTOR) != null
+  );
 }
 
 function InputIconSlot({
@@ -241,7 +250,8 @@ export const Input = forwardRef<
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
     const [selectedFileNames, setSelectedFileNames] = useState<string[]>([]);
     const debouncedOnChange = useDebouncedCallback(onChange, debounceMs);
-    const fileInputRef = useRef<HTMLInputElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const mergedRef = useMemo(() => mergeRefs([inputRef, ref]), [ref]);
 
     useEffect(() => {
       if (!shouldDebounce) return;
@@ -250,17 +260,18 @@ export const Input = forwardRef<
 
     // Skip the click forwarded below, which would otherwise re-enter here.
     const openFilePicker = (event: React.MouseEvent<HTMLDivElement>) => {
-      const target = event.target;
-      if (
-        disabled ||
-        (target instanceof Element &&
-          target.closest(
-            'button, a, input, select, textarea, summary, [role="button"], [role="link"], [contenteditable="true"]'
-          ))
-      ) {
+      if (disabled || isInteractiveTarget(event.target)) return;
+      inputRef.current?.click();
+    };
+
+    // The container's padding and decorators aren't focusable, so a press there
+    // would otherwise leave focus outside the input.
+    const focusInput = (event: React.MouseEvent<HTMLDivElement>) => {
+      if (event.button !== 0 || disabled || isInteractiveTarget(event.target)) {
         return;
       }
-      fileInputRef.current?.click();
+      event.preventDefault();
+      inputRef.current?.focus();
     };
 
     useEffect(() => {
@@ -274,7 +285,7 @@ export const Input = forwardRef<
     }, [isPasswordInput]);
 
     useEffect(() => {
-      const form = isFileInput ? fileInputRef.current?.form : null;
+      const form = isFileInput ? inputRef.current?.form : null;
       if (!form) return;
 
       const clearFileSelection = () => setSelectedFileNames([]);
@@ -379,7 +390,7 @@ export const Input = forwardRef<
     const nativeInput = (
       // eslint-disable-next-line react/forbid-elements
       <input
-        ref={isFileInput ? mergeRefs([fileInputRef, ref]) : ref}
+        ref={mergedRef}
         id={inputId}
         name={name ?? (typeof label === 'string' ? label : undefined)}
         type={
@@ -430,9 +441,10 @@ export const Input = forwardRef<
         <div
           className={cn(
             inputContainerClasses,
-            isFileInput && !disabled && 'cursor-pointer'
+            !disabled && (isFileInput ? 'cursor-pointer' : 'cursor-text')
           )}
           onClick={isFileInput ? openFilePicker : undefined}
+          onMouseDown={isFileInput ? undefined : focusInput}
         >
           {effectiveLeftDecorator && (
             <div

@@ -145,6 +145,28 @@ describe('Input', () => {
     expect(onAction).toHaveBeenCalledOnce();
   });
 
+  it('focuses the input when its padded container is pressed', async () => {
+    const { user, rerender } = render(
+      <Input label="Search" leftIcon={QuestionIcon} onChange={() => {}} />
+    );
+    const input = screen.getByRole('textbox', { name: 'Search' });
+
+    await user.click(input.parentElement!);
+    expect(input).toHaveFocus();
+
+    input.blur();
+    rerender(
+      <Input
+        label="Search"
+        leftIcon={QuestionIcon}
+        onChange={() => {}}
+        disabled
+      />
+    );
+    await user.click(input.parentElement!);
+    expect(input).not.toHaveFocus();
+  });
+
   it('masks password values by default and toggles visibility inline', async () => {
     const user = userEvent.setup();
 
