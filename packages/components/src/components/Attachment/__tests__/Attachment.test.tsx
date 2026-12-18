@@ -1,9 +1,9 @@
 import { createRef, Fragment, useState } from 'react';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { Attachment, AttachmentList } from '..';
-import { render, screen, within } from '../../../test-utils';
+import { fireEvent, render, screen, within } from '../../../test-utils';
 import { Button } from '../../Button';
 
 function AttachmentDemo({
@@ -171,6 +171,54 @@ describe('Attachment', () => {
     render(<Attachment name="notes.txt" metadata="TXT" />);
     expect(screen.getByText('notes.txt')).toBeVisible();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('expands an image attachment and returns focus when the preview closes', async () => {
+    const { user } = render(
+      <Attachment
+        name="diagram.png"
+        variant="thumbnail"
+        preview={<img src="/diagram-thumb.png" alt="" />}
+        imageSrc="/diagram.png"
+      />
+    );
+    const open = screen.getByRole('button', { name: 'View diagram.png' });
+
+    // A bare click event leaves focus where it was, as Safari does.
+    fireEvent.click(open);
+    const dialog = screen.getByRole('dialog', { name: 'diagram.png' });
+    expect(within(dialog).getByAltText('diagram.png')).toHaveAttribute(
+      'src',
+      '/diagram.png'
+    );
+
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Close preview' })
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(open).toHaveFocus();
+  });
+
+  it('prefers onOpen over the image preview and waits for the image to be ready', async () => {
+    const onOpen = vi.fn();
+    const { user, rerender } = render(
+      <Attachment name="diagram.png" imageSrc="/diagram.png" onOpen={onOpen} />
+    );
+
+    await user.click(screen.getByRole('button', { name: 'View diagram.png' }));
+    expect(onOpen).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    rerender(
+      <Attachment
+        name="diagram.png"
+        imageSrc="/diagram.png"
+        status="uploading"
+      />
+    );
+    expect(
+      screen.queryByRole('button', { name: 'View diagram.png' })
+    ).not.toBeInTheDocument();
   });
 
   it('announces loading, uploading and failure statuses', () => {

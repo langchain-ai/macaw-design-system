@@ -64,6 +64,18 @@ function isAttachmentTargetBlocked(target: EventTarget) {
   );
 }
 
+// React bubbles events from portaled content, such as an attachment's image
+// preview or a toolbar menu, through the composer even though the DOM target
+// sits elsewhere in the document.
+function isOutsideComposer(event: {
+  currentTarget: Element;
+  target: EventTarget;
+}) {
+  return !(
+    event.target instanceof Node && event.currentTarget.contains(event.target)
+  );
+}
+
 const COMPOSER_INPUT_SELECTOR = 'textarea, [contenteditable=true]';
 
 // Clicks on the composer's own empty space go to the message input; clicks on
@@ -154,7 +166,9 @@ export function ChatComposer({
           if (!event.dataTransfer.types.includes('Files')) return;
           event.preventDefault();
           const canAttach =
-            !disabled && !isAttachmentTargetBlocked(event.target);
+            !disabled &&
+            !isAttachmentTargetBlocked(event.target) &&
+            !isOutsideComposer(event);
           event.dataTransfer.dropEffect = canAttach ? 'copy' : 'none';
           setIsDropTarget(canAttach);
         }}
@@ -174,13 +188,22 @@ export function ChatComposer({
           const files = Array.from(event.dataTransfer.files);
           if (!files.length) return;
           event.preventDefault();
-          if (!disabled && !isAttachmentTargetBlocked(event.target)) {
+          if (
+            !disabled &&
+            !isAttachmentTargetBlocked(event.target) &&
+            !isOutsideComposer(event)
+          ) {
             onFilesSelected(files);
           }
         }}
         onPasteCapture={(event) => {
           onPasteCapture?.(event);
-          if (event.defaultPrevented || !onFilesSelected) return;
+          if (
+            event.defaultPrevented ||
+            !onFilesSelected ||
+            isOutsideComposer(event)
+          )
+            return;
           const files = Array.from(event.clipboardData.files);
           if (!files.length) return;
           if (disabled || isAttachmentTargetBlocked(event.target)) {

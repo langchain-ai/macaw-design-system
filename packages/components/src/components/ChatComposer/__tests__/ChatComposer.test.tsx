@@ -420,6 +420,39 @@ describe('ChatComposer', () => {
     expect(screen.getByText('Upload failed.')).toBeVisible();
   });
 
+  it('refuses files pasted or dropped onto an attachment image preview', async () => {
+    const onFilesSelected = vi.fn();
+    const { user } = render(
+      <ChatComposer onFilesSelected={onFilesSelected}>
+        <ChatComposerAttachments>
+          <ChatComposerAttachment
+            name="diagram.png"
+            variant="thumbnail"
+            imageSrc="/diagram.png"
+          />
+        </ChatComposerAttachments>
+        <ChatComposerInput value="" onChange={() => {}} />
+      </ChatComposer>
+    );
+    const file = new File(['png'], 'pasted.png', { type: 'image/png' });
+    const transfer = { files: [file], types: ['Files'], getData: () => '' };
+
+    fireEvent.paste(screen.getByRole('list', { name: 'Attachments' }), {
+      clipboardData: transfer,
+    });
+    expect(onFilesSelected).toHaveBeenCalledOnce();
+
+    await user.click(screen.getByRole('button', { name: 'View diagram.png' }));
+    const viewport = screen.getByRole('region', { name: 'Image viewport' });
+    fireEvent.paste(viewport, { clipboardData: transfer });
+    // A drop the composer doesn't cancel would open the file in the tab.
+    expect(fireEvent.dragOver(viewport, { dataTransfer: transfer })).toBe(
+      false
+    );
+    expect(fireEvent.drop(viewport, { dataTransfer: transfer })).toBe(false);
+    expect(onFilesSelected).toHaveBeenCalledOnce();
+  });
+
   it('changes the selected model and continues in the message', async () => {
     const { user } = render(<ComposerHarness />);
     const input = await screen.findByRole('textbox', { name: 'Message' });

@@ -52,7 +52,7 @@ Use existing components for their interaction contracts, not just their appearan
 
 - Use `Button` for actions and `Link` for navigation.
 - Use `IconButton` for an icon-only action and provide its `label`, which becomes its accessible name and tooltip. Requires `TooltipProvider`.
-- Use `Attachment` and `AttachmentList` for file rows and thumbnails; consumers own uploads, preview safety, and file operations. Set `disabled` to prevent opening, removal, and custom actions.
+- Use `Attachment` and `AttachmentList` for file rows and thumbnails; consumers own uploads, preview safety, and file operations. Set `disabled` to prevent opening, removal, and custom actions. Pass `imageSrc` to expand an image attachment in `ImagePreviewDialog` on click; pass `onOpen` instead when the consumer owns the preview.
 - Use `ChatComposer` for a chat message input; see [Chat composer](#chat-composer).
 - Use `ChatRichContent` for a form or approval in chat; see [Chat rich content](#chat-rich-content).
 - Use `Input` or `Textarea` for text entry, `Select` for a known option list, and `Typeahead` when the user types to search or create options. Give each `Select` an `aria-label`.

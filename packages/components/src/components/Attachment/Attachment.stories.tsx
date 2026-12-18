@@ -385,31 +385,21 @@ function ThumbnailsDemo() {
     'reference.png',
     'very-long-image-filename-for-the-design-review.png',
   ]);
-  const [selected, setSelected] = useState<string>();
   return (
-    <>
-      <AttachmentList>
-        {files.map((name) => (
-          <Attachment
-            key={name}
-            name={name}
-            variant="thumbnail"
-            preview={<img src={sampleImage} alt="" />}
-            onOpen={() => setSelected(name)}
-            onRemove={() =>
-              setFiles((current) => current.filter((file) => file !== name))
-            }
-          />
-        ))}
-      </AttachmentList>
-      <ImagePreviewDialog
-        open={selected !== undefined}
-        onOpenChange={(open) => !open && setSelected(undefined)}
-        src={sampleImage}
-        altText={selected ?? 'Image preview'}
-        title={selected}
-      />
-    </>
+    <AttachmentList>
+      {files.map((name) => (
+        <Attachment
+          key={name}
+          name={name}
+          variant="thumbnail"
+          preview={<img src={sampleImage} alt="" />}
+          imageSrc={sampleImage}
+          onRemove={() =>
+            setFiles((current) => current.filter((file) => file !== name))
+          }
+        />
+      ))}
+    </AttachmentList>
   );
 }
 

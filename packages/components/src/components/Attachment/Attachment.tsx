@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
-import { forwardRef, useId } from 'react';
+import { forwardRef, useId, useState } from 'react';
 
 import { FileIcon } from '@phosphor-icons/react/dist/ssr/File';
 import { WarningCircleIcon } from '@phosphor-icons/react/dist/ssr/WarningCircle';
@@ -13,6 +13,7 @@ import {
 import { Button } from '../Button';
 import { Icon, type IconComponent } from '../Icon';
 import { IconButton } from '../IconButton';
+import { ImagePreviewDialog } from '../ImagePreviewDialog';
 import { SpinnerIcon } from '../Spinner';
 import { Text } from '../Text';
 import { getAttachmentIcon } from './render-attachment-icon';
@@ -35,6 +36,11 @@ export interface AttachmentProps extends Omit<
   /** Disables opening, removal, and custom actions. */
   disabled?: boolean;
   onOpen?: () => void;
+  /**
+   * Full-size image that opens in `ImagePreviewDialog` when the attachment is
+   * ready. `onOpen` takes precedence; the consumer owns the source lifecycle.
+   */
+  imageSrc?: string;
   openLabel?: string;
   onRemove?: () => void;
   /** Sibling controls; use xs/sm/md buttons or smaller for sm/md/lg rows. */
@@ -75,6 +81,7 @@ export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(
       status = 'ready',
       disabled = false,
       onOpen,
+      imageSrc,
       openLabel = `View ${name}`,
       onRemove,
       actions,
@@ -84,6 +91,9 @@ export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(
     ref
   ) {
     const statusId = useId();
+    const [imageOpen, setImageOpen] = useState(false);
+    const opensImage = !onOpen && !!imageSrc && status === 'ready';
+    const handleOpen = opensImage ? () => setImageOpen(true) : onOpen;
     const sizeStyles = SIZE_STYLES[size];
     const isThumbnail = variant === 'thumbnail';
     const hasMediaBackground = isThumbnail || size !== 'sm';
@@ -279,7 +289,7 @@ export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(
           className
         )}
       >
-        {onOpen ? (
+        {handleOpen ? (
           <Button
             type="button"
             color="secondary"
@@ -288,7 +298,9 @@ export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(
             disabled={disabled}
             aria-describedby={description ? statusId : undefined}
             className={cn(
-              'static min-w-0 flex-1 justify-start p-0 text-left',
+              // Without the plain variant's transparent border, an openable
+              // card has the same box as one that can't open.
+              'static min-w-0 flex-1 justify-start border-0 p-0 text-left',
               // Stretch the hit area and focus ring over the whole card.
               !disabled && [
                 'after:absolute after:inset-0 after:rounded-xs',
@@ -301,7 +313,12 @@ export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(
             )}
             onClick={(event) => {
               event.stopPropagation();
-              if (!disabled) onOpen();
+              if (disabled) return;
+              // Safari doesn't focus a clicked button, and the preview returns
+              // focus to whatever was focused when it opened.
+              if (opensImage)
+                event.currentTarget.focus({ preventScroll: true });
+              handleOpen();
             }}
           >
             {content}
@@ -324,6 +341,15 @@ export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(
             {actions}
             {!isThumbnail && removeButton}
           </fieldset>
+        )}
+        {opensImage && (
+          <ImagePreviewDialog
+            open={imageOpen}
+            onOpenChange={setImageOpen}
+            src={imageSrc}
+            altText={name}
+            title={name}
+          />
         )}
       </div>
     );
