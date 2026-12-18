@@ -1716,17 +1716,14 @@ export const Stats: Story = {
                 key={stat.title}
                 title={stat.title}
                 className={cn(
-                  'rounded-none',
-                  index === 0 && 'rounded-tl-lg',
-                  index === 2 && 'rounded-tr-lg',
-                  index > 0 && '@xl:border-l-0'
+                  index > 0 && 'border-t-0 @xl:border-l-0 @xl:border-t'
                 )}
               >
                 <MetricChart value={stat.value} className="flex-1" />
               </ChartCard>
             ))}
           </div>
-          <ChartCard title="Monthly Traces" className="rounded-none border-t-0">
+          <ChartCard title="Monthly Traces" className="border-t-0">
             <div className="h-56 min-h-0 w-full">
               <LineChart
                 aria-label="Monthly traces"
@@ -1737,10 +1734,7 @@ export const Stats: Story = {
               />
             </div>
           </ChartCard>
-          <ChartCard
-            title="Monthly Spend (Thousands)"
-            className="rounded-none rounded-b-lg border-t-0"
-          >
+          <ChartCard title="Monthly Spend (Thousands)" className="border-t-0">
             <div className="h-56 min-h-0 w-full">
               <BarChart
                 aria-label="Monthly spend by product"

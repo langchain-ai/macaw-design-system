@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useTooltipInPortal } from '@visx/tooltip';
 
 import {
   LineChart,
@@ -8,6 +9,7 @@ import {
   type LineChartSelectionRange,
   type LineChartSeries,
 } from '.';
+import zIndices from '../../utils/zIndices';
 import { ChartCard } from '../ChartCard';
 import {
   ChartTooltip,
@@ -17,6 +19,20 @@ import {
 } from '../ChartTooltip';
 import { formatMetricDate, formatMetricTime } from '../MetricChart';
 import { Text } from '../Text';
+
+// The portal wrapper only positions the tooltip. ChartTooltip draws the
+// surface, and pointer events pass through to the chart.
+const TOOLTIP_STYLE = {
+  position: 'fixed',
+  background: 'transparent',
+  border: 'none',
+  boxShadow: 'none',
+  padding: 0,
+  pointerEvents: 'none',
+  zIndex: zIndices.tooltip,
+} as const;
+
+const TOOLTIP_TOP = 8;
 
 const DAY = 24 * 60 * 60 * 1_000;
 const START = Date.UTC(2026, 7, 10);
@@ -570,7 +586,19 @@ export const WithoutLegend: Story = {
 
 export const InChartCard: Story = {
   name: 'In ChartCard with consumer tooltip',
-  render: () => {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'ChartCard clips its content, so render the tooltip in a portal with `useTooltipInPortal({ detectBounds: true, scroll: true })`. It then flips at the card edge, stays above neighboring cards with `zIndices.tooltip`, and never takes the hover from the chart. LineChart does not report the series under the pointer, so no row is highlighted. Requests add up, so the tooltip ends with a `variant="total"` row. Leave it out for latency, rates, and other series that do not add up.',
+      },
+    },
+  },
+  render: function InChartCardStory() {
+    const { containerRef, TooltipInPortal } = useTooltipInPortal({
+      detectBounds: true,
+      scroll: true,
+    });
     const [hovered, setHovered] = useState<LineChartInteractionDatum | null>(
       null
     );
@@ -578,11 +606,14 @@ export const InChartCard: Story = {
     return (
       <div className="mx-auto w-full max-w-3xl">
         <ChartCard
-          title="Requests by environment"
+          title="Requests by Environment"
           description="Last 7 days"
           className="h-96"
         >
-          <div className="relative size-full min-h-0 min-w-0">
+          <div
+            ref={containerRef}
+            className="relative size-full min-h-0 min-w-0"
+          >
             <LineChart
               aria-label="Requests by environment"
               series={requestSeries}
@@ -592,9 +623,10 @@ export const InChartCard: Story = {
               onDatumPointerOut={() => setHovered(null)}
             />
             {hovered != null && (
-              <div
-                className="pointer-events-none absolute top-0 -translate-x-1/2 p-space-2"
-                style={{ left: hovered.xPosition }}
+              <TooltipInPortal
+                left={hovered.xPosition}
+                top={TOOLTIP_TOP}
+                style={TOOLTIP_STYLE}
               >
                 <ChartTooltip>
                   <ChartTooltipHeader title={formatDate(hovered.x)} />
@@ -611,9 +643,19 @@ export const InChartCard: Story = {
                         }
                       />
                     ))}
+                    <ChartTooltipRow
+                      label="Total"
+                      variant="total"
+                      value={numberFormatter.format(
+                        hovered.points.reduce(
+                          (total, point) => total + (point.value ?? 0),
+                          0
+                        )
+                      )}
+                    />
                   </ChartTooltipBody>
                 </ChartTooltip>
-              </div>
+              </TooltipInPortal>
             )}
           </div>
         </ChartCard>

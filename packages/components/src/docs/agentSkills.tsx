@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { AppWindowIcon } from '@phosphor-icons/react/dist/ssr/AppWindow';
+import { ChartLineIcon } from '@phosphor-icons/react/dist/ssr/ChartLine';
 import { GearSixIcon } from '@phosphor-icons/react/dist/ssr/GearSix';
 import { SwatchesIcon } from '@phosphor-icons/react/dist/ssr/Swatches';
 import { TrayIcon } from '@phosphor-icons/react/dist/ssr/Tray';
@@ -48,6 +49,18 @@ export const agentSkills: AgentSkill[] = [
     loadsWhen:
       'Loads when you add or change an empty state in LangSmith, its copy, or its centering.',
     getIt: 'Included in the LangSmith repository.',
+  },
+  {
+    name: 'frontend-charts',
+    icon: ChartLineIcon,
+    loadsWhen:
+      'Loads when you add or change a chart, a ChartCard, or a page of charts in LangSmith.',
+    getIt: 'Included in the LangSmith repository.',
+    example: {
+      title: 'LangSmith Examples/Charts',
+      name: 'Dashboard panel',
+      label: 'See the recipes',
+    },
   },
   {
     name: 'design-system',

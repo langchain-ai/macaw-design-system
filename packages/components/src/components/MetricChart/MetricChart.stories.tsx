@@ -84,16 +84,24 @@ export const FormattedValues: Story = {
 };
 
 export const SecondaryContent: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Keep secondary content to one line that gives the change and names its window. Color the change by whether it is good or bad for the reader, not by its direction: rising spend is error, falling latency is success, and a change with no good or bad meaning stays secondary. Use `text-success-primary` for success text, because `Text color="success"` is below 4.5:1 contrast on white at these sizes.',
+      },
+    },
+  },
   args: {
     value: '$5.67',
     secondaryContent: (
       <>
         <Icon
-          icon={ArrowDownIcon}
+          icon={ArrowUpIcon}
           size="sm"
           className="text-error-secondary"
           role="img"
-          aria-label="Decrease"
+          aria-label="Increase"
         />
         <Text variant="sm" color="error">
           17.5%
@@ -105,11 +113,35 @@ export const SecondaryContent: Story = {
     ),
   },
   render: (args) => (
-    <div className="grid grid-cols-2">
-      <ChartCard title="Weekly spend" className="h-32 w-80">
+    <div className="grid grid-cols-3">
+      <ChartCard title="Weekly Spend" className="h-32 w-72">
         <MetricChart {...args} className="flex-1 justify-center" />
       </ChartCard>
-      <ChartCard title="Evaluation quality" className="h-32 w-80 border-l-0">
+      <ChartCard title="P50 Latency" className="h-32 w-72 border-l-0">
+        <MetricChart
+          value="212"
+          unit="milliseconds"
+          className="flex-1 justify-center"
+          secondaryContent={
+            <>
+              <Icon
+                icon={ArrowDownIcon}
+                size="sm"
+                className="text-success-secondary"
+                role="img"
+                aria-label="Decrease"
+              />
+              <Text variant="sm" className="text-success-primary">
+                8%
+              </Text>
+              <Text variant="sm" color="secondary">
+                vs. prev week
+              </Text>
+            </>
+          }
+        />
+      </ChartCard>
+      <ChartCard title="Evaluation Quality" className="h-32 w-72 border-l-0">
         <MetricChart
           value={98.7}
           className="flex-1 justify-center"
