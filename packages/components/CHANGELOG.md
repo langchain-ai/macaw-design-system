@@ -1,3 +1,15 @@
+## 1.11.1 (2026-12-19)
+
+### 🩹 Fixes
+
+- **macaw:** keep ThinkingState alive under reduced motion ([b02e447](https://github.com/langchain-ai/macaw-design-system/commit/b02e447))
+
+### ❤️ Thank You
+
+- Nick
+- Nick Kim @nick-kim-langchain
+- Robin @open-swe
+
 ## 1.11.0 (2026-12-18)
 
 ### 🚀 Features
