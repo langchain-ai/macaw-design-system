@@ -24,7 +24,7 @@ interface LoadingIndicatorProps extends Omit<
   /** Indicator outer size: xs=12px, sm=16px, md=20px, lg=24px. */
   size?: keyof typeof SIZES;
   tone?: 'neutral' | 'brand';
-  /** Reduced-motion preferences always take precedence. */
+  /** Reduced motion swaps the travelling pattern for an in-place fade. */
   animated?: boolean;
   speed?: 'normal' | 'slow';
 }
@@ -46,6 +46,10 @@ interface IndicatorStyle extends CSSProperties {
   '--loading-cycle': string;
 }
 
+interface PixelStyle extends CSSProperties {
+  '--pixel-delay': string;
+}
+
 /** Decorative indicator. Announce loading on the surrounding control or region. */
 const LoadingIndicator = forwardRef<HTMLSpanElement, LoadingIndicatorProps>(
   function LoadingIndicator(
@@ -61,10 +65,10 @@ const LoadingIndicator = forwardRef<HTMLSpanElement, LoadingIndicatorProps>(
     },
     ref
   ) {
-    const pattern = PATTERNS[variant];
+    const { delays, duration } = PATTERNS[variant];
+    const slow = speed === 'slow';
     const indicatorStyle: IndicatorStyle = {
-      '--loading-cycle':
-        speed === 'slow' ? `calc(${pattern.duration} * 2)` : pattern.duration,
+      '--loading-cycle': slow ? `calc(${duration} * 2)` : duration,
       ...style,
     };
 
@@ -83,20 +87,23 @@ const LoadingIndicator = forwardRef<HTMLSpanElement, LoadingIndicatorProps>(
         )}
         style={indicatorStyle}
       >
-        {pattern.delays.map((delay, index) => (
-          <span
-            key={index}
-            className={cn(
-              styles.pixel,
-              'bg-current',
-              variant === 'dots' && styles.dot,
-              delay === null && styles.inactive
-            )}
-            style={{
-              animationDelay: `${(delay ?? 0) * (speed === 'slow' ? 2 : 1)}ms`,
-            }}
-          />
-        ))}
+        {delays.map((delay, index) => {
+          const style: PixelStyle = {
+            '--pixel-delay': `${(delay ?? 0) * (slow ? 2 : 1)}ms`,
+          };
+          return (
+            <span
+              key={index}
+              className={cn(
+                styles.pixel,
+                'bg-current',
+                variant === 'dots' && styles.dot,
+                delay === null && styles.inactive
+              )}
+              style={style}
+            />
+          );
+        })}
       </span>
     );
   }

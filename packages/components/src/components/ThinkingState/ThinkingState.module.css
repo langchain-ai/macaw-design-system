@@ -21,7 +21,8 @@
 .pixel {
   border-radius: 1px;
   opacity: 0.15;
-  animation: pixel-on var(--loading-cycle) ease-in-out infinite;
+  animation: pixel-on var(--loading-cycle) var(--pixel-delay) ease-in-out
+    infinite;
 }
 
 .dot {
@@ -85,18 +86,40 @@
   }
 }
 
+@keyframes pixel-fade {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes label-fade {
+  0%,
+  100% {
+    color: var(--text-tertiary);
+  }
+  50% {
+    color: var(--macaw-shimmer-highlight);
+  }
+}
+
+/* Reduced motion keeps an in-place fade so work still reads as live, but drops
+   the travelling chevron and the sweeping shimmer. */
 @media (prefers-reduced-motion: reduce) {
-  .pixel,
-  .shimmer {
-    animation: none;
+  .pixel:not(.inactive) {
+    animation: pixel-fade calc(var(--loading-cycle) * 3) ease-in-out infinite;
   }
 
-  .pixel:not(.inactive) {
-    opacity: 0.5;
-  }
   .shimmer {
-    @apply text-secondary;
     background: none;
+    animation: label-fade 2s ease-in-out infinite;
+  }
+
+  .shimmer.slow {
+    animation-duration: 4s;
   }
 }
 

@@ -68,7 +68,7 @@ Use existing components for their interaction contracts, not just their appearan
 - Show one progress indicator per chat message. Before any output, the message header's "Responding" owns progress. After that, the `ChatToolCallGroup` header does, or a streaming `ChatToolCallReasoning` row when there are no actions. Once the answer streams, show no indicator, because the text is the progress. Pass `showStatus={false}` to `ChatMessage` once the message has output, and when an `ErrorMessage` already shows that it failed.
 - Pass `limitHeight` to `ChatToolCallReasoning` in chat, so reasoning doesn't push the answer down. Leave it off where readers inspect the full text, such as a debugging view.
 - Use `size="xs"` on `ThinkingState` or `LoadingIndicator` for compact inline status (12px indicator).
-- Set `speed="slow"` on `ThinkingState` or `LoadingIndicator` for a slower animation; reduced-motion preferences still take precedence.
+- Set `speed="slow"` on `ThinkingState` or `LoadingIndicator` for a slower animation. Reduced motion uses in-place fades; `motion="none"` and `animated={false}` stay static.
 - Use `Spinner` for routine saves, fetches, or refreshes, even within AI screens (e.g. fetching chat history).
 - Use `Skeleton` for known content shapes, `LinearProgress` for regional loading, and `ProgressBar` for measurable completion.
 
