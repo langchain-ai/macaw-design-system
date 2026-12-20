@@ -1,3 +1,13 @@
+## 1.11.2 (2026-12-20)
+
+### 🩹 Fixes
+
+- **mda:** line up the Connections toggles and save one server at a time ([c0ead68](https://github.com/langchain-ai/macaw-design-system/commit/c0ead68))
+
+### ❤️ Thank You
+
+- Aaryan Potdar @AaryanPotdar
+
 ## 1.11.1 (2026-12-19)
 
 ### 🩹 Fixes
