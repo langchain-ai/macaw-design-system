@@ -235,6 +235,47 @@ export const WithoutContents: Story = {
   },
 };
 
+/** With `hideCaret`, the title expands the item, so every Switch lines up. */
+export const WithoutCaret: Story = {
+  render: () => {
+    const [email, setEmail] = useState(true);
+    const [sync, setSync] = useState(true);
+    return (
+      <Accordion>
+        <AccordionItem
+          icon={<BellIcon aria-hidden size={16} weight="regular" />}
+          title="Email"
+          description="3 digests"
+          hideCaret
+          action={
+            <Switch checked={email} onChange={setEmail} aria-label="Email" />
+          }
+          menuItems={[{ label: 'Remove', onSelect: noop, tone: 'destructive' }]}
+          contents={
+            <Text as="p" variant="sm" color="secondary">
+              Daily, weekly, and monthly summaries.
+            </Text>
+          }
+        />
+        <AccordionItem
+          icon={<GlobeIcon aria-hidden size={16} weight="regular" />}
+          title="Sync automatically"
+          description="Keep files up to date"
+          hideCaret
+          action={
+            <Switch
+              checked={sync}
+              onChange={setSync}
+              aria-label="Sync automatically"
+            />
+          }
+          menuItems={[{ label: 'Remove', onSelect: noop, tone: 'destructive' }]}
+        />
+      </Accordion>
+    );
+  },
+};
+
 export const WithMenuItemsAndBadges: Story = {
   render: () => (
     <Accordion>

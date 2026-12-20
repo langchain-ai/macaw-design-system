@@ -116,10 +116,42 @@ export interface AccordionItemProps {
    * it the item doesn't expand.
    */
   contents?: ReactNode;
+  /**
+   * Drops the caret and makes the title the expand button, so actions line up
+   * with items that don't expand. Keep `badge` and `description` free of controls.
+   */
+  hideCaret?: boolean;
   defaultExpanded?: boolean;
   /** Called when the viewer expands or collapses the item. */
   onExpandedChange?: (expanded: boolean) => void;
   className?: string;
+}
+
+function AccordionItemHeading({
+  title,
+  badge,
+  description,
+}: Pick<AccordionItemProps, 'title' | 'badge' | 'description'>) {
+  return (
+    <>
+      <span className="flex min-w-0 items-center gap-space-2">
+        <Text
+          as="span"
+          variant="sm"
+          weight="medium"
+          className="truncate text-primary"
+        >
+          {title}
+        </Text>
+        {badge}
+      </span>
+      {description != null && (
+        <Text as="span" variant="xs" color="tertiary" className="truncate">
+          {description}
+        </Text>
+      )}
+    </>
+  );
 }
 
 /**
@@ -135,6 +167,7 @@ export function AccordionItem({
   action,
   menuItems,
   contents,
+  hideCaret = false,
   defaultExpanded = false,
   onExpandedChange,
   className,
@@ -153,8 +186,12 @@ export function AccordionItem({
     );
   const label = typeof title === 'string' ? title : 'item';
   const hasBody = hasContent(contents);
+  const hasCaret = hasBody && !hideCaret;
+  const isTitleButton = hasBody && hideCaret;
 
   const hasMenu = menuItems != null && menuItems.length > 0;
+  const titleClassName =
+    'flex min-h-6 min-w-0 flex-1 basis-16 flex-col justify-center';
 
   return (
     <div className={cn('flex flex-col', className)}>
@@ -178,36 +215,37 @@ export function AccordionItem({
 
         <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-space-3 gap-y-space-2">
           {/* The title also toggles the item for a pointer; the caret is the
-              control a keyboard or screen reader uses. */}
-          <div
-            className={cn(
-              'flex min-h-6 min-w-0 flex-1 basis-16 flex-col justify-center',
-              hasBody && 'cursor-pointer'
-            )}
-            onClick={hasBody ? toggle : undefined}
-          >
-            <span className="flex min-w-0 items-center gap-space-2">
-              <Text
-                as="span"
-                variant="sm"
-                weight="medium"
-                className="truncate text-primary"
-              >
-                {title}
-              </Text>
-              {badge}
-            </span>
-            {description != null && (
-              <Text
-                as="span"
-                variant="xs"
-                color="tertiary"
-                className="truncate"
-              >
-                {description}
-              </Text>
-            )}
-          </div>
+              control a keyboard or screen reader uses, unless the title is
+              the button itself. */}
+          {isTitleButton ? (
+            <button
+              type="button"
+              aria-expanded={expanded}
+              aria-controls={bodyId}
+              onClick={toggle}
+              className={cn(
+                titleClassName,
+                'cursor-pointer rounded-sm text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus'
+              )}
+            >
+              <AccordionItemHeading
+                title={title}
+                badge={badge}
+                description={description}
+              />
+            </button>
+          ) : (
+            <div
+              className={cn(titleClassName, hasBody && 'cursor-pointer')}
+              onClick={hasBody ? toggle : undefined}
+            >
+              <AccordionItemHeading
+                title={title}
+                badge={badge}
+                description={description}
+              />
+            </div>
+          )}
 
           {/* The title grows to fill the header, which keeps the action on
               the right until it wraps under the title. */}
@@ -220,7 +258,7 @@ export function AccordionItem({
 
         {/* Kept out of the wrapping area, so the menu and caret stay pinned
             to the row's right edge, opposite the icon tile. */}
-        {(hasMenu || hasBody) && (
+        {(hasMenu || hasCaret) && (
           <div className="flex shrink-0 items-center gap-space-2">
             {hasMenu && (
               <DropdownMenu>
@@ -261,7 +299,7 @@ export function AccordionItem({
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
-            {hasBody && (
+            {hasCaret && (
               <IconButton
                 icon={CaretDownIcon}
                 iconWeight="regular"

@@ -106,6 +106,29 @@ describe('AccordionItem', () => {
     ).toHaveAttribute('aria-expanded', 'true');
   });
 
+  it('makes its title the toggle when it hides the caret', async () => {
+    const { user } = render(
+      <AccordionItem
+        title="Notifications"
+        description="3 channels"
+        hideCaret
+        contents={<p>Email digests</p>}
+      />
+    );
+
+    expect(
+      screen.queryByRole('button', { name: 'Show Notifications' })
+    ).not.toBeInTheDocument();
+    const toggle = screen.getByRole('button', { name: /^Notifications/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    toggle.focus();
+    await user.keyboard('{Enter}');
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Email digests')).toBeVisible();
+  });
+
   it('has no toggle without contents', () => {
     render(<AccordionItem title="Sync" contents={false} />);
 
