@@ -1035,6 +1035,35 @@ describe('ChatToolCallReasoning while streaming', () => {
     expect(viewport(<CappedReasoning status="completed" />)).not.toBeNull();
   });
 
+  it('traps overscroll only on an overflowing height-capped streaming body', () => {
+    const bodyViewport = (ui: ReactElement) => {
+      const { unmount } = render(ui, renderOptions);
+      const viewport = screen.getByText(
+        'Comparing the two plans.'
+      ).parentElement;
+      const classes = viewport ? Array.from(viewport.classList) : [];
+      unmount();
+      return classes;
+    };
+
+    const uncappedStreaming = bodyViewport(<Reasoning status="streaming" />);
+    expect(uncappedStreaming).not.toContain('overflow-y-auto');
+    expect(uncappedStreaming).not.toContain('overscroll-contain');
+
+    const shortCappedStreaming = bodyViewport(
+      <CappedReasoning status="streaming" />
+    );
+    expect(shortCappedStreaming).toContain('overflow-y-auto');
+    expect(shortCappedStreaming).not.toContain('overscroll-contain');
+
+    mockOverflow();
+    const overflowingCappedStreaming = bodyViewport(
+      <CappedReasoning status="streaming" />
+    );
+    expect(overflowingCappedStreaming).toContain('overflow-y-auto');
+    expect(overflowingCappedStreaming).toContain('overscroll-contain');
+  });
+
   it('opens while streaming and closes when the reasoning ends', () => {
     const { rerender } = render(
       <Reasoning status="streaming" />,

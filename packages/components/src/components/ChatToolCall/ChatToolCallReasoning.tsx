@@ -168,7 +168,7 @@ function ReasoningBody({
   // A reader who scrolled back mid-stream keeps a scrollable window at their
   // place until they press Show all, so the text they are reading stays put.
   const [heldPlace, setHeldPlace] = useState(false);
-  const scrollable = streaming || heldPlace;
+  const scrollable = limitHeight && (streaming || heldPlace);
   const cappedHeight = useRef(0);
   const pointerDown = useRef(false);
   const settleTimer = useRef(0);
@@ -222,7 +222,7 @@ function ReasoningBody({
         if (!exceeds) setShowAll(false);
       }
     }
-    if (!streaming || !followRef.current) return;
+    if (!capped || !streaming || !followRef.current) return;
     const top = viewport.scrollHeight - viewport.clientHeight;
     if (typeof viewport.scrollTo !== 'function') viewport.scrollTop = top;
     else if (prefersReducedMotion()) viewport.scrollTo({ top });
@@ -247,7 +247,7 @@ function ReasoningBody({
 
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
-    if (streaming) {
+    if (!limitHeight || streaming) {
       followRef.current = true;
       tailRef.current = 0;
       setHeldPlace(false);
@@ -272,10 +272,10 @@ function ReasoningBody({
     if (typeof viewport.scrollTo === 'function') {
       viewport.scrollTo({ top: 0, behavior: 'instant' });
     } else viewport.scrollTop = 0;
-  }, [streaming]);
+  }, [limitHeight, streaming]);
 
   const onScroll = (event: UIEvent<HTMLDivElement>) => {
-    if (!streaming) return;
+    if (!streaming || !limitHeight) return;
     const viewport = event.currentTarget;
     // Following scrolls smoothly and can land after more text arrives, so only
     // scrolling above the last followed position counts as the reader's.
@@ -340,7 +340,7 @@ function ReasoningBody({
               scrollable
                 ? 'overflow-y-auto'
                 : (capped || settling) && 'overflow-hidden',
-              streaming && 'overscroll-contain',
+              streaming && scrollable && overflowing && 'overscroll-contain',
               capped && overflowing && scrollable && styles.fadeTop,
               capped && overflowing && !streaming && styles.fadeBottom
             )}
