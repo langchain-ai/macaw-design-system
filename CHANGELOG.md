@@ -1,3 +1,14 @@
+## 1.11.4 (2026-12-21)
+
+### 🩹 Fixes
+
+- **frontend:** truncate long evaluator chart links ([34a1e78](https://github.com/langchain-ai/macaw-design-system/commit/34a1e78))
+
+### ❤️ Thank You
+
+- Eli Verdun
+- Robin @open-swe
+
 ## 1.11.3 (2026-12-21)
 
 ### 🩹 Fixes
