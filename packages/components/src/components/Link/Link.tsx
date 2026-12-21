@@ -26,12 +26,12 @@ type LinkProps = {
   /** Phosphor weight used for decorator icons. */
   iconWeight?: IconWeight;
 } & (
-    | (AnchorHTMLAttributes<HTMLAnchorElement> & {
+  | (AnchorHTMLAttributes<HTMLAnchorElement> & {
       /** Render a native anchor with this URL. */
       href: string;
       as?: never;
     })
-    | (Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
+  | (Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
       /**
        * Render link styling through a routing framework's anchor component.
        * For example: `as={<RouterLink to="/runs" />}`.
@@ -39,7 +39,7 @@ type LinkProps = {
       as: LinkRenderElement;
       href?: never;
     })
-  );
+);
 
 const TextContent = (
   children: React.ReactNode,
@@ -58,7 +58,7 @@ const TextContent = (
           weight={iconWeight}
         />
       )}
-      <span className="text-link underline-offset-2 hover:text-link-hover hover:underline hover:decoration-ls-neutral-300 hover:decoration-1 dark:text-link dark:hover:text-link-hover dark:hover:decoration-ls-neutral-400">
+      <span className="min-w-0 text-link underline-offset-2 hover:text-link-hover hover:underline hover:decoration-ls-neutral-300 hover:decoration-1 dark:text-link dark:hover:text-link-hover dark:hover:decoration-ls-neutral-400">
         {children}
       </span>
       {RightIcon && (
