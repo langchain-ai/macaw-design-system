@@ -1,3 +1,14 @@
+## 1.11.3 (2026-12-21)
+
+### 🩹 Fixes
+
+- **macaw:** stop trapping scroll over streaming reasoning ([77616ac](https://github.com/langchain-ai/macaw-design-system/commit/77616ac))
+
+### ❤️ Thank You
+
+- Adam Łucek @ALucek
+- Robin @open-swe
+
 ## 1.11.2 (2026-12-20)
 
 ### 🩹 Fixes
