@@ -1,3 +1,14 @@
+## 1.11.5 (2026-12-21)
+
+### 🚀 Features
+
+- **mda:** show Build with Claude and Codex buttons on the coding agent prompt ([987e709](https://github.com/langchain-ai/macaw-design-system/commit/987e709))
+
+### ❤️ Thank You
+
+- Marcial Puchi
+- Robin @open-swe
+
 ## 1.11.4 (2026-12-21)
 
 ### 🩹 Fixes
