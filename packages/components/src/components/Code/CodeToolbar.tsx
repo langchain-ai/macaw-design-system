@@ -25,7 +25,9 @@ export function CodeToolbar({
         {language}
       </Text>
       {children && (
-        <div className="gap-space-1 flex shrink-0 items-center">{children}</div>
+        <div className="gap-space-1 ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end">
+          {children}
+        </div>
       )}
     </div>
   );
