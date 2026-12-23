@@ -1,3 +1,13 @@
+## 1.11.8 (2026-12-23)
+
+### 🚀 Features
+
+- **studio:** show the agent's plan above the chat input ([4b70e83](https://github.com/langchain-ai/macaw-design-system/commit/4b70e83))
+
+### ❤️ Thank You
+
+- Sera
+
 ## 1.11.7 (2026-12-23)
 
 ### 🩹 Fixes
