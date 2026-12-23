@@ -17,6 +17,7 @@ export function PlainTextEditor(props: {
   placeholder?: string;
   className?: string;
   onChange?: (e: string) => void;
+  debounceMs?: number;
   onFocus?: () => void;
   onBlur?: () => void;
   onKeyDown?: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
@@ -49,10 +50,10 @@ export function PlainTextEditor(props: {
     }
   }, [textAreaRef]);
 
-  // Debounced callback for parent updates
+  const debounceMs = props.debounceMs ?? 100;
   const debouncedOnChange = useDebouncedCallback((value: string) => {
     props.onChange?.(value);
-  }, 100);
+  }, debounceMs);
 
   let valueToDisplay = internalValue;
 
@@ -100,7 +101,11 @@ export function PlainTextEditor(props: {
         onChange={(e) => {
           const target = e.target as HTMLTextAreaElement;
           setInternalValue(target.value);
-          debouncedOnChange(target.value);
+          if (debounceMs === 0) {
+            props.onChange?.(target.value);
+          } else {
+            debouncedOnChange(target.value);
+          }
         }}
         onFocus={props.onFocus}
         onBlur={props.onBlur}

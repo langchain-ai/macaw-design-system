@@ -9,6 +9,12 @@ const meta = {
   title: 'Components/Inputs/PlainTextEditor',
   component: PlainTextEditor,
   tags: ['autodocs', 'text', 'editor', 'multiline', 'links'],
+  argTypes: {
+    debounceMs: {
+      description:
+        'Delay before reporting edits. Set to 0 for immediate updates.',
+    },
+  },
   args: { value: 'Edit this text or paste a link.', readOnly: false },
   render: function Example(args) {
     const id = useId();
