@@ -1,3 +1,15 @@
+## 1.11.6 (2026-12-23)
+
+### 🩹 Fixes
+
+- **studio:** preserve text edits when resuming an interrupt ([60417ba](https://github.com/langchain-ai/macaw-design-system/commit/60417ba))
+
+### ❤️ Thank You
+
+- Keshiv Tandon @keshivtandon
+- Robin @open-swe
+- Sera Wi @sera-wi
+
 ## 1.11.5 (2026-12-21)
 
 ### 🚀 Features

@@ -1,3 +1,7 @@
+## 1.11.6 (2026-12-23)
+
+This was a version bump only for @langchain/macaw-cli to align it with other projects, there were no code changes.
+
 ## 1.11.5 (2026-12-21)
 
 This was a version bump only for @langchain/macaw-cli to align it with other projects, there were no code changes.
