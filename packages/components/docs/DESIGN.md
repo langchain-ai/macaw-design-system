@@ -350,7 +350,9 @@ Use `drawer` for content above the editor, such as questions to answer before
 sending. Several items stack with dividers; put the one the input answers,
 such as a question, last. Set `drawerIntent` to `info`, `warning`, or `error`, and state the
 severity in the drawer's text or an icon too. Validate drawer fields yourself;
-only fields outside the drawer get native validation.
+only fields outside the drawer get native validation. `disabled` doesn't lock
+the drawer: Macaw's drawer items lock their own actions and a plan stays
+expandable, so pass `disabled` to host controls you put in the drawer.
 
 ## Chat context window
 

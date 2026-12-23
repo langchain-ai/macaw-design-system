@@ -9,6 +9,7 @@ import {
   ChatComposerAttachments,
   ChatComposerInput,
   ChatComposerModelSelect,
+  ChatComposerQueue,
   ChatComposerTextarea,
   ChatComposerToolbar,
 } from '..';
@@ -22,6 +23,8 @@ import {
   within,
 } from '../../../test-utils';
 import { Button } from '../../Button';
+import { ChatPlan } from '../../ChatPlan';
+import { ChatRichContent } from '../../ChatRichContent';
 import { Input } from '../../Input';
 import { isComposerSubmitKey } from '../ChatComposerContext';
 
@@ -655,13 +658,82 @@ describe('ChatComposer', () => {
 });
 
 describe('composer with a drawer', () => {
-  it('disables drawer controls with the composer', () => {
+  const plan = [
+    { id: 'search', label: 'Search', status: 'completed' as const },
+    { id: 'report', label: 'Send the report', status: 'pending' as const },
+  ];
+
+  it('locks drawer actions with the composer but keeps the plan expandable', async () => {
+    const { user } = render(
+      <ChatComposer
+        disabled
+        drawer={
+          <>
+            <ChatPlan items={plan} presentation="drawer" />
+            <ChatComposerQueue
+              items={[{ id: 'q1', text: 'Also check the logs' }]}
+              onSendNow={() => {}}
+            />
+            <ChatRichContent
+              variant="approval"
+              presentation="drawer"
+              defaultOpen
+              title="Send the report"
+              state="unanswered"
+              onApprove={() => {}}
+              onReject={() => {}}
+            />
+          </>
+        }
+      >
+        <Button type="submit">Send</Button>
+      </ChatComposer>
+    );
+    const planToggle = screen.getByRole('button', { name: /^Plan/ });
+    await user.click(planToggle);
+    expect(planToggle).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      screen.getByRole('button', { name: /^Queued messages/ })
+    ).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Send now' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+  });
+
+  it('keeps the plan expandable while an approval in the drawer is saving', async () => {
+    const { user } = render(
+      <ChatComposer
+        drawer={
+          <>
+            <ChatPlan items={plan} presentation="drawer" />
+            <ChatRichContent
+              variant="approval"
+              presentation="drawer"
+              defaultOpen
+              title="Send the report"
+              state="submitting"
+              onApprove={() => {}}
+              onReject={() => {}}
+            />
+          </>
+        }
+      >
+        <Button type="submit">Send</Button>
+      </ChatComposer>
+    );
+    const planToggle = screen.getByRole('button', { name: /^Plan/ });
+    await user.click(planToggle);
+    expect(planToggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeDisabled();
+  });
+
+  it('leaves host controls in the drawer to take disabled themselves', () => {
     render(
       <ChatComposer disabled drawer={<Button>Skip</Button>}>
         <Button type="submit">Send</Button>
       </ChatComposer>
     );
-    expect(screen.getByRole('button', { name: 'Skip' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeEnabled();
   });
 
   it('blocks submit on an invalid composer field but not on drawer fields', async () => {

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import { expect, waitFor } from 'storybook/test';
+
 import { WarningIcon } from '@phosphor-icons/react/dist/ssr/Warning';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -112,6 +114,59 @@ export const InComposerDrawer: Story = {
           'The plan stays above the message input and advances as the agent updates its todos.',
       },
     },
+  },
+};
+
+export const InLockedComposer: Story = {
+  tags: ['a11y-test'],
+  render: () => (
+    <ChatComposer
+      disabled
+      action="sending"
+      drawer={
+        <>
+          <ChatPlan items={planAt(3)} presentation="drawer" />
+          <ChatRichContent
+            variant="approval"
+            presentation="drawer"
+            defaultOpen
+            title="Send the summary to #research?"
+            state="submitting"
+            onApprove={() => {}}
+            onReject={() => {}}
+          />
+        </>
+      }
+    >
+      <ChatComposerInput
+        value=""
+        onChange={() => {}}
+        placeholder="Ask a follow-up"
+        aria-label="Message"
+      />
+      <ChatComposerToolbar />
+    </ChatComposer>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'While an approval saves and the input is blocked, the plan still opens. The composer locks the input and each drawer item locks its own actions, so the read-only plan stays usable.',
+      },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    const plan = canvas.getByRole('button', { name: /^Plan/ });
+    await userEvent.tab();
+    await expect(plan).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(plan).toHaveAttribute('aria-expanded', 'true');
+    const tasks = canvas.getByRole('list', { name: 'Plan tasks' });
+    await waitFor(() => expect(tasks).toBeVisible());
+    await expect(canvas.getByRole('button', { name: 'Reject' })).toBeDisabled();
+    await expect(
+      await canvas.findByRole('textbox', { name: 'Message' })
+    ).toHaveAttribute('contenteditable', 'false');
   },
 };
 

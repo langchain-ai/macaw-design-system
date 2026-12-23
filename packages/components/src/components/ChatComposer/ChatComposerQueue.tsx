@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef, MouseEvent } from 'react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useContext, useEffect, useId, useRef, useState } from 'react';
 
 import { ArrowUpIcon } from '@phosphor-icons/react/dist/ssr/ArrowUp';
 import { DotsSixVerticalIcon } from '@phosphor-icons/react/dist/ssr/DotsSixVertical';
@@ -13,6 +13,7 @@ import { ChatToolCallCaret } from '../ChatToolCall/ChatToolCallCaret';
 import { ChatToolCallCollapse } from '../ChatToolCall/ChatToolCallCollapse';
 import { IconButton } from '../IconButton';
 import { Text } from '../Text';
+import { ChatComposerContext } from './ChatComposerContext';
 
 export interface ChatComposerQueueItem {
   id: string;
@@ -67,6 +68,7 @@ export function ChatComposerQueue({
     defaultProp: defaultExpanded,
     onChange: onExpandedChange,
   });
+  const actionsDisabled = useContext(ChatComposerContext)?.disabled ?? false;
   const listRef = useRef<HTMLUListElement>(null);
   const draggedId = useRef<string | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
@@ -252,6 +254,7 @@ export function ChatComposerQueue({
                     icon={DotsSixVerticalIcon}
                     iconWeight="regular"
                     label="Reorder"
+                    disabled={actionsDisabled}
                     aria-describedby={textId}
                     tooltipProps={{
                       title:
@@ -282,6 +285,7 @@ export function ChatComposerQueue({
                     icon={ArrowUpIcon}
                     iconWeight="regular"
                     label="Send now"
+                    disabled={actionsDisabled}
                     aria-describedby={textId}
                     color="secondary"
                     variant="plain"
@@ -298,6 +302,7 @@ export function ChatComposerQueue({
                     icon={XIcon}
                     iconWeight="regular"
                     label="Cancel"
+                    disabled={actionsDisabled}
                     aria-describedby={textId}
                     color="secondary"
                     variant="plain"

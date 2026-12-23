@@ -1,4 +1,4 @@
-import { ChatPlan, type ChatPlanItem } from '..';
+import { ChatPlan, toChatPlanItems, type ChatPlanItem } from '..';
 import { render, screen, within } from '../../../test-utils';
 
 const items: ChatPlanItem[] = [
@@ -62,5 +62,56 @@ describe('ChatPlan', () => {
       withProviders: false,
     });
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('toChatPlanItems', () => {
+  const ids = (items: ChatPlanItem[]) => items.map(({ id }) => id);
+
+  it('maps deep agent todos to plan items', () => {
+    expect(
+      toChatPlanItems([
+        { content: 'Read the docs', status: 'completed' },
+        { content: 'Draft the outline', status: 'in_progress' },
+        { content: 'Write the summary', status: 'pending' },
+      ]).map(({ label, status }) => ({ label, status }))
+    ).toEqual([
+      { label: 'Read the docs', status: 'completed' },
+      { label: 'Draft the outline', status: 'in-progress' },
+      { label: 'Write the summary', status: 'pending' },
+    ]);
+  });
+
+  it("keeps each task's id when the agent inserts a task before it", () => {
+    const before = toChatPlanItems([
+      { content: 'Read the docs' },
+      { content: 'Write the summary' },
+    ]);
+    const after = toChatPlanItems([
+      { content: 'Check the sources' },
+      { content: 'Read the docs' },
+      { content: 'Write the summary' },
+    ]);
+
+    expect(ids(after).slice(1)).toEqual(ids(before));
+    expect(ids(before)).not.toContain(ids(after)[0]);
+  });
+
+  it('gives repeated tasks distinct ids', () => {
+    const items = toChatPlanItems([
+      { content: 'Run the tests' },
+      { content: 'Run the tests' },
+    ]);
+
+    expect(new Set(ids(items)).size).toBe(2);
+  });
+
+  it('skips entries that are not todos', () => {
+    expect(toChatPlanItems('not a list')).toEqual([]);
+    expect(
+      toChatPlanItems([{ title: 'No content' }, { content: 'Kept' }]).map(
+        ({ label, status }) => ({ label, status })
+      )
+    ).toEqual([{ label: 'Kept', status: 'pending' }]);
   });
 });

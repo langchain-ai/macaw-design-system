@@ -1,6 +1,8 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { useRef, useState } from 'react';
 
+import { tv } from 'tailwind-variants/lite';
+
 import { ArrowUpIcon } from '@phosphor-icons/react/dist/ssr/ArrowUp';
 import { StopIcon } from '@phosphor-icons/react/dist/ssr/Stop';
 
@@ -18,18 +20,26 @@ import {
 export type ChatComposerDrawerIntent = 'neutral' | 'info' | 'warning' | 'error';
 
 // Dividers match the drawer border, so stacked drawer content reads as one surface.
-const DRAWER_INTENT_CLASSES: Record<ChatComposerDrawerIntent, string> = {
-  neutral: 'border-subtle divide-subtle bg-surface-level-2',
-  info: 'border-brand-subtle divide-brand-subtle bg-brand-subtle',
-  warning: 'border-warning divide-warning bg-warning',
-  error: 'border-error divide-error bg-error',
-};
+const drawerStyles = tv({
+  // Extends under the composer's rounded top so the seam stays hidden.
+  base: 'mx-space-3 -mb-space-3 max-h-[50dvh] min-w-0 divide-y overflow-y-auto overscroll-contain rounded-t-lg border border-b-0 pb-space-3 duration-normal ease-out animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none',
+  variants: {
+    intent: {
+      neutral: 'border-subtle divide-subtle bg-surface-level-2',
+      info: 'border-brand-subtle divide-brand-subtle bg-brand-subtle',
+      warning: 'border-warning divide-warning bg-warning',
+      error: 'border-error divide-error bg-error',
+    } satisfies Record<ChatComposerDrawerIntent, string>,
+  },
+});
 
 export type ChatComposerProps = ComponentPropsWithRef<'form'> & {
   /**
    * Supplementary content attached above the editor, inside the composer form.
    * Several items, such as a plan and a question, stack with dividers; put the
-   * one the input answers last, next to it.
+   * one the input answers last, next to it. `disabled` doesn't lock the drawer:
+   * Macaw's drawer items lock their own actions, so a plan stays expandable,
+   * and host controls in the drawer must take `disabled` themselves.
    */
   drawer?: ReactNode;
   /**
@@ -218,17 +228,7 @@ export function ChatComposer({
         }}
       >
         {hasDrawer && (
-          <fieldset
-            disabled={disabled}
-            className={cn(
-              // Extends under the composer's rounded top so the seam stays hidden.
-              'mx-space-3 -mb-space-3 max-h-[50dvh] min-w-0 divide-y overflow-y-auto overscroll-contain rounded-t-lg border border-b-0 pb-space-3 duration-normal ease-out animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none',
-              DRAWER_INTENT_CLASSES[drawerIntent],
-              disabled && 'border-disabled divide-disabled'
-            )}
-          >
-            {drawer}
-          </fieldset>
+          <div className={drawerStyles({ intent: drawerIntent })}>{drawer}</div>
         )}
         <fieldset
           ref={fieldsetRef}

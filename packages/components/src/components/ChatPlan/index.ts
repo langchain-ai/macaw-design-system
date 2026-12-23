@@ -4,3 +4,4 @@ export type {
   ChatPlanItemStatus,
   ChatPlanProps,
 } from './ChatPlan';
+export { toChatPlanItems } from './toChatPlanItems';

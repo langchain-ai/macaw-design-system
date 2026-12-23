@@ -8,12 +8,11 @@ import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/ssr/MagnifyingGl
 import { PencilSimpleIcon } from '@phosphor-icons/react/dist/ssr/PencilSimple';
 import { TerminalIcon } from '@phosphor-icons/react/dist/ssr/Terminal';
 
-import { ChatPlan } from '../ChatPlan';
+import { ChatPlan, toChatPlanItems } from '../ChatPlan';
 import { CodeLite, type CodeLiteCodeProps } from '../Code/CodeLite';
 import { Text } from '../Text';
 import type { ChatThreadToolRenderer } from './ChatThread.types';
 import { isRecord } from './messages';
-import { planItems } from './toChatThread';
 
 function args(value: unknown) {
   return isRecord(value) ? value : {};
@@ -191,7 +190,7 @@ export const deepAgentTools: Record<string, ChatThreadToolRenderer> = {
     };
   },
   write_todos: ({ args: input }) => {
-    const items = planItems(args(input).todos);
+    const items = toChatPlanItems(args(input).todos);
     const done = items.filter((item) => item.status === 'completed').length;
     return {
       label: 'Update plan',

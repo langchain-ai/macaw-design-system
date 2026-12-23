@@ -1,5 +1,5 @@
 import type { ChatMessageStatus } from '../ChatMessage';
-import type { ChatPlanItem, ChatPlanItemStatus } from '../ChatPlan';
+import { toChatPlanItems, type ChatPlanItem } from '../ChatPlan';
 import type { ChatToolCallStatus } from '../ChatToolCall';
 import type {
   ChatThreadFile,
@@ -117,24 +117,8 @@ function toolCallStatus({
   return paused ? 'pending' : 'canceled';
 }
 
-/** Reads a deep agent's todos, from its state or a `write_todos` call. */
-export function planItems(todos: unknown): ChatPlanItem[] {
-  if (!Array.isArray(todos)) return [];
-  return todos.flatMap((todo, index): ChatPlanItem[] => {
-    if (!isRecord(todo) || typeof todo.content !== 'string') return [];
-    const status: ChatPlanItemStatus =
-      todo.status === 'completed'
-        ? 'completed'
-        : todo.status === 'in_progress' || todo.status === 'in-progress'
-          ? 'in-progress'
-          : 'pending';
-    // Deep agents rewrite the whole list, so position is the stable identity.
-    return [{ id: `todo-${index}`, label: todo.content, status }];
-  });
-}
-
 function planFromValues(values: unknown): ChatPlanItem[] | undefined {
-  const items = isRecord(values) ? planItems(values.todos) : [];
+  const items = isRecord(values) ? toChatPlanItems(values.todos) : [];
   return items.length ? items : undefined;
 }
 

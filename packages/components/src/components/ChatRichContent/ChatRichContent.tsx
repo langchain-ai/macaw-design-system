@@ -249,7 +249,7 @@ export function ChatRichContent(props: ChatRichContentProps) {
           size={size}
           color="secondary"
           variant="plain"
-          disabled={pending}
+          disabled={pending || composerDisabled}
           onClick={() => {
             pendingFocus.current = 'edit';
             setEditToggled(true);
