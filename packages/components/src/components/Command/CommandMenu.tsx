@@ -94,15 +94,31 @@ export type CommandMenuProps = CommandMenuBaseProps &
       }
   );
 
-function TruncatedLabel({ text, size }: { text: string; size: OptionRowSize }) {
+function TruncatedText({
+  text,
+  size,
+  className,
+}: {
+  text: string;
+  size: OptionRowSize | 'xs';
+  className: string;
+}) {
   const textRef = useRef<HTMLElement>(null);
   const [isTruncated, setIsTruncated] = useState(false);
 
   useEffect(() => {
-    const el = textRef.current;
-    if (el) {
-      setIsTruncated(el.scrollWidth > el.clientWidth);
-    }
+    const container = textRef.current?.parentElement;
+    if (!container) return;
+
+    const measure = () => {
+      const el = textRef.current;
+      if (el) setIsTruncated(el.scrollWidth > el.clientWidth);
+    };
+    measure();
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    return () => observer.disconnect();
   }, [text, size]);
 
   return (
@@ -111,10 +127,7 @@ function TruncatedLabel({ text, size }: { text: string; size: OptionRowSize }) {
         ref={textRef}
         as="span"
         variant={size}
-        className={cn(
-          'truncate tracking-normal',
-          size === 'sm' ? 'leading-4' : 'leading-5'
-        )}
+        className={cn('truncate', className)}
       >
         {text}
       </Text>
@@ -191,15 +204,20 @@ export function CommandMenu({
                 />
               )}
               <div className="flex min-w-0 flex-1 flex-col">
-                <TruncatedLabel text={label} size={itemRowSize} />
+                <TruncatedText
+                  text={label}
+                  size={itemRowSize}
+                  className={cn(
+                    'tracking-normal',
+                    itemRowSize === 'sm' ? 'leading-4' : 'leading-5'
+                  )}
+                />
                 {item.description && (
-                  <Text
-                    as="span"
-                    variant="xs"
-                    className="truncate text-tertiary"
-                  >
-                    {item.description}
-                  </Text>
+                  <TruncatedText
+                    text={item.description}
+                    size="xs"
+                    className="text-tertiary"
+                  />
                 )}
               </div>
               {item.rightDecorator && (
