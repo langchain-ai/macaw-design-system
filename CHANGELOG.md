@@ -1,3 +1,15 @@
+## 1.11.7 (2026-12-23)
+
+### 🩹 Fixes
+
+- **frontend:** unify dataset and annotation queue pickers ([115b5f7](https://github.com/langchain-ai/macaw-design-system/commit/115b5f7))
+
+### ❤️ Thank You
+
+- Eli Verdun @eli-verdun
+- eric-langchain @eric-langchain
+- Robin @open-swe
+
 ## 1.11.6 (2026-12-23)
 
 ### 🩹 Fixes
