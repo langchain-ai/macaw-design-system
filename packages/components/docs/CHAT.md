@@ -36,7 +36,12 @@ catalogs, availability, credentials, routing, and reasoning controls.
 - Pass a single `options` catalog with an optional `group` label, `icon`, `badge`,
   and `description` on each model. Group headings and their order are derived
   from the options; there is no separate `groups` input. Explain unavailable
-  models alongside `disabled`. Search matches labels, keywords, and group headings.
+  models alongside `disabled`. Search uses case-insensitive substring matches:
+  every search term must match the label, value, a keyword, or the group heading.
+  Exact labels rank first, followed by label word prefixes, other label matches,
+  and matches on IDs, keywords, or providers. Provider groups rank by their best
+  match; clearing search restores catalog order. Searching does not change the
+  trigger's selected label or icon.
 - Trigger and row labels use the standard `sm` text, with `xs` descriptions.
   Control size changes do not introduce alternate text variants.
 - Use `open`/`onOpenChange` for shortcuts. Put actions in `footer`, outside

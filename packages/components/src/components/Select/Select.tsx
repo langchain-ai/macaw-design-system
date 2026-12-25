@@ -66,6 +66,8 @@ interface SelectBaseProps<T extends string = string> extends DataAttributes {
   hideSearch?: boolean;
   /** Disable client-side filtering by cmdk (default: false). Set true for server-side filtering. */
   disableFilter?: boolean;
+  /** Custom search scoring; ignored when filtering is disabled. */
+  filter?: ComponentProps<typeof CommandMenu>['filter'];
   /** Callback when the search input value changes. Useful for server-side filtering. */
   onSearchChange?: (query: string) => void;
   /** Whether more items are currently being loaded */
@@ -161,6 +163,7 @@ function OptionSelect<T extends string = string>({
   allowDeselect,
   hideSearch = true,
   disableFilter,
+  filter,
   onSearchChange,
   loading,
   loadingRows,
@@ -241,6 +244,7 @@ function OptionSelect<T extends string = string>({
     emptyText,
     hideSearch,
     disableFilter,
+    filter,
     onSearchChange,
     loading,
     loadingRows,

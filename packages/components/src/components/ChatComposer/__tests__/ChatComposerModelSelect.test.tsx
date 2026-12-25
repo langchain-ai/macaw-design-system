@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 
 import { ChatComposerModelSelect } from '..';
-import { render, screen } from '../../../test-utils';
+import { render, screen, within } from '../../../test-utils';
 
 const options = [
   { value: 'fast', label: 'Fast model' },
@@ -44,6 +44,54 @@ it.each(['max', 'missing'])(
     expect(onChange).toHaveBeenCalledExactlyOnceWith('fast');
   }
 );
+
+it('filters literal search terms without losing the selected model mark', async () => {
+  const onChange = vi.fn();
+  const { user } = render(
+    <ChatComposerModelSelect
+      options={[
+        {
+          value: 'anthropic:sonnet',
+          label: 'Sonnet 5.5',
+          group: 'Anthropic',
+          icon: <span data-testid="selected-model-mark" />,
+        },
+        {
+          value: 'legacy',
+          label: 'Legacy model',
+          group: 'Fireworks AI',
+          keywords: ['astr'],
+        },
+        { value: 'castro', label: 'Castro', group: 'OpenAI' },
+        { value: 'gpt-6.2', label: 'GPT-6.2 Astra', group: 'OpenAI' },
+      ]}
+      value="anthropic:sonnet"
+      onChange={onChange}
+      searchThreshold={0}
+    />
+  );
+  const trigger = screen.getByRole('combobox', { name: 'Model' });
+  await user.click(trigger);
+  const search = screen.getByPlaceholderText('Search models…');
+  await user.type(search, 'astr');
+  expect(screen.getAllByRole('option')).toEqual([
+    screen.getByRole('option', { name: 'GPT-6.2 Astra' }),
+    screen.getByRole('option', { name: 'Castro' }),
+    screen.getByRole('option', { name: 'Legacy model' }),
+  ]);
+  expect(trigger).toHaveTextContent('Sonnet 5.5');
+  expect(within(trigger).getByTestId('selected-model-mark')).toBeVisible();
+
+  await user.type(search, '  OPENAI');
+  expect(screen.queryByRole('option', { name: 'Legacy model' })).toBeNull();
+  await user.clear(search);
+  expect(
+    screen.getAllByRole('option').map((option) => option.textContent)
+  ).toEqual(['Sonnet 5.5', 'Legacy model', 'Castro', 'GPT-6.2 Astra']);
+  await user.type(search, 'astr');
+  await user.keyboard('{Enter}');
+  expect(onChange).toHaveBeenCalledExactlyOnceWith('gpt-6.2');
+});
 
 it('keeps host-filtered search focused through empty and loading results', async () => {
   const props = {
