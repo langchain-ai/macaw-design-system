@@ -7,25 +7,32 @@ import {
   useContext,
   useId,
   useMemo,
+  useRef,
 } from 'react';
 
-import type { Components, ExtraProps } from 'react-markdown';
+import type { Components, ExtraProps, UrlTransform } from 'react-markdown';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remend from 'remend';
 
+import { CopySimpleIcon } from '@phosphor-icons/react/dist/ssr/CopySimple';
+import { DownloadSimpleIcon } from '@phosphor-icons/react/dist/ssr/DownloadSimple';
 import { ImageIcon } from '@phosphor-icons/react/dist/ssr/Image';
 import { WarningCircleIcon } from '@phosphor-icons/react/dist/ssr/WarningCircle';
 
+import { CheckIcon } from '../../icons/PaddedPhosphorIcons';
 import { cn } from '../../utils/cn';
 import { makeComponentName } from '../../utils/componentUtils';
 import { Checkbox } from '../Checkbox';
 import { MAX_TEXT_LENGTH } from '../Code/constants';
+import { useCopyAction } from '../CopyButton';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { Icon } from '../Icon';
+import { IconButton } from '../IconButton';
 import { Link } from '../Link';
 import { Text, type TextProps } from '../Text';
 import { TextWithLinks } from '../TextWithLinks';
+import { TooltipProvider } from '../Tooltip';
 import { MarkdownCodeBlock } from './MarkdownCodeBlock';
 import {
   TRAILING_SLOT_ATTRIBUTE,
@@ -47,6 +54,7 @@ interface MarkdownDisplayContextValue {
   loadImages: boolean;
   trailingContent: ReactNode;
   codeOverflow: 'wrap' | 'scroll';
+  tableActions: boolean;
 }
 
 const COMPONENT_NAME = makeComponentName('MarkdownDisplay');
@@ -61,6 +69,7 @@ const MarkdownDisplayContext = createContext<MarkdownDisplayContextValue>({
   loadImages: false,
   trailingContent: null,
   codeOverflow: 'wrap',
+  tableActions: false,
 });
 
 const blockSpacing =
@@ -184,6 +193,115 @@ function MarkdownSpan({ node: _node, ...props }: SpanProps) {
   const { trailingContent } = useContext(MarkdownDisplayContext);
   if (TRAILING_SLOT_ATTRIBUTE in props) return <>{trailingContent}</>;
   return <span {...props} />;
+}
+
+function tableText(table: HTMLTableElement) {
+  return Array.from(table.rows, (row) =>
+    Array.from(row.cells, (cell) => cell.textContent ?? '')
+  );
+}
+
+function csvCell(text: string) {
+  const safeText =
+    text.startsWith('\t') ||
+    text.startsWith('\r') ||
+    /^[=+@-]/.test(text.trimStart())
+      ? `'${text}`
+      : text;
+  return /[",\r\n]/.test(safeText)
+    ? `"${safeText.replaceAll('"', '""')}"`
+    : safeText;
+}
+
+function downloadTable(table: HTMLTableElement) {
+  const csv = tableText(table)
+    .map((row) => row.map(csvCell).join(','))
+    .join('\r\n');
+  const url = URL.createObjectURL(
+    new Blob([csv], { type: 'text/csv;charset=utf-8' })
+  );
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'table.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+function MarkdownTable({
+  node: _node,
+  ...props
+}: ComponentProps<'table'> & ExtraProps) {
+  const { tableActions } = useContext(MarkdownDisplayContext);
+  const tableRef = useRef<HTMLTableElement>(null);
+  const { copied, onCopy } = useCopyAction();
+
+  return (
+    <>
+      {tableActions && (
+        <div
+          data-search-ignore=""
+          className={cn(
+            blockSpacing,
+            'flex justify-end gap-space-1 pb-space-1'
+          )}
+        >
+          <TooltipProvider>
+            <IconButton
+              label={copied ? 'Copied' : 'Copy table'}
+              icon={copied ? CheckIcon : CopySimpleIcon}
+              iconWeight="regular"
+              size="sm"
+              variant="plain"
+              color="secondary"
+              onClick={(event) => {
+                event.stopPropagation();
+                if (!tableRef.current) return;
+                onCopy(
+                  tableText(tableRef.current)
+                    .map((row) =>
+                      row
+                        .map((cell) => cell.trim().replace(/[\t\r\n]+/g, ' '))
+                        .join('\t')
+                    )
+                    .join('\n')
+                );
+              }}
+            />
+            <IconButton
+              label="Download CSV"
+              icon={DownloadSimpleIcon}
+              iconWeight="regular"
+              size="sm"
+              variant="plain"
+              color="secondary"
+              onClick={(event) => {
+                event.stopPropagation();
+                if (tableRef.current) downloadTable(tableRef.current);
+              }}
+            />
+          </TooltipProvider>
+        </div>
+      )}
+      <div
+        data-search-block=""
+        role="region"
+        aria-label="Table"
+        tabIndex={0}
+        className={cn(
+          !tableActions && blockSpacing,
+          'w-full overflow-x-auto focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus'
+        )}
+      >
+        <table
+          {...props}
+          ref={tableRef}
+          className="w-full min-w-max border-collapse text-left text-xs"
+        />
+      </div>
+    </>
+  );
 }
 
 const createHeading = (
@@ -339,23 +457,7 @@ const MARKDOWN_COMPONENTS: Components = {
   },
   li: MarkdownListItem,
   input: MarkdownTaskCheckbox,
-  table: ({ node: _node, ...props }) => (
-    <div
-      data-search-block=""
-      role="region"
-      aria-label="Table"
-      tabIndex={0}
-      className={cn(
-        blockSpacing,
-        'w-full overflow-x-auto focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus'
-      )}
-    >
-      <table
-        {...props}
-        className="w-full min-w-max border-collapse text-left text-xs"
-      />
-    </div>
-  ),
+  table: MarkdownTable,
   th: ({ node: _node, ...props }) => (
     <th
       {...props}
@@ -430,6 +532,10 @@ export interface MarkdownDisplayProps {
    * remounts every element it renders.
    */
   components?: Components;
+  /** Keep app-specific URL schemes (e.g. `ls://`) that the default strips; a custom transform must still block `javascript:` and `data:` itself. */
+  urlTransform?: UrlTransform;
+  /** Show copy and CSV download actions on Markdown tables. Off by default. */
+  tableActions?: boolean;
   /**
    * Content that continues the rendered flow: inline after the final
    * paragraph's text, or after the last block when content ends otherwise.
@@ -461,6 +567,8 @@ export function MarkdownDisplay({
   textColor = 'primary',
   loadImages = false,
   components,
+  urlTransform,
+  tableActions = false,
   trailingContent,
   afterContent,
 }: MarkdownDisplayProps) {
@@ -472,8 +580,8 @@ export function MarkdownDisplay({
     [components]
   );
   const contextValue = useMemo(
-    () => ({ loadImages, trailingContent, codeOverflow }),
-    [loadImages, trailingContent, codeOverflow]
+    () => ({ loadImages, trailingContent, codeOverflow, tableActions }),
+    [loadImages, trailingContent, codeOverflow, tableActions]
   );
   const isPlainText = content.length > maxMarkdownLength;
   const markdown = useMemo(() => {
@@ -541,6 +649,7 @@ export function MarkdownDisplay({
                 remarkPlugins={REMARK_PLUGINS}
                 rehypePlugins={REHYPE_PLUGINS}
                 components={markdownComponents}
+                urlTransform={urlTransform}
               >
                 {markdown}
               </ReactMarkdown>

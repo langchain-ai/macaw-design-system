@@ -66,6 +66,8 @@ const meta = {
     'code blocks',
     'task lists',
     'tables',
+    'copy table',
+    'csv export',
     'streaming',
     'chat',
     'xml',
@@ -87,6 +89,17 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const TableActions: Story = {
+  args: {
+    tableActions: true,
+    content: `| Project | Status | Runs |
+| :--- | :--- | ---: |
+| Customer support | Ready | 24 |
+| Data enrichment | In progress | 8 |
+| Knowledge base | Ready | 16 |`,
+  },
+};
 
 export const HeadingsAndInlineCode: Story = {
   parameters: { a11y: { test: 'error' } },
