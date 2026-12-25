@@ -9,6 +9,8 @@ import { TooltipProvider } from '@radix-ui/react-tooltip';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { CaretRightIcon } from '../../icons/PaddedPhosphorIcons';
+import { Button } from '../Button/Button';
+import { Pane } from '../Pane';
 import { GroupedTabs } from './GroupedTabs';
 
 const meta: Meta<typeof GroupedTabs> = {
@@ -301,6 +303,71 @@ export const LongTextTabs: Story = {
           },
         ]}
       />
+    );
+  },
+};
+
+export const InsideAnimatedPane: Story = {
+  render: () => {
+    const [open, setOpen] = useState(false);
+    const [compact, setCompact] = useState<'overview' | 'details'>('overview');
+    const [spread, setSpread] = useState<'overview' | 'details'>('overview');
+
+    return (
+      <>
+        <Button
+          size="md"
+          variant="outlined"
+          color="secondary"
+          onClick={() => setOpen(true)}
+        >
+          Open pane
+        </Button>
+        {open && (
+          <Pane
+            open
+            onClose={() => setOpen(false)}
+            title="Configure view"
+            description="Switch between compact and full-width tab groups inside an animated pane."
+            dialogStyle={{
+              width: '44rem',
+              maxWidth: '100%',
+              marginLeft: 'auto',
+            }}
+          >
+            <div className="animate-slide-left flex flex-col gap-space-4">
+              <GroupedTabs
+                size="md"
+                className="w-full"
+                value={compact}
+                onChange={setCompact}
+                options={[
+                  { value: 'overview', display: 'Overview' },
+                  { value: 'details', display: 'Details' },
+                ]}
+              />
+              <GroupedTabs
+                size="md"
+                className="w-full"
+                value={spread}
+                onChange={setSpread}
+                options={[
+                  {
+                    value: 'overview',
+                    display: 'Overview',
+                    className: 'flex-1 justify-center',
+                  },
+                  {
+                    value: 'details',
+                    display: 'Details',
+                    className: 'flex-1 justify-center',
+                  },
+                ]}
+              />
+            </div>
+          </Pane>
+        )}
+      </>
     );
   },
 };
