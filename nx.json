@@ -1,8 +1,29 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "maxCacheSize": "1GB",
+  "namedInputs": {
+    "default": ["{projectRoot}/**/*", "sharedGlobals"],
+    "sharedGlobals": [
+      "{workspaceRoot}/scripts/**/*",
+      "{workspaceRoot}/vite.config.ts",
+      "{workspaceRoot}/tailwind.config.cjs",
+      "{workspaceRoot}/postcss.config.cjs",
+      "{workspaceRoot}/tsconfig.json",
+      "{workspaceRoot}/tsconfig.build.json"
+    ]
+  },
   "targetDefaults": {
     "build": {
-      "cache": true
+      "cache": true,
+      "inputs": ["default", "^default"]
+    },
+    "test:a11y": {
+      "cache": true,
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/vitest.storybook.config.ts"
+      ]
     },
     "format": {
       "outputs": ["{projectRoot}/dist"],
@@ -16,33 +37,6 @@
     }
   },
   "analytics": false,
-  "plugins": [
-    {
-      "plugin": "@nx/oxlint",
-      "options": {
-        "targetName": "oxlint"
-      }
-    },
-    {
-      "plugin": "@nx/vitest",
-      "options": {
-        "testTargetName": "vitest:test",
-        "ciTargetName": "test-ci",
-        "testMode": "watch"
-      }
-    },
-    {
-      "plugin": "@nx/storybook/plugin",
-      "options": {
-        "serveStorybookTargetName": "serve:storybook",
-        "buildStorybookTargetName": "build-storybook",
-        "testStorybookTargetName": "test-storybook",
-        "staticStorybookTargetName": "static-storybook",
-        "buildDepsTargetName": "storybook:build-deps",
-        "watchDepsTargetName": "storybook:watch-deps"
-      }
-    }
-  ],
   "neverConnectToCloud": true,
   "release": {
     "projects": ["packages/*"],
