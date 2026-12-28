@@ -1,0 +1,14 @@
+filegroup(
+    name = "srcs",
+    srcs = glob(
+        ["**/*"],
+        exclude = [
+            "node_modules/**",
+            "packages/*/node_modules/**",
+            "packages/*/dist/**",
+            ".nx/**",
+            "BUILD.bazel",
+        ],
+    ),
+    visibility = ["//visibility:public"],
+)
