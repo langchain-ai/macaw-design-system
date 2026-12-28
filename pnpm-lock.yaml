@@ -217,8 +217,8 @@ importers:
         specifier: ^1.0.4
         version: 1.0.4
       '@mantine/hooks':
-        specifier: ^8.3.7
-        version: 8.3.18(react@19.3.1)
+        specifier: ^9.9.2
+        version: 9.9.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@phosphor-icons/react':
         specifier: 2.1.10
         version: 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -337,10 +337,10 @@ importers:
         specifier: ^5.0.2
         version: 5.0.2
       react:
-        specifier: '>=19 <20'
+        specifier: ^19.2.0
         version: 19.3.1
       react-dom:
-        specifier: '>=19 <20'
+        specifier: ^19.2.0
         version: 19.3.1(react@19.3.1)
       react-hotkeys-hook:
         specifier: ^4.5.0
@@ -1401,10 +1401,11 @@ packages:
   '@lezer/yaml@1.0.4':
     resolution: {integrity: sha512-2lrrHqxalACEbxIbsjhqGpSW8kWpUKuY6RHgnSAFZa6qK62wvnPxA8hGOwOoDbwHcOFs5M4o27mjGu+P7TvBmw==}
 
-  '@mantine/hooks@8.3.18':
-    resolution: {integrity: sha512-QoWr9+S8gg5050TQ06aTSxtlpGjYOpIllRbjYYXlRvZeTsUqiTbVfvQROLexu4rEaK+yy9Wwriwl9PMRgbLqPw==}
+  '@mantine/hooks@9.9.2':
+    resolution: {integrity: sha512-1CC1enLKlQ8n9x5lAV/ejhL+Wq8ie6Jtu8oSRiHuVJ0wjKRo+5I5y5ApRbuFVDImCkZBRsmKAMmcHw1d2Itg2w==}
     peerDependencies:
-      react: ^18.x || ^19.x
+      react: ^19.2.0
+      react-dom: ^19.2.0
 
   '@marijn/find-cluster-break@1.0.4':
     resolution: {integrity: sha512-Wy0V7+SGUjnF9/TkiM1hKVDPj7jKXduPNboMVtHTA8dySMURWqfg/JZ9E2Sq8JgSJmkl7k7Qe9FLeMSrSraWmQ==}
@@ -7551,9 +7552,10 @@ snapshots:
       '@lezer/highlight': 1.2.3
       '@lezer/lr': 1.4.10
 
-  '@mantine/hooks@8.3.18(react@19.3.1)':
+  '@mantine/hooks@9.9.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@marijn/find-cluster-break@1.0.4': {}
 

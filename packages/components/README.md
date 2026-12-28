@@ -1,7 +1,8 @@
 # Macaw components
 
 React components, styles, icons, and usage guidance for the Macaw Design System.
-Requires React 19 and Node 26 or newer. Includes `@langchain/macaw-tokens` as a dependency.
+Requires React and React DOM `^19.2.0` and Node 26 or newer. Includes
+`@langchain/macaw-tokens` as a dependency.
 
 ```sh
 pnpm add @langchain/macaw-components@1.0.0

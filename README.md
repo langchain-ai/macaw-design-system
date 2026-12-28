@@ -52,7 +52,7 @@ pnpm add -D @langchain/macaw-cli@1.0.0
 
 Components include tokens as a dependency. For a tokens-only integration, or
 when importing token exports directly, add `@langchain/macaw-tokens` explicitly.
-React 19 and Node 26 or newer are required.
+React and React DOM `^19.2.0` and Node 26 or newer are required.
 
 ## Use
 
