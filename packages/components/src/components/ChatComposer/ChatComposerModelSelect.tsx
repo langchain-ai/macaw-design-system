@@ -21,7 +21,12 @@ export interface ChatComposerModelOption<
 
 export type ChatComposerModelSelectProps<T extends string = string> = Omit<
   SelectProps<T>,
-  'options' | 'groups' | 'renderValue' | 'renderOption' | 'hideSearch'
+  | 'options'
+  | 'groups'
+  | 'renderValue'
+  | 'renderOption'
+  | 'hideSearch'
+  | 'filter'
 > & {
   /** The model catalog, including the selected model; group labels live on each option. */
   options: ChatComposerModelOption<T>[];
@@ -29,6 +34,27 @@ export type ChatComposerModelSelectProps<T extends string = string> = Omit<
    * Host-filtered lists always show search, even while results are empty. */
   searchThreshold?: number;
 };
+
+function scoreModel(
+  { value, label = value, keywords = [] }: SelectOption,
+  search: string
+) {
+  const terms = search.toLowerCase().split(/\s+/);
+  const name = label.toLowerCase();
+  const words = name.split(/[^\p{L}\p{N}]+/u);
+  const aliases = [value, ...keywords].map((field) => field.toLowerCase());
+  const scores = terms.map((term) => {
+    if (words.some((word) => word.startsWith(term))) return 0.75;
+    if (name.includes(term)) return 0.5;
+    if (aliases.some((field) => field.includes(term))) return 0.25;
+    return 0;
+  });
+  if (scores.includes(0)) return 0;
+  if (name.replace(/\s+/g, ' ') === terms.join(' ')) return 1;
+  return (
+    scores.reduce<number>((total, score) => total + score, 0) / terms.length
+  );
+}
 
 function ModelOptionRow({
   option,
@@ -158,6 +184,7 @@ export function ChatComposerModelSelect<T extends string>({
         searchPlaceholder={searchPlaceholder}
         hideSearch={hideSearch}
         disableFilter={disableFilter}
+        filter={scoreModel}
         disabled={isDisabled}
         contentClassName={cn('min-w-56', contentClassName)}
         triggerClassName={cn(
